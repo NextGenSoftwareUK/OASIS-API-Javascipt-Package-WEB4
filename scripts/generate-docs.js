@@ -69,6 +69,31 @@ const files = fs
   .sort();
 
 const moduleSummaries = [];
+const exampleOverrides = {
+  "Search": {
+    "method": "search",
+    "args": {
+      "searchOnlyForCurrentAvatar": true,
+      "recursive": false,
+      "searchGroups": [
+        {
+          "kind": "text",
+          "searchQuery": "walk",
+          "holonType": "All",
+          "searchHolons": true,
+          "searchAvatars": false,
+          "holonSearchParams": {
+            "searchAllFields": false,
+            "name": true,
+            "description": true,
+            "metaData": false
+          }
+        }
+      ]
+    }
+  }
+};
+const searchNotes = "## Query body and caller identity\n\nUse `search` (POST) for complex SearchParams JSON. Groups use an explicit `kind` discriminator (`text`, `number`, or `date`); put it first in each group. Nested field options use `holonSearchParams` or `avatarSearchParams`. `filterByMetaData` carries exact string key/value filters. `recursive: false` selects a shallow query; result child graphs are not eagerly loaded by the corrected API boundary.\n\nAvatarId is bound to the authenticated caller by the 29 November WEB4 source correction. Keep `searchOnlyForCurrentAvatar: true` for owned records. Backend failures are real OASIS errors, not successful test data. Backend deployment/native acceptance is separate from this SDK's unchanged transport method. [Current source and evidence](https://github.com/NextGenSoftwareUK/OASIS/blob/work/gpt-oportal-data-search/Docs/WIP/HyperDrive-Providers/OPORTAL_DATA_SEARCH_2026-11-29.md).\n";
 
 for (const file of files) {
   const moduleName = file.replace(/\.js$/, '');
@@ -86,9 +111,11 @@ for (const file of files) {
     })
     .join('\n');
 
-  const exampleOp = ops[0];
+  const exampleOverride = exampleOverrides[moduleName];
+  const exampleOp = exampleOverride ? ops.find(op => op.jsName === exampleOverride.method && op.verb === 'POST') : ops[0];
+  if (!exampleOp) throw new Error('Documented example must name a real generated operation: ' + moduleName);
   const exampleTokens = routeTokens(exampleOp.route);
-  const exampleArgs = exampleArgsFor(exampleTokens, exampleOp.verb);
+  const exampleArgs = exampleOverride ? JSON.stringify(exampleOverride.args, null, 2) : exampleArgsFor(exampleTokens, exampleOp.verb);
 
   const bodyBindings = ops.filter((op) => op.bodyParam).map((op) => '- ' + op.jsName + ': args.' + op.bodyParam + ' is the JSON body value; other non-route fields are query parameters.').join('\n');
   const bindingSection = bodyBindings ? '## Explicit JSON body parameters\n\n' + bodyBindings + '\n' : '';
@@ -107,7 +134,7 @@ For a declared body parameter, that named argument becomes the JSON body value a
 other fields become query parameters. See [body binding](../body-binding.md).
 
 ${bindingSection}
-## Methods
+${moduleName === 'Search' ? searchNotes + '\n' : ''}## Methods
 
 | Method | HTTP | Route | Route params |
 | --- | --- | --- | --- |
