@@ -9,10 +9,18 @@ export interface MessagingViewOptions {
     /** Show the "new chat / new group" controls. */
     allowNewConversations?: boolean;
     placeholder?: string;
+    /**
+     * Turns what a person typed in the "new chat" box (username, email, ...) into an avatar id. Throw with a readable
+     * message when nobody matches. Without it the box takes an avatar id.
+     */
+    resolveRecipient?: (input: string) => Promise<string> | string;
+    recipientPlaceholder?: string;
 }
 export interface MessagingView {
     destroy(): void;
     select(conversationId: string): void;
+    /** Re-renders, e.g. after the host has learnt more display names. */
+    refresh(): void;
 }
 export declare function tick(m: ChatMessage): string;
 /**

@@ -101,3 +101,26 @@ test('shows a sign-in-again banner when the session expired', async () => {
   assert.equal(banner.hidden, false);
   assert.match(banner.textContent!, /sign in again/i);
 });
+
+test('starts a chat from a username and reports an unknown one', async () => {
+  const dom = new JSDOM('<!doctype html><body><div id="root"></div></body>');
+  const c = new MessagingController({ api: asApi(new FakeApi()), avatarId: 'me', realtime: false });
+  createMessagingView(dom.window.document.getElementById('root') as HTMLElement, c, {
+    resolveName: id => id,
+    resolveRecipient: async input => { if (input !== 'bob') throw new Error('No avatar was found.'); return 'bob-id'; }
+  });
+  const doc = dom.window.document;
+  const submit = async (value: string) => {
+    (doc.querySelector('.oasis-chat__new input') as HTMLInputElement).value = value;
+    doc.querySelector('.oasis-chat__new')!.dispatchEvent(new dom.window.Event('submit', { cancelable: true }));
+    await settle();
+  };
+  await submit('nobody');
+  const problem = doc.querySelector('[role=alert]') as HTMLElement;
+  assert.equal(problem.hidden, false);
+  assert.match(problem.textContent!, /No avatar/);
+  await submit('bob');
+  assert.equal(problem.hidden, true);
+  assert.equal(doc.querySelector('.oasis-chat')!.getAttribute('data-view'), 'thread');
+  assert.match(doc.querySelector('.oasis-chat__main .oasis-chat__name')!.textContent!, /bob-id/);
+});

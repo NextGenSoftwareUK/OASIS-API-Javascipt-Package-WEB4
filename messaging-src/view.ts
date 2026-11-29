@@ -11,9 +11,20 @@ export interface MessagingViewOptions {
   /** Show the "new chat / new group" controls. */
   allowNewConversations?: boolean;
   placeholder?: string;
+  /**
+   * Turns what a person typed in the "new chat" box (username, email, ...) into an avatar id. Throw with a readable
+   * message when nobody matches. Without it the box takes an avatar id.
+   */
+  resolveRecipient?: (input: string) => Promise<string> | string;
+  recipientPlaceholder?: string;
 }
 
-export interface MessagingView { destroy(): void; select(conversationId: string): void; }
+export interface MessagingView {
+  destroy(): void;
+  select(conversationId: string): void;
+  /** Re-renders, e.g. after the host has learnt more display names. */
+  refresh(): void;
+}
 
 const STYLE_ID = 'oasis-messaging-styles';
 
@@ -67,19 +78,33 @@ export function createMessagingView(container: HTMLElement, controller: Messagin
   if (options.allowNewConversations !== false) {
     const form = el(doc, 'form', 'oasis-chat__new');
     const idInput = el(doc, 'input');
-    idInput.placeholder = 'Avatar id to chat with';
-    idInput.setAttribute('aria-label', 'Avatar id to chat with');
+    const label = options.recipientPlaceholder ?? 'Avatar id to chat with';
+    idInput.placeholder = label;
+    idInput.setAttribute('aria-label', label);
     const go = el(doc, 'button', undefined, 'Chat');
     go.type = 'submit';
     form.append(idInput, go);
-    form.addEventListener('submit', ev => {
+    const problem = el(doc, 'div', 'oasis-chat__banner');
+    problem.setAttribute('role', 'alert');
+    problem.hidden = true;
+    form.addEventListener('submit', async ev => {
       ev.preventDefault();
-      const id = idInput.value.trim();
-      if (!id) return;
-      idInput.value = '';
-      select(`direct:${id}`);
+      const typed = idInput.value.trim();
+      if (!typed || go.disabled) return;
+      problem.hidden = true;
+      go.disabled = true;
+      try {
+        const id = options.resolveRecipient ? await options.resolveRecipient(typed) : typed;
+        idInput.value = '';
+        select(`direct:${id}`);
+      } catch (error) {
+        problem.textContent = (error as Error).message || 'That avatar could not be found.';
+        problem.hidden = false;
+      } finally {
+        go.disabled = false;
+      }
     });
-    side.appendChild(form);
+    side.append(problem, form);
   }
 
   const main = el(doc, 'div', 'oasis-chat__main');
@@ -206,6 +231,7 @@ export function createMessagingView(container: HTMLElement, controller: Messagin
 
   return {
     select,
+    refresh: render,
     destroy() { unsubscribe(); root.remove(); }
   };
 }

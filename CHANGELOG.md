@@ -4,6 +4,7 @@
 
 Offline-first messaging.
 
+- The view accepts `resolveRecipient` (start a chat by username or email) and exposes `refresh()` for late-loaded names.
 - New subpath **`@oasisomniverse/web4-api/messaging`**: a framework-agnostic messaging engine (`MessagingController`,
   `MessagingApi`, `createMessagingController`, `messagingFromClient`) plus a themable, XSS-safe chat view
   (`createMessagingView`). Messages are saved locally and queued in an outbox; the server accepts sends
