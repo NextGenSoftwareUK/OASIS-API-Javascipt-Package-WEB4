@@ -10,6 +10,8 @@ object: any key matching a `{token}` in the route is substituted into the
 URL; everything else becomes the query string (GET/DELETE) or JSON body
 (POST/PUT).
 
+`getVersionPurge()` and `versionPurge()` return the avatar's retention preferences. Updated WEB4 nodes always include `enabled` and `days`. Explicit `null` means inherit the app or node value. Older nodes may omit either inherited field.
+
 ## Methods
 
 | Method | HTTP | Route | Route params |
