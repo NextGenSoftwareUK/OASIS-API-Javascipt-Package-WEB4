@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.messagingFromClient = void 0;
+exports.messagingFromClient = messagingFromClient;
 const factory_1 = require("./factory");
 /**
  * Builds a messaging controller from an existing `OASISClient`, reusing its base URL and signed-in session:
@@ -20,7 +20,6 @@ function messagingFromClient(client, avatarId, extras = {}) {
         onAuthRequired: extras.onAuthRequired ?? (() => refreshSession(client))
     });
 }
-exports.messagingFromClient = messagingFromClient;
 /**
  * JWTs are short-lived (15 minutes by default). After a long offline period the first call returns 401; this
  * exchanges the stored refresh token for a new JWT so queued messages go out without the user re-signing in.

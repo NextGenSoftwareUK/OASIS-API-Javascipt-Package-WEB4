@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.createMessagingView = exports.tick = void 0;
+exports.tick = tick;
+exports.createMessagingView = createMessagingView;
 const styles_1 = require("./styles");
 const STYLE_ID = 'oasis-messaging-styles';
 function el(doc, tag, cls, text) {
@@ -24,7 +25,6 @@ function tick(m) {
         default: return '';
     }
 }
-exports.tick = tick;
 /**
  * Mounts a complete chat UI (conversation list, thread, composer, offline banner, receipts, typing, groups) into
  * `container`. Plain DOM with no framework: every OASIS UI kit wraps this, and all user text is set via
@@ -205,4 +205,3 @@ function createMessagingView(container, controller, options = {}) {
         destroy() { unsubscribe(); root.remove(); }
     };
 }
-exports.createMessagingView = createMessagingView;

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.createMessagingController = void 0;
+exports.createMessagingController = createMessagingController;
 const api_1 = require("./api");
 const controller_1 = require("./controller");
 const storage_1 = require("./storage");
@@ -18,4 +18,3 @@ function createMessagingController(connection) {
     controller.dispose = () => { unwatch(); controller.stop(); };
     return controller;
 }
-exports.createMessagingController = createMessagingController;

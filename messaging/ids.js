@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.newId = void 0;
+exports.newId = newId;
 /** RFC 4122 v4 id. Clients generate message ids so retries are idempotent on the server. */
 function newId() {
     const c = globalThis.crypto;
@@ -17,4 +17,3 @@ function newId() {
     const h = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
     return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
-exports.newId = newId;
