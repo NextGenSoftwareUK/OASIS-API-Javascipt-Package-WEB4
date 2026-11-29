@@ -39,7 +39,7 @@ for (const [filename, info] of Object.entries(endpoints)) {
     const routeLiteral = JSON.stringify(op.route || '');
     return `    // ${op.verb} ${routePrefix}/${op.route}\n    this.${jsName} = makeOperation(http, ${JSON.stringify(
       routePrefix
-    )}, ${JSON.stringify(op.verb.toUpperCase())}, ${routeLiteral});`;
+    )}, ${JSON.stringify(op.verb.toUpperCase())}, ${routeLiteral}${op.bodyParam ? `, ${JSON.stringify(op.bodyParam)}` : ''});`;
   });
 
   const source = `'use strict';
@@ -51,9 +51,9 @@ const { makeOperation } = require('../core/routeHelper');
 
 /**
  * Generated wrapper for ${routePrefix} (source: ONODE WebAPI ${filename}).
- * Every method takes a single args object: path-template tokens (e.g. {id})
- * are consumed from it automatically; any remaining keys are sent as the
- * query string (GET/DELETE) or JSON body (POST/PUT).
+ * Every method takes a single args object: path-template tokens go in the URL.
+ * GET uses query fields; other verbs use the remaining JSON body. A declared
+ * body parameter sends that argument value as JSON and other fields as query.
  */
 class ${className} {
   constructor(http) {

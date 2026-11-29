@@ -7,9 +7,9 @@ const { makeOperation } = require('../core/routeHelper');
 
 /**
  * Generated wrapper for api/video (source: ONODE WebAPI VideoController.cs).
- * Every method takes a single args object: path-template tokens (e.g. {id})
- * are consumed from it automatically; any remaining keys are sent as the
- * query string (GET/DELETE) or JSON body (POST/PUT).
+ * Every method takes a single args object: path-template tokens go in the URL.
+ * GET uses query fields; other verbs use the remaining JSON body. A declared
+ * body parameter sends that argument value as JSON and other fields as query.
  */
 class VideoModule {
   constructor(http) {
@@ -18,7 +18,7 @@ class VideoModule {
     // POST api/video/end-call/{callId}
     this.endVideoCall = makeOperation(http, "api/video", "POST", "end-call/{callId}");
     // POST api/video/join-call/{callId}
-    this.joinVideoCall = makeOperation(http, "api/video", "POST", "join-call/{callId}");
+    this.joinVideoCall = makeOperation(http, "api/video", "POST", "join-call/{callId}", "connectionDetails");
     // POST api/video/start-video-call
     this.startVideoCall = makeOperation(http, "api/video", "POST", "start-video-call");
   }

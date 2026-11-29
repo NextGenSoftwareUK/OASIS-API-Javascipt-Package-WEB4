@@ -7,9 +7,9 @@ const { makeOperation } = require('../core/routeHelper');
 
 /**
  * Generated wrapper for api/messaging (source: ONODE WebAPI MessagingController.cs).
- * Every method takes a single args object: path-template tokens (e.g. {id})
- * are consumed from it automatically; any remaining keys are sent as the
- * query string (GET/DELETE) or JSON body (POST/PUT).
+ * Every method takes a single args object: path-template tokens go in the URL.
+ * GET uses query fields; other verbs use the remaining JSON body. A declared
+ * body parameter sends that argument value as JSON and other fields as query.
  */
 class MessagingModule {
   constructor(http) {
@@ -48,7 +48,7 @@ class MessagingModule {
     // POST api/messaging/send
     this.send = makeOperation(http, "api/messaging", "POST", "send");
     // POST api/messaging/send-message-to-avatar/{toAvatarId}
-    this.sendMessageToAvatar = makeOperation(http, "api/messaging", "POST", "send-message-to-avatar/{toAvatarId}");
+    this.sendMessageToAvatar = makeOperation(http, "api/messaging", "POST", "send-message-to-avatar/{toAvatarId}", "content");
     // GET api/messaging/sync
     this.sync = makeOperation(http, "api/messaging", "GET", "sync");
   }

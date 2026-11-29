@@ -4,9 +4,6 @@ import type { OASISResponse } from '../core/types';
 export declare class EggsModule {
   constructor(http: unknown);
 
-  /** POST api/eggs/discover */
-  discoverEgg(args?: Record<string, any>): Promise<OASISResponse>;
-
   /** GET api/eggs/get-all-eggs */
   getAllEggs(args?: Record<string, any>): Promise<OASISResponse>;
 

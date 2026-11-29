@@ -7,9 +7,6 @@ export declare class VideoModule {
   /** POST api/video/end-call/{callId} */
   endVideoCall(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/video/join-call/{callId} */
-  joinVideoCall(args?: Record<string, any>): Promise<OASISResponse>;
-
   /** POST api/video/start-video-call */
   startVideoCall(args?: Record<string, any>): Promise<OASISResponse>;
 }

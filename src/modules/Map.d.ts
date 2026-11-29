@@ -70,9 +70,6 @@ export declare class MapModule {
   /** PUT api/map/routes/{id}/access */
   updateAccess(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/map/visit/{locationId} */
-  visitLocation(args?: Record<string, any>): Promise<OASISResponse>;
-
   /** POST api/map/ZoomMapIn/{value} */
   zoomMapIn(args?: Record<string, any>): Promise<OASISResponse>;
 

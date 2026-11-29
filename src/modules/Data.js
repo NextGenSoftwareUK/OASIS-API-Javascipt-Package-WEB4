@@ -7,9 +7,9 @@ const { makeOperation } = require('../core/routeHelper');
 
 /**
  * Generated wrapper for api/data (source: ONODE WebAPI DataController.cs).
- * Every method takes a single args object: path-template tokens (e.g. {id})
- * are consumed from it automatically; any remaining keys are sent as the
- * query string (GET/DELETE) or JSON body (POST/PUT).
+ * Every method takes a single args object: path-template tokens go in the URL.
+ * GET uses query fields; other verbs use the remaining JSON body. A declared
+ * body parameter sends that argument value as JSON and other fields as query.
  */
 class DataModule {
   constructor(http) {
@@ -163,7 +163,7 @@ class DataModule {
     this.purgeHolons = makeOperation(http, "api/data", "POST", "purge-holons");
     // POST api/data/query-cql
     this.query = makeOperation(http, "api/data", "POST", "query-cql");
-    // POST api/data/~
+    // POST api/data/recover-conditional-operation
     this.recoverConditionalOperation = makeOperation(http, "api/data", "POST", "recover-conditional-operation");
     // DELETE api/data/holon-purge-hold/{id}
     this.releaseHolonPurgeHold = makeOperation(http, "api/data", "DELETE", "holon-purge-hold/{id}");

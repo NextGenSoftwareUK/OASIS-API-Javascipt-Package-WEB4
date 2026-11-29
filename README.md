@@ -279,6 +279,10 @@ const agentIds = await oasis.holochain.getHolochainAgentIdsForAvatar({ avatarId 
 const balance = await oasis.holochain.getHoloFuelBalanceForAvatar({ avatarId });
 ```
 
+## Shared places and map routes
+
+See [cross-app places and recorded routes](docs/place-visits.md) for generated Places/Map methods, app attribution, real coordinates and rollout limits.
+
 ## Module reference
 
 32 modules, 483 operations in total. Full per-method tables live in
@@ -390,3 +394,8 @@ createMessagingView(document.getElementById('chat'), chat, { theme: 'dark' });
 
 Sends are idempotent by client-generated id, so retries never duplicate; a server cursor catches up after any
 disconnect. Framework wrappers ship in `@oasisomniverse/react|vue|angular|svelte|nextjs|js`.
+
+Generated scalar body parameters and mixed query/body calls are documented in [body binding](docs/body-binding.md). Source-only qualification is distinct from npm publication and hosted acceptance.
+
+
+The current generator preserves every generated method in the reference, including six declared JSON-value body bindings. Wallet transfer takes the typed SendWeb4TokenRequest fields directly as its argument object. Map.search uses the actual MapSearchBody metadata. Documentation/serialization checks do not certify funded transfers or every generated operation on native backends.

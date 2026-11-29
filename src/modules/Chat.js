@@ -7,9 +7,9 @@ const { makeOperation } = require('../core/routeHelper');
 
 /**
  * Generated wrapper for api/chat (source: ONODE WebAPI ChatController.cs).
- * Every method takes a single args object: path-template tokens (e.g. {id})
- * are consumed from it automatically; any remaining keys are sent as the
- * query string (GET/DELETE) or JSON body (POST/PUT).
+ * Every method takes a single args object: path-template tokens go in the URL.
+ * GET uses query fields; other verbs use the remaining JSON body. A declared
+ * body parameter sends that argument value as JSON and other fields as query.
  */
 class ChatModule {
   constructor(http) {
@@ -22,7 +22,7 @@ class ChatModule {
     // GET api/chat/history/{sessionId}
     this.getChatHistory = makeOperation(http, "api/chat", "GET", "history/{sessionId}");
     // POST api/chat/send-message/{sessionId}
-    this.sendMessage = makeOperation(http, "api/chat", "POST", "send-message/{sessionId}");
+    this.sendMessage = makeOperation(http, "api/chat", "POST", "send-message/{sessionId}", "message");
     // POST api/chat/start-new-chat-session
     this.startNewChatSession = makeOperation(http, "api/chat", "POST", "start-new-chat-session");
   }

@@ -7,9 +7,9 @@ const { makeOperation } = require('../core/routeHelper');
 
 /**
  * Generated wrapper for api/hyperDrive (source: ONODE WebAPI HyperDriveController.cs).
- * Every method takes a single args object: path-template tokens (e.g. {id})
- * are consumed from it automatically; any remaining keys are sent as the
- * query string (GET/DELETE) or JSON body (POST/PUT).
+ * Every method takes a single args object: path-template tokens go in the URL.
+ * GET uses query fields; other verbs use the remaining JSON body. A declared
+ * body parameter sends that argument value as JSON and other fields as query.
  */
 class HyperDriveModule {
   constructor(http) {
@@ -136,7 +136,7 @@ class HyperDriveModule {
     // PUT api/hyperDrive/costs/limits
     this.setCostLimits = makeOperation(http, "api/hyperDrive", "PUT", "costs/limits");
     // PUT api/hyperDrive/mode
-    this.setHyperDriveMode = makeOperation(http, "api/hyperDrive", "PUT", "mode");
+    this.setHyperDriveMode = makeOperation(http, "api/hyperDrive", "PUT", "mode", "mode");
     // PUT api/hyperDrive/config
     this.updateConfiguration = makeOperation(http, "api/hyperDrive", "PUT", "config");
     // PUT api/hyperDrive/cost/{providerType}

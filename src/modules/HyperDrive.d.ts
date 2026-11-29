@@ -184,9 +184,6 @@ export declare class HyperDriveModule {
   /** PUT api/hyperDrive/costs/limits */
   setCostLimits(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** PUT api/hyperDrive/mode */
-  setHyperDriveMode(args?: Record<string, any>): Promise<OASISResponse>;
-
   /** PUT api/hyperDrive/config */
   updateConfiguration(args?: Record<string, any>): Promise<OASISResponse>;
 

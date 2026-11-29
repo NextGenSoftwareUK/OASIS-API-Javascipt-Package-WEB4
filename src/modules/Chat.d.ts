@@ -13,9 +13,6 @@ export declare class ChatModule {
   /** GET api/chat/history/{sessionId} */
   getChatHistory(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/chat/send-message/{sessionId} */
-  sendMessage(args?: Record<string, any>): Promise<OASISResponse>;
-
   /** POST api/chat/start-new-chat-session */
   startNewChatSession(args?: Record<string, any>): Promise<OASISResponse>;
 }
