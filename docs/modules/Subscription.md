@@ -12,6 +12,8 @@ URL; everything else becomes the query string (GET/DELETE) or JSON body
 
 `settings({ appId })` returns the app overrides and the active node defaults. On updated WEB4 nodes, `nodeDefaults` also includes `sealedHistoryAvailable`, `versionPurgeAvailable`, and `versionPurgeAfterDays`.
 
+Checkout recovery methods (`getCheckoutSessionStatus`, `reconcileCheckout`, and `cancelPendingCheckout`) surface HTTP 503 in `statusCode` and `CHECKOUT_PROVIDER_UNAVAILABLE` in `raw.code` when Stripe is unconfigured. Keep the original attempt and use `getPendingCheckouts` to review it later.
+
 ## Methods
 
 | Method | HTTP | Route | Route params |
