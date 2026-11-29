@@ -98,7 +98,7 @@ All methods are generated 1:1 from the controller's real \`[Http*]\` routes (see
 object: any key matching a \`{token}\` in the route is substituted into the
 URL; everything else becomes the query string (GET/DELETE) or JSON body
 (POST/PUT).
-
+${moduleName === 'Subscription' ? '\n\`settings({ appId })\` returns the app overrides and the active node defaults. On updated WEB4 nodes, \`nodeDefaults\` also includes \`sealedHistoryAvailable\`, \`versionPurgeAvailable\`, and \`versionPurgeAfterDays\`.\n' : ''}
 ## Methods
 
 | Method | HTTP | Route | Route params |
