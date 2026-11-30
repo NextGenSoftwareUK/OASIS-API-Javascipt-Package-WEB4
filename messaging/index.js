@@ -18,6 +18,7 @@ __exportStar(require("./types"), exports);
 __exportStar(require("./api"), exports);
 __exportStar(require("./storage"), exports);
 __exportStar(require("./ids"), exports);
+__exportStar(require("./crypto"), exports);
 __exportStar(require("./controller"), exports);
 __exportStar(require("./view"), exports);
 __exportStar(require("./factory"), exports);

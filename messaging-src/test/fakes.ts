@@ -16,6 +16,15 @@ export class FakeApi {
   tickets = 0;
   conversationList: ServerConversation[] = [];
 
+  keys = new Map<string, { deviceId: string; publicKey: string }[]>();
+  async publishDeviceKey(deviceId: string, publicKey: string, owner = 'me') {
+    this.guard();
+    const list = this.keys.get(owner) ?? [];
+    if (!list.some(k => k.deviceId === deviceId)) this.keys.set(owner, [...list, { deviceId, publicKey }]);
+    return true;
+  }
+  async deviceKeys(avatarId: string) { this.guard(); return this.keys.get(avatarId) ?? []; }
+
   private guard() {
     if (!this.online) throw new MessagingApiError('offline', { network: true });
     if (this.authExpired) throw new MessagingApiError('expired', { network: false, status: 401, auth: true });

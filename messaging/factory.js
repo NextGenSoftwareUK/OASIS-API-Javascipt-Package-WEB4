@@ -12,7 +12,8 @@ function createMessagingController(connection) {
         storage: connection.storage ?? new storage_1.BrowserStorage(),
         socketFactory: connection.socketFactory,
         realtime: connection.realtime,
-        onAuthRequired: connection.onAuthRequired
+        onAuthRequired: connection.onAuthRequired,
+        encryption: connection.encryption
     });
     const unwatch = controller.watchNetwork();
     controller.dispose = () => { unwatch(); controller.stop(); };

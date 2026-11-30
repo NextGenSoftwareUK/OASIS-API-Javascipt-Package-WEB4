@@ -87,6 +87,12 @@ var MessagingApi = class {
   presence(avatarIds) {
     return this.call("GET", `presence?${avatarIds.map((id) => `avatarIds=${encodeURIComponent(id)}`).join("&")}`);
   }
+  publishDeviceKey(deviceId, publicKey) {
+    return this.call("POST", "/api/messaging/device-keys", { deviceId, publicKey });
+  }
+  deviceKeys(avatarId) {
+    return this.call("GET", `/api/messaging/device-keys/${encodeURIComponent(avatarId)}`);
+  }
 };
 
 // messaging-src/storage.ts
@@ -148,6 +154,87 @@ function newId() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
+// messaging-src/crypto.ts
+var E2E_PREFIX = "oasis-e2e:v1:";
+var text = new TextEncoder();
+var curve = { name: "ECDH", namedCurve: "P-256" };
+function subtle() {
+  const s = globalThis.crypto?.subtle;
+  if (!s) throw new Error("End-to-end encryption needs WebCrypto (a secure context: https or localhost).");
+  return s;
+}
+var random = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n));
+function toBase64(bytes) {
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let s = "";
+  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s);
+}
+function fromBase64(value) {
+  const s = atob(value);
+  const b = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+  return b;
+}
+var contentAad = (c) => text.encode(`oasis-e2e:v1|${c.messageId.toLowerCase()}|${c.fromAvatarId.toLowerCase()}`);
+async function wrappingKey(privateKey, publicKey, deviceId, use) {
+  const shared = new Uint8Array(await subtle().deriveBits({ name: "ECDH", public: publicKey }, privateKey, 256));
+  const info = text.encode(`oasis-e2e:v1:${deviceId.toLowerCase()}`);
+  const input = new Uint8Array(shared.length + info.length);
+  input.set(shared);
+  input.set(info, shared.length);
+  const digest = await subtle().digest("SHA-256", input);
+  return subtle().importKey("raw", digest, "AES-GCM", false, [use]);
+}
+var importPublic = (spki) => subtle().importKey("spki", fromBase64(spki), curve, false, []);
+async function generateDeviceIdentity(deviceId) {
+  const pair = await subtle().generateKey(curve, true, ["deriveBits"]);
+  return {
+    deviceId,
+    publicKey: toBase64(await subtle().exportKey("spki", pair.publicKey)),
+    privateKey: await subtle().exportKey("jwk", pair.privateKey)
+  };
+}
+var isEncrypted = (content) => content.startsWith(E2E_PREFIX);
+async function encryptContent(plain, context, senderDeviceId, recipients) {
+  if (!recipients.length) throw new Error("There is no recipient device to encrypt for.");
+  const ephemeral = await subtle().generateKey(curve, true, ["deriveBits"]);
+  const rawKey = random(32);
+  const key = await subtle().importKey("raw", rawKey, "AES-GCM", false, ["encrypt"]);
+  const iv = random(12);
+  const ct = await subtle().encrypt({ name: "AES-GCM", iv, additionalData: contentAad(context) }, key, text.encode(plain));
+  const wrapped = [];
+  for (const r of recipients) {
+    const kek = await wrappingKey(ephemeral.privateKey, await importPublic(r.publicKey), r.deviceId, "encrypt");
+    const wrapIv = random(12);
+    wrapped.push({ d: r.deviceId.toLowerCase(), iv: toBase64(wrapIv), k: toBase64(await subtle().encrypt({ name: "AES-GCM", iv: wrapIv }, kek, rawKey)) });
+  }
+  const envelope = {
+    s: senderDeviceId,
+    e: toBase64(await subtle().exportKey("spki", ephemeral.publicKey)),
+    iv: toBase64(iv),
+    ct: toBase64(ct),
+    k: wrapped
+  };
+  return E2E_PREFIX + toBase64(text.encode(JSON.stringify(envelope)));
+}
+async function decryptContent(content, context, identity) {
+  if (!isEncrypted(content)) throw new Error("Not an encrypted message.");
+  const envelope = JSON.parse(new TextDecoder().decode(fromBase64(content.slice(E2E_PREFIX.length))));
+  const mine = envelope.k.find((x) => x.d === identity.deviceId.toLowerCase());
+  if (!mine) throw new Error("This message was not encrypted for this device.");
+  const privateKey = await subtle().importKey("jwk", identity.privateKey, curve, false, ["deriveBits"]);
+  const kek = await wrappingKey(privateKey, await importPublic(envelope.e), identity.deviceId, "decrypt");
+  const rawKey = await subtle().decrypt({ name: "AES-GCM", iv: fromBase64(mine.iv) }, kek, fromBase64(mine.k));
+  const key = await subtle().importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
+  const plain = await subtle().decrypt(
+    { name: "AES-GCM", iv: fromBase64(envelope.iv), additionalData: contentAad(context) },
+    key,
+    fromBase64(envelope.ct)
+  );
+  return new TextDecoder().decode(plain);
+}
+
 // messaging-src/controller.ts
 var RANK = { sending: 0, queued: 1, sent: 2, delivered: 3, received: 3, read: 4, failed: -1 };
 var TYPING_TTL_MS = 4e3;
@@ -174,6 +261,7 @@ var MessagingController = class {
     this.flushing = null;
     this.persistChain = Promise.resolve();
     this.cached = null;
+    this.identity = null;
     this.options = options;
     this.api = options.api;
     this.avatarId = options.avatarId;
@@ -289,14 +377,14 @@ var MessagingController = class {
     return this.enqueue({ conversationId }, content);
   }
   async enqueue(target, content) {
-    const text = content.trim();
-    if (!text) throw new Error("A message needs some content.");
+    const text2 = content.trim();
+    if (!text2) throw new Error("A message needs some content.");
     const message = {
       id: newId(),
       conversationId: target.conversationId,
       fromAvatarId: this.avatarId,
       toAvatarId: target.toAvatarId,
-      content: text,
+      content: text2,
       createdAt: new Date(this.now).toISOString(),
       state: "sending",
       isOwn: true
@@ -325,11 +413,12 @@ var MessagingController = class {
         const queue = Array.from(this.messageIndex.values()).filter((m) => m.isOwn && (m.state === "sending" || m.state === "queued")).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
         for (const m of queue) {
           try {
+            const content = await this.seal(m);
             const accepted = await this.withAuth(() => this.api.send({
               id: m.id,
               toAvatarId: m.toAvatarId,
               conversationId: m.toAvatarId ? void 0 : m.conversationId,
-              content: m.content,
+              content,
               clientTimestamp: m.createdAt
             }));
             this.advance(m, "sent");
@@ -366,9 +455,10 @@ var MessagingController = class {
   /** Pulls everything after the stored cursor, merges it idempotently, then sends pending outbox and receipts. */
   async syncNow() {
     try {
+      if (this.encryptionMode !== "off") await this.deviceIdentity();
       for (; ; ) {
         const page = await this.withAuth(() => this.api.sync(this.cursor, 200));
-        for (const sm of page.messages) this.mergeServerMessage(sm);
+        for (const sm of page.messages) this.mergeServerMessage(await this.unseal(sm));
         if (page.nextCursor) this.cursor = page.nextCursor;
         if (!page.hasMore) break;
       }
@@ -453,6 +543,57 @@ var MessagingController = class {
     if (!own && merged.state === "received") this.pendingDelivered.add(merged.id);
     this.refreshConversation(conversationId);
     return merged;
+  }
+  // ---- end-to-end encryption -------------------------------------------------
+  get encryptionMode() {
+    return this.options.encryption ?? "off";
+  }
+  /** This device's key pair: created once, kept with the local history, public half published to WEB4. */
+  deviceIdentity() {
+    if (this.identity) return this.identity;
+    this.identity = (async () => {
+      const storageKey = `oasis.messaging.${this.avatarId}.device`;
+      const stored = await this.storage.get(storageKey);
+      const identity = stored ? JSON.parse(stored) : await generateDeviceIdentity(newId());
+      if (!stored) await this.storage.set(storageKey, JSON.stringify(identity));
+      await this.withAuth(() => this.api.publishDeviceKey(identity.deviceId, identity.publicKey));
+      return identity;
+    })();
+    this.identity.catch(() => {
+      this.identity = null;
+    });
+    return this.identity;
+  }
+  /** The content to put on the wire. Local history keeps the plain text. */
+  async seal(m) {
+    if (this.encryptionMode === "off") return m.content;
+    const others = m.toAvatarId ? [m.toAvatarId] : (this.conversations.get(m.conversationId)?.participantIds ?? []).filter((id) => id !== this.avatarId);
+    const identity = await this.deviceIdentity();
+    const recipients = [];
+    let missing = !others.length;
+    for (const avatar of others) {
+      const keys = await this.withAuth(() => this.api.deviceKeys(avatar));
+      if (!keys.length) missing = true;
+      recipients.push(...keys);
+    }
+    if (missing) {
+      if (this.encryptionMode === "required") {
+        throw new MessagingApiError("Not sent: the recipient has not set up encrypted messaging yet.", { network: false });
+      }
+      return m.content;
+    }
+    for (const key of await this.withAuth(() => this.api.deviceKeys(this.avatarId))) recipients.push(key);
+    if (!recipients.some((r) => r.deviceId.toLowerCase() === identity.deviceId.toLowerCase())) recipients.push(identity);
+    return encryptContent(m.content, { messageId: m.id, fromAvatarId: this.avatarId }, identity.deviceId, recipients);
+  }
+  async unseal(sm) {
+    if (!isEncrypted(sm.content)) return sm;
+    try {
+      const identity = await this.deviceIdentity();
+      return { ...sm, content: await decryptContent(sm.content, { messageId: sm.id, fromAvatarId: sm.fromAvatarId }, identity) };
+    } catch {
+      return { ...sm, content: "\u{1F512} Encrypted message that this device cannot read." };
+    }
   }
   // ---- receipts ---------------------------------------------------------------
   /** Marks everything unread in the conversation as read (locally now, on the server when reachable). */
@@ -578,10 +719,14 @@ var MessagingController = class {
       return;
     }
     if (ev.type === "message") {
-      const m = this.mergeServerMessage(ev.message);
-      this.emit();
-      if (!m.isOwn) void this.persist().then(() => this.flushReceipts());
-      else void this.persist();
+      const merge = (sm) => {
+        const m = this.mergeServerMessage(sm);
+        this.emit();
+        if (!m.isOwn) void this.persist().then(() => this.flushReceipts());
+        else void this.persist();
+      };
+      if (isEncrypted(ev.message.content)) void this.unseal(ev.message).then(merge);
+      else merge(ev.message);
     } else if (ev.type === "receipt") {
       const m = this.messageIndex.get(ev.messageId);
       if (m && m.isOwn) {
@@ -749,10 +894,10 @@ display:flex;height:100%;min-height:320px;background:var(--oasis-chat-bg);color:
 
 // messaging-src/view.ts
 var STYLE_ID = "oasis-messaging-styles";
-function el(doc, tag, cls, text) {
+function el(doc, tag, cls, text2) {
   const e = doc.createElement(tag);
   if (cls) e.className = cls;
-  if (text !== void 0) e.textContent = text;
+  if (text2 !== void 0) e.textContent = text2;
   return e;
 }
 function tick(m) {
@@ -876,12 +1021,12 @@ function createMessagingView(container, controller, options = {}) {
   });
   composer.addEventListener("submit", (ev) => {
     ev.preventDefault();
-    const text = input.value.trim();
-    if (!text || !selected) return;
+    const text2 = input.value.trim();
+    if (!text2 || !selected) return;
     input.value = "";
     const c = convoOf(selected);
-    if (c?.isGroup || !selected.startsWith("direct:")) void controller.sendToGroup(selected, text);
-    else void controller.sendDirect(selected.slice(7), text);
+    if (c?.isGroup || !selected.startsWith("direct:")) void controller.sendToGroup(selected, text2);
+    else void controller.sendDirect(selected.slice(7), text2);
   });
   function render() {
     banner.hidden = state.connection === "online" && state.pendingCount === 0 && !state.authRequired;
@@ -893,10 +1038,10 @@ function createMessagingView(container, controller, options = {}) {
       li.setAttribute("role", "option");
       li.setAttribute("aria-selected", String(c.id === selected));
       li.tabIndex = 0;
-      const text = el(doc, "div");
-      text.style.minWidth = "0";
-      text.append(el(doc, "div", "oasis-chat__name", convoTitle(c.id)), el(doc, "div", "oasis-chat__preview", c.lastMessage?.content ?? ""));
-      li.appendChild(text);
+      const text2 = el(doc, "div");
+      text2.style.minWidth = "0";
+      text2.append(el(doc, "div", "oasis-chat__name", convoTitle(c.id)), el(doc, "div", "oasis-chat__preview", c.lastMessage?.content ?? ""));
+      li.appendChild(text2);
       if (c.unreadCount > 0) li.appendChild(el(doc, "span", "oasis-chat__badge", String(c.unreadCount)));
       li.addEventListener("click", () => select(c.id));
       li.addEventListener("keydown", (e) => {
@@ -961,7 +1106,8 @@ function createMessagingController(connection) {
     storage: connection.storage ?? new BrowserStorage(),
     socketFactory: connection.socketFactory,
     realtime: connection.realtime,
-    onAuthRequired: connection.onAuthRequired
+    onAuthRequired: connection.onAuthRequired,
+    encryption: connection.encryption
   });
   const unwatch = controller.watchNetwork();
   controller.dispose = () => {
@@ -994,12 +1140,17 @@ async function refreshSession(client) {
 }
 export {
   BrowserStorage,
+  E2E_PREFIX,
   MemoryStorage,
   MessagingApi,
   MessagingApiError,
   MessagingController,
   createMessagingController,
   createMessagingView,
+  decryptContent,
+  encryptContent,
+  generateDeviceIdentity,
+  isEncrypted,
   messagingFromClient,
   newId,
   tick

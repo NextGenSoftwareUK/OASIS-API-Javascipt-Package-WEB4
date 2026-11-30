@@ -1,0 +1,51 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { webcrypto } from 'node:crypto';
+// Node 18 has WebCrypto but does not expose it globally; browsers and Node 20+ do.
+if (!(globalThis as any).crypto) (globalThis as any).crypto = webcrypto;
+import { MessagingController } from '../controller';
+import { decryptContent, encryptContent, generateDeviceIdentity, isEncrypted } from '../crypto';
+import { FakeApi, asApi, settle } from './fakes';
+
+const context = { messageId: 'm1', fromAvatarId: 'alice' };
+
+test('only a recipient device can read, and the message cannot be re-labelled or altered', async () => {
+  const bob = await generateDeviceIdentity('11111111-1111-4111-8111-111111111111');
+  const eve = await generateDeviceIdentity('22222222-2222-4222-8222-222222222222');
+  const sealed = await encryptContent('héllo 👋', context, 'sender', [bob]);
+  assert.ok(isEncrypted(sealed));
+  assert.ok(!sealed.includes('héllo'));
+  assert.equal(await decryptContent(sealed, context, bob), 'héllo 👋');
+  await assert.rejects(decryptContent(sealed, context, eve), /not encrypted for this device/);
+  await assert.rejects(decryptContent(sealed, { ...context, fromAvatarId: 'mallory' }, bob));
+  await assert.rejects(decryptContent(sealed, { ...context, messageId: 'm2' }, bob));
+});
+
+test('encrypts on the wire, keeps plain text locally, and the recipient decrypts', async () => {
+  const api = new FakeApi();
+  const bob = await generateDeviceIdentity('33333333-3333-4333-8333-333333333333');
+  api.keys.set('bob', [{ deviceId: bob.deviceId, publicKey: bob.publicKey }]);
+  const alice = new MessagingController({ api: asApi(api), avatarId: 'me', realtime: false, encryption: 'required' });
+  await alice.start();
+  const message = await alice.sendDirect('bob', 'secret plan');
+  for (let i = 0; i < 50 && !api.sent.length; i++) await settle();
+  assert.ok(isEncrypted(api.sent[0].content));
+  assert.equal(alice.getState().messages['direct:bob'][0].content, 'secret plan');
+  assert.equal(await decryptContent(api.sent[0].content, { messageId: message.id, fromAvatarId: 'me' }, bob), 'secret plan');
+});
+
+test('required never sends plain text; whenAvailable does when the recipient has no key', async () => {
+  for (const mode of ['required', 'whenAvailable'] as const) {
+    const api = new FakeApi();
+    const c = new MessagingController({ api: asApi(api), avatarId: 'me', realtime: false, encryption: mode });
+    await c.start();
+    await c.sendDirect('nokeys', 'hello');
+    for (let i = 0; i < 50 && c.getState().messages['direct:nokeys'][0].state === 'sending'; i++) await settle();
+    if (mode === 'required') {
+      assert.equal(api.sent.length, 0);
+      assert.equal(c.getState().messages['direct:nokeys'][0].state, 'failed');
+    } else {
+      assert.equal(api.sent[0].content, 'hello');
+    }
+  }
+});

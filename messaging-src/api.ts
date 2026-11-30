@@ -90,4 +90,13 @@ export class MessagingApi {
   presence(avatarIds: string[]): Promise<Record<string, boolean>> {
     return this.call('GET', `presence?${avatarIds.map(id => `avatarIds=${encodeURIComponent(id)}`).join('&')}`);
   }
+
+  publishDeviceKey(deviceId: string, publicKey: string): Promise<unknown> {
+    return this.call('POST', '/api/messaging/device-keys', { deviceId, publicKey });
+  }
+
+  deviceKeys(avatarId: string): Promise<{ deviceId: string; publicKey: string }[]> {
+    return this.call('GET', `/api/messaging/device-keys/${encodeURIComponent(avatarId)}`);
+  }
+
 }

@@ -29,6 +29,12 @@ export interface MessagingControllerOptions {
      * retry at once; return false (or omit) to keep messages queued and flag `authRequired`.
      */
     onAuthRequired?: () => Promise<boolean | void> | boolean | void;
+    /**
+     * End-to-end encryption of content. 'off' (default) sends plain text. 'whenAvailable' encrypts when every
+     * recipient has published a device key and otherwise sends plain text. 'required' never sends plain text.
+     * Received encrypted messages are decrypted whatever this is set to, once this device has a key.
+     */
+    encryption?: 'off' | 'whenAvailable' | 'required';
     now?: () => number;
     timers?: {
         setTimeout: (fn: () => void, ms: number) => any;
@@ -69,6 +75,7 @@ export declare class MessagingController {
     private flushing;
     private persistChain;
     private cached;
+    private identity;
     constructor(options: MessagingControllerOptions);
     private get now();
     private get timers();
@@ -106,6 +113,12 @@ export declare class MessagingController {
     private withAuth;
     private mergeServerConversations;
     private mergeServerMessage;
+    private get encryptionMode();
+    /** This device's key pair: created once, kept with the local history, public half published to WEB4. */
+    private deviceIdentity;
+    /** The content to put on the wire. Local history keeps the plain text. */
+    private seal;
+    private unseal;
     /** Marks everything unread in the conversation as read (locally now, on the server when reachable). */
     markConversationRead(conversationId: string): Promise<void>;
     private flushReceipts;

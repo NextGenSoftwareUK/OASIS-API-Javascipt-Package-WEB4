@@ -1,3 +1,4 @@
+import { decryptContent, encryptContent, generateDeviceIdentity, isEncrypted, type DeviceIdentity, type DevicePublicKey } from './crypto';
 import { MessagingApi, MessagingApiError } from './api';
 import { newId } from './ids';
 import { MemoryStorage, type MessagingStorage } from './storage';
@@ -33,6 +34,12 @@ export interface MessagingControllerOptions {
    * retry at once; return false (or omit) to keep messages queued and flag `authRequired`.
    */
   onAuthRequired?: () => Promise<boolean | void> | boolean | void;
+  /**
+   * End-to-end encryption of content. 'off' (default) sends plain text. 'whenAvailable' encrypts when every
+   * recipient has published a device key and otherwise sends plain text. 'required' never sends plain text.
+   * Received encrypted messages are decrypted whatever this is set to, once this device has a key.
+   */
+  encryption?: 'off' | 'whenAvailable' | 'required';
   now?: () => number;
   timers?: { setTimeout: (fn: () => void, ms: number) => any; clearTimeout: (h: any) => void };
 }
@@ -85,6 +92,7 @@ export class MessagingController {
   private flushing: Promise<void> | null = null;
   private persistChain: Promise<void> = Promise.resolve();
   private cached: MessagingState | null = null;
+  private identity: Promise<DeviceIdentity> | null = null;
 
   constructor(options: MessagingControllerOptions) {
     this.options = options;
@@ -221,9 +229,10 @@ export class MessagingController {
           .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
         for (const m of queue) {
           try {
+            const content = await this.seal(m);
             const accepted = await this.withAuth(() => this.api.send({
               id: m.id, toAvatarId: m.toAvatarId, conversationId: m.toAvatarId ? undefined : m.conversationId,
-              content: m.content, clientTimestamp: m.createdAt
+              content, clientTimestamp: m.createdAt
             }));
             this.advance(m, 'sent');
             if (accepted?.receivedAt) m.serverReceivedAt = accepted.receivedAt;
@@ -262,9 +271,10 @@ export class MessagingController {
   /** Pulls everything after the stored cursor, merges it idempotently, then sends pending outbox and receipts. */
   async syncNow(): Promise<void> {
     try {
+      if (this.encryptionMode !== 'off') await this.deviceIdentity();
       for (;;) {
         const page = await this.withAuth(() => this.api.sync(this.cursor, 200));
-        for (const sm of page.messages) this.mergeServerMessage(sm);
+        for (const sm of page.messages) this.mergeServerMessage(await this.unseal(sm));
         if (page.nextCursor) this.cursor = page.nextCursor;
         if (!page.hasMore) break;
       }
@@ -336,6 +346,62 @@ export class MessagingController {
     if (!own && merged.state === 'received') this.pendingDelivered.add(merged.id);
     this.refreshConversation(conversationId);
     return merged;
+  }
+
+  // ---- end-to-end encryption -------------------------------------------------
+
+  private get encryptionMode() { return this.options.encryption ?? 'off'; }
+
+  /** This device's key pair: created once, kept with the local history, public half published to WEB4. */
+  private deviceIdentity(): Promise<DeviceIdentity> {
+    if (this.identity) return this.identity;
+    this.identity = (async () => {
+      const storageKey = `oasis.messaging.${this.avatarId}.device`;
+      const stored = await this.storage.get(storageKey);
+      const identity: DeviceIdentity = stored ? JSON.parse(stored) : await generateDeviceIdentity(newId());
+      if (!stored) await this.storage.set(storageKey, JSON.stringify(identity));
+      // Publishing is idempotent for the same device and key.
+      await this.withAuth(() => this.api.publishDeviceKey(identity.deviceId, identity.publicKey));
+      return identity;
+    })();
+    this.identity.catch(() => { this.identity = null; });
+    return this.identity;
+  }
+
+  /** The content to put on the wire. Local history keeps the plain text. */
+  private async seal(m: ChatMessage): Promise<string> {
+    if (this.encryptionMode === 'off') return m.content;
+    const others = m.toAvatarId
+      ? [m.toAvatarId]
+      : (this.conversations.get(m.conversationId)?.participantIds ?? []).filter(id => id !== this.avatarId);
+    const identity = await this.deviceIdentity();
+    const recipients: DevicePublicKey[] = [];
+    let missing = !others.length;
+    for (const avatar of others) {
+      const keys = await this.withAuth(() => this.api.deviceKeys(avatar));
+      if (!keys.length) missing = true;
+      recipients.push(...keys);
+    }
+    if (missing) {
+      if (this.encryptionMode === 'required') {
+        throw new MessagingApiError('Not sent: the recipient has not set up encrypted messaging yet.', { network: false });
+      }
+      return m.content;
+    }
+    // Include the sender's devices so their own history can be read elsewhere.
+    for (const key of await this.withAuth(() => this.api.deviceKeys(this.avatarId))) recipients.push(key);
+    if (!recipients.some(r => r.deviceId.toLowerCase() === identity.deviceId.toLowerCase())) recipients.push(identity);
+    return encryptContent(m.content, { messageId: m.id, fromAvatarId: this.avatarId }, identity.deviceId, recipients);
+  }
+
+  private async unseal(sm: ServerMessage): Promise<ServerMessage> {
+    if (!isEncrypted(sm.content)) return sm;
+    try {
+      const identity = await this.deviceIdentity();
+      return { ...sm, content: await decryptContent(sm.content, { messageId: sm.id, fromAvatarId: sm.fromAvatarId }, identity) };
+    } catch {
+      return { ...sm, content: '\u{1F512} Encrypted message that this device cannot read.' };
+    }
   }
 
   // ---- receipts ---------------------------------------------------------------
@@ -458,10 +524,14 @@ export class MessagingController {
     let ev: RealtimeEvent;
     try { ev = JSON.parse(typeof raw === 'string' ? raw : String(raw)); } catch { return; }
     if (ev.type === 'message') {
-      const m = this.mergeServerMessage(ev.message);
-      this.emit();
-      if (!m.isOwn) void this.persist().then(() => this.flushReceipts());
-      else void this.persist();
+      const merge = (sm: ServerMessage) => {
+        const m = this.mergeServerMessage(sm);
+        this.emit();
+        if (!m.isOwn) void this.persist().then(() => this.flushReceipts());
+        else void this.persist();
+      };
+      if (isEncrypted(ev.message.content)) void this.unseal(ev.message).then(merge);
+      else merge(ev.message);
     } else if (ev.type === 'receipt') {
       const m = this.messageIndex.get(ev.messageId);
       if (m && m.isOwn) {

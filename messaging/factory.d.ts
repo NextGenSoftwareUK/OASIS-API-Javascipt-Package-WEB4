@@ -15,6 +15,8 @@ export interface MessagingConnection {
     realtime?: boolean;
     /** Refresh an expired JWT; return true to retry. See MessagingControllerOptions.onAuthRequired. */
     onAuthRequired?: () => Promise<boolean | void> | boolean | void;
+    /** See MessagingControllerOptions.encryption. */
+    encryption?: 'off' | 'whenAvailable' | 'required';
 }
 /** Builds a controller with browser storage and online/offline wiring. Call `start()`, and `dispose()` on teardown. */
 export declare function createMessagingController(connection: MessagingConnection): MessagingController & {

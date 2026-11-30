@@ -39,4 +39,9 @@ export declare class MessagingApi {
     leaveGroup(conversationId: string): Promise<boolean>;
     groupMessages(conversationId: string, limit?: number, offset?: number): Promise<ServerMessage[]>;
     presence(avatarIds: string[]): Promise<Record<string, boolean>>;
+    publishDeviceKey(deviceId: string, publicKey: string): Promise<unknown>;
+    deviceKeys(avatarId: string): Promise<{
+        deviceId: string;
+        publicKey: string;
+    }[]>;
 }

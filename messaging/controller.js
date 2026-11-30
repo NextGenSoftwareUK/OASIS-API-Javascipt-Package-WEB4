@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MessagingController = void 0;
+const crypto_1 = require("./crypto");
 const api_1 = require("./api");
 const ids_1 = require("./ids");
 const storage_1 = require("./storage");
@@ -38,6 +39,7 @@ class MessagingController {
         this.flushing = null;
         this.persistChain = Promise.resolve();
         this.cached = null;
+        this.identity = null;
         this.options = options;
         this.api = options.api;
         this.avatarId = options.avatarId;
@@ -175,9 +177,10 @@ class MessagingController {
                     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
                 for (const m of queue) {
                     try {
+                        const content = await this.seal(m);
                         const accepted = await this.withAuth(() => this.api.send({
                             id: m.id, toAvatarId: m.toAvatarId, conversationId: m.toAvatarId ? undefined : m.conversationId,
-                            content: m.content, clientTimestamp: m.createdAt
+                            content, clientTimestamp: m.createdAt
                         }));
                         this.advance(m, 'sent');
                         if (accepted?.receivedAt)
@@ -217,10 +220,12 @@ class MessagingController {
     /** Pulls everything after the stored cursor, merges it idempotently, then sends pending outbox and receipts. */
     async syncNow() {
         try {
+            if (this.encryptionMode !== 'off')
+                await this.deviceIdentity();
             for (;;) {
                 const page = await this.withAuth(() => this.api.sync(this.cursor, 200));
                 for (const sm of page.messages)
-                    this.mergeServerMessage(sm);
+                    this.mergeServerMessage(await this.unseal(sm));
                 if (page.nextCursor)
                     this.cursor = page.nextCursor;
                 if (!page.hasMore)
@@ -306,6 +311,65 @@ class MessagingController {
             this.pendingDelivered.add(merged.id);
         this.refreshConversation(conversationId);
         return merged;
+    }
+    // ---- end-to-end encryption -------------------------------------------------
+    get encryptionMode() { return this.options.encryption ?? 'off'; }
+    /** This device's key pair: created once, kept with the local history, public half published to WEB4. */
+    deviceIdentity() {
+        if (this.identity)
+            return this.identity;
+        this.identity = (async () => {
+            const storageKey = `oasis.messaging.${this.avatarId}.device`;
+            const stored = await this.storage.get(storageKey);
+            const identity = stored ? JSON.parse(stored) : await (0, crypto_1.generateDeviceIdentity)((0, ids_1.newId)());
+            if (!stored)
+                await this.storage.set(storageKey, JSON.stringify(identity));
+            // Publishing is idempotent for the same device and key.
+            await this.withAuth(() => this.api.publishDeviceKey(identity.deviceId, identity.publicKey));
+            return identity;
+        })();
+        this.identity.catch(() => { this.identity = null; });
+        return this.identity;
+    }
+    /** The content to put on the wire. Local history keeps the plain text. */
+    async seal(m) {
+        if (this.encryptionMode === 'off')
+            return m.content;
+        const others = m.toAvatarId
+            ? [m.toAvatarId]
+            : (this.conversations.get(m.conversationId)?.participantIds ?? []).filter(id => id !== this.avatarId);
+        const identity = await this.deviceIdentity();
+        const recipients = [];
+        let missing = !others.length;
+        for (const avatar of others) {
+            const keys = await this.withAuth(() => this.api.deviceKeys(avatar));
+            if (!keys.length)
+                missing = true;
+            recipients.push(...keys);
+        }
+        if (missing) {
+            if (this.encryptionMode === 'required') {
+                throw new api_1.MessagingApiError('Not sent: the recipient has not set up encrypted messaging yet.', { network: false });
+            }
+            return m.content;
+        }
+        // Include the sender's devices so their own history can be read elsewhere.
+        for (const key of await this.withAuth(() => this.api.deviceKeys(this.avatarId)))
+            recipients.push(key);
+        if (!recipients.some(r => r.deviceId.toLowerCase() === identity.deviceId.toLowerCase()))
+            recipients.push(identity);
+        return (0, crypto_1.encryptContent)(m.content, { messageId: m.id, fromAvatarId: this.avatarId }, identity.deviceId, recipients);
+    }
+    async unseal(sm) {
+        if (!(0, crypto_1.isEncrypted)(sm.content))
+            return sm;
+        try {
+            const identity = await this.deviceIdentity();
+            return { ...sm, content: await (0, crypto_1.decryptContent)(sm.content, { messageId: sm.id, fromAvatarId: sm.fromAvatarId }, identity) };
+        }
+        catch {
+            return { ...sm, content: '\u{1F512} Encrypted message that this device cannot read.' };
+        }
     }
     // ---- receipts ---------------------------------------------------------------
     /** Marks everything unread in the conversation as read (locally now, on the server when reachable). */
@@ -440,12 +504,18 @@ class MessagingController {
             return;
         }
         if (ev.type === 'message') {
-            const m = this.mergeServerMessage(ev.message);
-            this.emit();
-            if (!m.isOwn)
-                void this.persist().then(() => this.flushReceipts());
+            const merge = (sm) => {
+                const m = this.mergeServerMessage(sm);
+                this.emit();
+                if (!m.isOwn)
+                    void this.persist().then(() => this.flushReceipts());
+                else
+                    void this.persist();
+            };
+            if ((0, crypto_1.isEncrypted)(ev.message.content))
+                void this.unseal(ev.message).then(merge);
             else
-                void this.persist();
+                merge(ev.message);
         }
         else if (ev.type === 'receipt') {
             const m = this.messageIndex.get(ev.messageId);

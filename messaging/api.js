@@ -73,5 +73,11 @@ class MessagingApi {
     presence(avatarIds) {
         return this.call('GET', `presence?${avatarIds.map(id => `avatarIds=${encodeURIComponent(id)}`).join('&')}`);
     }
+    publishDeviceKey(deviceId, publicKey) {
+        return this.call('POST', '/api/messaging/device-keys', { deviceId, publicKey });
+    }
+    deviceKeys(avatarId) {
+        return this.call('GET', `/api/messaging/device-keys/${encodeURIComponent(avatarId)}`);
+    }
 }
 exports.MessagingApi = MessagingApi;

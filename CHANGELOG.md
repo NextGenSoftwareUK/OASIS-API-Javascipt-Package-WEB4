@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.0
+
+Opt-in end-to-end encryption for `@oasisomniverse/web4-api/messaging`.
+
+- `encryption: 'off' | 'whenAvailable' | 'required'`. Each device publishes an ECDH P-256 public key
+  (`api/messaging/device-keys`); content is AES-256-GCM encrypted for every recipient and sender device.
+- Limits: the server's key directory is trusted (no out-of-band key verification yet), message metadata is not
+  hidden, the private key is stored beside the local history, and a new device cannot read older messages.
+
 ## 2.1.0
 
 Offline-first messaging.
