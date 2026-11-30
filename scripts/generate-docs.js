@@ -106,7 +106,7 @@ URL. GET sends remaining fields as query parameters; other methods send a JSON b
 For a declared body parameter, that named argument becomes the JSON body value and
 other fields become query parameters. See [body binding](../body-binding.md).
 
-${bindingSection}${moduleName === 'Subscription' ? '\n\`settings({ appId })\` returns the app overrides and the active node defaults. On updated WEB4 nodes, \`nodeDefaults\` also includes \`sealedHistoryAvailable\`, \`versionPurgeAvailable\`, and \`versionPurgeAfterDays\`.\n\nCheckout recovery methods (\`getCheckoutSessionStatus\`, \`reconcileCheckout\`, and \`cancelPendingCheckout\`) surface HTTP 503 in \`statusCode\` and \`CHECKOUT_PROVIDER_UNAVAILABLE\` in \`raw.code\` when Stripe is unconfigured. Keep the original attempt and use \`getPendingCheckouts\` to review it later.\n' : ''}
+${bindingSection}${moduleName === 'Subscription' ? '\n\`settings({ appId })\` returns the app overrides and the active node defaults. On updated WEB4 nodes, \`nodeDefaults\` also includes \`sealedHistoryAvailable\`, \`versionPurgeAvailable\`, and \`versionPurgeAfterDays\`.\n\nCheckout recovery methods (\`getCheckoutSessionStatus\`, \`reconcileCheckout\`, and \`cancelPendingCheckout\`) surface HTTP 503 in \`statusCode\` and \`CHECKOUT_PROVIDER_UNAVAILABLE\` in \`raw.code\` when Stripe is unconfigured. Keep the original attempt and use \`getPendingCheckouts\` to review it later.\n' : ''}${moduleName === 'Avatar' ? '\n\`getVersionPurge()\` and \`versionPurge()\` return the avatar\'s retention preferences. Updated WEB4 nodes always include \`enabled\` and \`days\`. Explicit \`null\` means inherit the app or node value. Older nodes may omit either inherited field.\n' : ''}
 ## Methods
 
 | Method | HTTP | Route | Route params |

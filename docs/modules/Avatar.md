@@ -12,6 +12,8 @@ For a declared body parameter, that named argument becomes the JSON body value a
 other fields become query parameters. See [body binding](../body-binding.md).
 
 
+`getVersionPurge()` and `versionPurge()` return the avatar's retention preferences. Updated WEB4 nodes always include `enabled` and `days`. Explicit `null` means inherit the app or node value. Older nodes may omit either inherited field.
+
 ## Methods
 
 | Method | HTTP | Route | Route params |
