@@ -49,6 +49,12 @@ class MessagingModule {
     this.send = makeOperation(http, "api/messaging", "POST", "send");
     // POST api/messaging/send-message-to-avatar/{toAvatarId}
     this.sendMessageToAvatar = makeOperation(http, "api/messaging", "POST", "send-message-to-avatar/{toAvatarId}", "content");
+    // GET api/messaging/device-keys/{avatarId}
+    this.getDeviceKeys = makeOperation(http, "api/messaging", "GET", "device-keys/{avatarId}");
+    // POST api/messaging/device-keys
+    this.publishDeviceKey = makeOperation(http, "api/messaging", "POST", "device-keys");
+    // POST api/messaging/device-keys/{deviceId}/revoke
+    this.revokeDeviceKey = makeOperation(http, "api/messaging", "POST", "device-keys/{deviceId}/revoke");
     // GET api/messaging/sync
     this.sync = makeOperation(http, "api/messaging", "GET", "sync");
   }

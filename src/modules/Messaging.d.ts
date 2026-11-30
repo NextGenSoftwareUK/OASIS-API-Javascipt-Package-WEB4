@@ -19,6 +19,9 @@ export declare class MessagingModule {
   /** GET api/messaging/current-avatar/summary */
   getCurrentAvatarMessageSummary(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** GET api/messaging/device-keys/{avatarId} */
+  getDeviceKeys(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** GET api/messaging/messages */
   getMessages(args?: Record<string, any>): Promise<OASISResponse>;
 
@@ -46,8 +49,14 @@ export declare class MessagingModule {
   /** GET api/messaging/presence */
   presence(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** POST api/messaging/device-keys */
+  publishDeviceKey(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** POST api/messaging/realtime-ticket */
   realtimeTicket(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/messaging/device-keys/{deviceId}/revoke */
+  revokeDeviceKey(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/messaging/send */
   send(args?: Record<string, any>): Promise<OASISResponse>;

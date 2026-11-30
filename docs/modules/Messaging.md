@@ -2,7 +2,7 @@
 
 Source controller: [`MessagingController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/MessagingController.cs)
 Route prefix: `api/messaging`
-18 operation(s).
+21 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -24,6 +24,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `createGroup` | POST | `api/messaging/groups` | – |
 | `getConversation` | GET | `api/messaging/conversation/{otherAvatarId}` | `otherAvatarId` |
 | `getCurrentAvatarMessageSummary` | GET | `api/messaging/current-avatar/summary` | – |
+| `getDeviceKeys` | GET | `api/messaging/device-keys/{avatarId}` | `avatarId` |
 | `getMessages` | GET | `api/messaging/messages` | – |
 | `getNotifications` | GET | `api/messaging/notifications` | – |
 | `groupMessages` | GET | `api/messaging/groups/{conversationId}/messages` | `conversationId` |
@@ -33,7 +34,9 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `markMessagesDelivered` | POST | `api/messaging/mark-messages-delivered` | – |
 | `markNotificationsAsRead` | POST | `api/messaging/mark-notifications-read` | – |
 | `presence` | GET | `api/messaging/presence` | – |
+| `publishDeviceKey` | POST | `api/messaging/device-keys` | – |
 | `realtimeTicket` | POST | `api/messaging/realtime-ticket` | – |
+| `revokeDeviceKey` | POST | `api/messaging/device-keys/{deviceId}/revoke` | `deviceId` |
 | `send` | POST | `api/messaging/send` | – |
 | `sendMessageToAvatar` | POST | `api/messaging/send-message-to-avatar/{toAvatarId}` | `toAvatarId` |
 | `sync` | GET | `api/messaging/sync` | – |

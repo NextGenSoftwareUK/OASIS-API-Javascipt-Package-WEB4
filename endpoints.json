@@ -8219,6 +8219,43 @@
         ],
         "bodyParam": "content"
       },
+      "GetDeviceKeys": {
+        "verb": "GET",
+        "route": "device-keys/{avatarId}",
+        "routeParams": [
+          {
+            "name": "avatarId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": null,
+        "summary": "End-to-end messaging device keys."
+      },
+      "PublishDeviceKey": {
+        "verb": "POST",
+        "route": "device-keys",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": null,
+        "summary": "End-to-end messaging device keys."
+      },
+      "RevokeDeviceKey": {
+        "verb": "POST",
+        "route": "device-keys/{deviceId}/revoke",
+        "routeParams": [
+          {
+            "name": "deviceId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": null,
+        "summary": "End-to-end messaging device keys."
+      },
       "GetCurrentAvatarMessageSummary": {
         "verb": "GET",
         "route": "current-avatar/summary",
