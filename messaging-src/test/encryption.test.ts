@@ -5,9 +5,18 @@ import { webcrypto } from 'node:crypto';
 if (!(globalThis as any).crypto) (globalThis as any).crypto = webcrypto;
 import { MessagingController } from '../controller';
 import { decryptContent, encryptContent, generateDeviceIdentity, isEncrypted } from '../crypto';
-import { FakeApi, asApi, settle } from './fakes';
+import { FakeApi, asApi } from './fakes';
 
 const context = { messageId: 'm1', fromAvatarId: 'alice' };
+
+/** WebCrypto finishes on its own schedule, so wait for the outcome rather than a number of ticks. */
+async function waitFor(done: () => boolean) {
+  const deadline = Date.now() + 5000;
+  while (!done()) {
+    assert.ok(Date.now() < deadline, 'timed out waiting for the send to finish');
+    await new Promise(resolve => setTimeout(resolve, 5));
+  }
+}
 
 test('only a recipient device can read, and the message cannot be re-labelled or altered', async () => {
   const bob = await generateDeviceIdentity('11111111-1111-4111-8111-111111111111');
@@ -28,7 +37,7 @@ test('encrypts on the wire, keeps plain text locally, and the recipient decrypts
   const alice = new MessagingController({ api: asApi(api), avatarId: 'me', realtime: false, encryption: 'required' });
   await alice.start();
   const message = await alice.sendDirect('bob', 'secret plan');
-  for (let i = 0; i < 50 && !api.sent.length; i++) await settle();
+  await waitFor(() => api.sent.length > 0);
   assert.ok(isEncrypted(api.sent[0].content));
   assert.equal(alice.getState().messages['direct:bob'][0].content, 'secret plan');
   assert.equal(await decryptContent(api.sent[0].content, { messageId: message.id, fromAvatarId: 'me' }, bob), 'secret plan');
@@ -40,7 +49,7 @@ test('required never sends plain text; whenAvailable does when the recipient has
     const c = new MessagingController({ api: asApi(api), avatarId: 'me', realtime: false, encryption: mode });
     await c.start();
     await c.sendDirect('nokeys', 'hello');
-    for (let i = 0; i < 50 && c.getState().messages['direct:nokeys'][0].state === 'sending'; i++) await settle();
+    await waitFor(() => mode === 'required' ? c.getState().messages['direct:nokeys'][0].state !== 'sending' : api.sent.length > 0);
     if (mode === 'required') {
       assert.equal(api.sent.length, 0);
       assert.equal(c.getState().messages['direct:nokeys'][0].state, 'failed');
