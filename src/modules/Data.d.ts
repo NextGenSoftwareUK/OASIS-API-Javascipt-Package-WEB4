@@ -214,6 +214,9 @@ export declare class DataModule {
   /** POST api/data/query-cql/projection */
   projection(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** GET api/data/query-cql/capabilities: certified provider x feature matrix (native or refused), CQL tier, write consistency and live hosted availability */
+  capabilities(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** GET api/data/query-cql/providers */
   providers(args?: Record<string, any>): Promise<OASISResponse>;
 
