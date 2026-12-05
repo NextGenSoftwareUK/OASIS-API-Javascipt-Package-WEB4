@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 
 const controllersDir =
-  process.argv[2] ||
+  process.argv.slice(2).filter((a) => !a.startsWith("--"))[0] ||
   path.join(
     __dirname,
     '..',
@@ -23,7 +23,7 @@ const controllersDir =
     'NextGenSoftware.OASIS.API.ONODE.WebAPI',
     'Controllers'
   );
-const outFile = process.argv[3] || path.join(__dirname, '..', 'endpoints.json');
+const outFile = process.argv.slice(2).filter((a) => !a.startsWith("--"))[1] || path.join(__dirname, '..', 'endpoints.json');
 
 const SIMPLE_TYPES = new Set([
   'string', 'bool', 'int', 'long', 'double', 'float', 'decimal', 'Guid',
@@ -79,13 +79,20 @@ function extractReturnType(taskGeneric) {
 }
 
 function parseController(filePath) {
-  const src = fs.readFileSync(filePath, 'utf8');
-  const classMatch = src.match(/public class (\w+)Controller\s*:/);
+  // Drop line comments (keeping /// doc comments) so commented-out attributes
+  // such as MapController's //[Route("api/[mapping]")] are never read.
+  const src = fs
+    .readFileSync(filePath, 'utf8')
+    .split('\n')
+    .filter((l) => !/^\s*\/\/(?!\/)/.test(l))
+    .join('\n');
+  const classMatch = src.match(/public\s+(?:sealed\s+|abstract\s+)?(?:partial\s+)?class\s+(\w+)Controller\b/);
   if (!classMatch) return null;
   const controllerName = classMatch[1];
   const routeAttrMatch = src
     .slice(0, classMatch.index)
-    .match(/\[Route\("([^"]*)"\)\]\s*(?:\[\w+\]\s*)*$/);
+    .match(/\[Route\("([^"]*)"\)\]\s*(?:\[[^\]]*\]\s*)*$/);
+  const declaresPrefix = !!routeAttrMatch;
   const literalRoute = routeAttrMatch ? routeAttrMatch[1] : 'api/[controller]';
   // ASP.NET's [controller] token substitutes the PascalCase class name; the
   // existing SDKs document that as camelCase (single-word names like "Nft"
@@ -132,13 +139,13 @@ function parseController(filePath) {
       continue;
     }
 
-    const verbMatch = line.match(/\[Http(Get|Post|Put|Delete|Patch)(?:\("([^"]*)"\))?\]/);
+    const verbMatch = line.match(/\[Http(Get|Post|Put|Delete|Patch)(?:\("([^"]*)"(?:\s*,\s*[^)]*)?\))?\]/);
     if (verbMatch) {
       verb = verbMatch[1].toUpperCase();
       route = verbMatch[2] !== undefined ? verbMatch[2] : null;
       continue;
     }
-    const routeMatch = line.match(/\[Route\("([^"]*)"\)\]/);
+    const routeMatch = line.match(/\[Route\("([^"]*)"(?:\s*,\s*[^)]*)?\)\]/);
     if (routeMatch && verb && route === null) {
       route = routeMatch[1];
       continue;
@@ -153,7 +160,7 @@ function parseController(filePath) {
     if (methodStart.test(line) && !line.includes(')')) {
       let joined = line;
       let j = i + 1;
-      while (!joined.includes(')') && j < lines.length && j < i + 5) {
+      while (!/\)\s*(?:=>.*|\{?\s*)$/.test(joined) && j < lines.length && j < i + 25) {
         joined += ' ' + lines[j];
         j++;
       }
@@ -219,10 +226,17 @@ function parseController(filePath) {
     // genuinely distinct operations with the same param count, e.g.
     // AvatarController.Authenticate(AuthenticateRequest) vs Authenticate(string JWTToken) -
     // the first one in source order is the primary/intended operation).
-    const shouldSkip = ops[methodName] && params.length >= ops[methodName]._paramCount;
-
-    if (!shouldSkip) {
-      ops[methodName] = {
+    // Every routed overload is its own REST operation. The first keeps the
+    // method name; later ones are named <Method>By<RouteParams> (the curated
+    // file's convention), with a numeric suffix only if that still collides.
+    let opName = methodName;
+    if (ops[opName]) {
+      const by = routeParams.map((p) => p.name.charAt(0).toUpperCase() + p.name.slice(1)).join('And');
+      opName = by ? `${methodName}By${by}` : methodName;
+      for (let n = 2; ops[opName]; n++) opName = `${methodName}${by ? 'By' + by : ''}${n}`;
+    }
+    {
+      ops[opName] = {
         verb,
         route,
         routeParams: routeParams.map((p) => ({ name: p.name, type: p.type })),
@@ -244,27 +258,103 @@ function parseController(filePath) {
     pendingProduces200 = null;
   }
 
-  return { controllerName, routePrefix, ops };
+  return { controllerName, routePrefix, declaresPrefix, ops };
 }
 
-const files = fs
-  .readdirSync(controllersDir)
-  .filter((f) => f.endsWith('Controller.cs'))
-  .sort();
-
-const result = {};
-let totalOps = 0;
-
-for (const file of files) {
-  const parsed = parseController(path.join(controllersDir, file));
-  if (!parsed || !Object.keys(parsed.ops).length) continue;
-  result[file] = { route_prefix: parsed.routePrefix, ops: parsed.ops };
-  totalOps += Object.keys(parsed.ops).length;
+function listCsFiles(dir) {
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .flatMap((e) => {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) return listCsFiles(full);
+      return e.name.endsWith('.cs') ? [full] : [];
+    })
+    .sort();
 }
 
-fs.writeFileSync(
-  outFile,
-  JSON.stringify(result, (k, v) => (k === '_paramCount' ? undefined : v), 2)
-);
+/** Parses every controller (partial parts and subfolders included), grouped by class. */
+function extractControllers(dir) {
+  const byClass = new Map();
+  for (const file of listCsFiles(dir)) {
+    const parsed = parseController(file);
+    if (!parsed) continue;
+    const key = `${parsed.controllerName}Controller.cs`;
+    const entry = byClass.get(key) || { route_prefix: null, ops: [] };
+    if (parsed.declaresPrefix || !entry.route_prefix) entry.route_prefix = parsed.routePrefix;
+    for (const [name, op] of Object.entries(parsed.ops)) entry.ops.push([name, op]);
+    byClass.set(key, entry);
+  }
+  return byClass;
+}
 
-console.log(`Extracted ${Object.keys(result).length} controllers, ${totalOps} operations -> ${outFile}`);
+function routeKey(verb, prefix, route) {
+  const full = /^~?\//.test(route) ? route.replace(/^~?\//, '') : [prefix, route].filter(Boolean).join('/');
+  return `${verb} ${full.replace(/\{(\w+)(?::[^}]*)?\??\}/g, '{$1}').replace(/\/+$/, '').toLowerCase()}`;
+}
+
+/**
+ * Merges the parsed controllers into the hand-written endpoints.json: curated
+ * entries and their keys are kept, routes missing from it are added, and only
+ * routes no controller declares any more are removed.
+ */
+function mergeIntoCurated(curated, parsed) {
+  const merged = {};
+  const added = [];
+  const removed = [];
+  for (const [file, ctrl] of parsed) {
+    const prev = curated[file] || { route_prefix: ctrl.route_prefix, ops: {} };
+    const prefix = prev.route_prefix || ctrl.route_prefix;
+    const declared = new Set(ctrl.ops.map(([, op]) => routeKey(op.verb, ctrl.route_prefix, op.route)));
+    const ops = {};
+    const have = new Set();
+    for (const [name, op] of Object.entries(prev.ops)) {
+      const k = routeKey(op.verb, prefix, op.route);
+      if (!declared.has(k)) { removed.push(`${file} ${name} (${k})`); continue; }
+      ops[name] = op;
+      have.add(k);
+    }
+    for (const [name, op] of ctrl.ops) {
+      const k = routeKey(op.verb, ctrl.route_prefix, op.route);
+      if (have.has(k)) continue;
+      let opName = name;
+      for (let n = 2; ops[opName]; n++) opName = `${name}${n}`;
+      ops[opName] = op;
+      have.add(k);
+      added.push(`${file} ${opName} (${k})`);
+    }
+    if (Object.keys(ops).length) merged[file] = { ...prev, route_prefix: prefix, ops };
+  }
+  for (const file of Object.keys(curated)) {
+    if (!parsed.has(file)) for (const name of Object.keys(curated[file].ops)) removed.push(`${file} ${name}`);
+  }
+  return { merged, added, removed };
+}
+
+function countOps(endpoints) {
+  return Object.values(endpoints).reduce((n, c) => n + Object.keys(c.ops).length, 0);
+}
+
+module.exports = { extractControllers, mergeIntoCurated, routeKey, countOps };
+
+if (require.main === module) {
+  const check = process.argv.includes('--check');
+  const parsed = extractControllers(controllersDir);
+  const curated = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, 'utf8')) : {};
+  const { merged, added, removed } = mergeIntoCurated(curated, parsed);
+  const total = countOps(merged);
+  if (!total) {
+    console.error(`No operations parsed from ${controllersDir}; endpoints.json left unchanged.`);
+    process.exit(1);
+  }
+  for (const a of added) console.log(`+ ${a}`);
+  for (const r of removed) console.log(`- ${r}`);
+  if (check) {
+    console.log(`${total} operations; ${added.length} missing from and ${removed.length} stale in ${outFile}`);
+    process.exit(added.length || removed.length ? 1 : 0);
+  }
+  fs.writeFileSync(
+    outFile,
+    JSON.stringify(merged, (k, v) => (k === '_paramCount' ? undefined : v), 2) + '\n'
+  );
+  console.log(`Merged ${Object.keys(merged).length} controllers, ${total} operations -> ${outFile}`);
+}
