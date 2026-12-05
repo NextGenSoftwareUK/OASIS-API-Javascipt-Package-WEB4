@@ -4215,6 +4215,15 @@
         "responseType": null,
         "summary": "GET /api/data/query-cql/providers"
       },
+      "Capabilities": {
+        "verb": "GET",
+        "route": "query-cql/capabilities",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": null,
+        "summary": "GET /api/data/query-cql/capabilities: the certified CQL provider x feature matrix merged with this node's live hosted availability."
+      },
       "Scalar": {
         "verb": "POST",
         "route": "query-cql/scalar",

@@ -2,7 +2,7 @@
 
 Source controller: [`DataController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/DataController.cs)
 Route prefix: `api/data`
-92 operation(s).
+93 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -17,6 +17,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | Method | HTTP | Route | Route params |
 | --- | --- | --- | --- |
 | `ask` | POST | `api/data/query-cql/ask` | – |
+| `capabilities` | GET | `api/data/query-cql/capabilities` | – |
 | `completeChunkedFile` | POST | `api/data/complete-chunked-file` | – |
 | `composition` | POST | `api/data/query-cql/composition` | – |
 | `copyHolon` | POST | `api/data/copy-holon` | – |

@@ -6,7 +6,7 @@ after running `node scripts/generate-modules.js` against an updated
 
 - [Getting Started](./getting-started.md)
 - [Auth & Sessions](./auth.md)
-- [Module Reference](#module-reference) (43 modules, 852 operations)
+- [Module Reference](#module-reference) (43 modules, 856 operations)
 
 ## Module Reference
 
@@ -19,7 +19,7 @@ after running `node scripts/generate-modules.js` against an updated
 | [`oasis.chat`](modules/Chat.md) | `api/chat` | 5 |
 | [`oasis.clan`](modules/Clan.md) | `api/clan` | 10 |
 | [`oasis.cqlSidecars`](modules/CqlSidecars.md) | `api/admin/cql/sidecars` | 1 |
-| [`oasis.data`](modules/Data.md) | `api/data` | 92 |
+| [`oasis.data`](modules/Data.md) | `api/data` | 93 |
 | [`oasis.eOSIO`](modules/EOSIO.md) | `api/eosio` | 9 |
 | [`oasis.eggs`](modules/Eggs.md) | `api/eggs` | 6 |
 | [`oasis.files`](modules/Files.md) | `api/files` | 7 |
@@ -34,7 +34,7 @@ after running `node scripts/generate-modules.js` against an updated
 | [`oasis.keys`](modules/Keys.md) | `api/keys` | 51 |
 | [`oasis.level`](modules/Level.md) | `api/level` | 2 |
 | [`oasis.map`](modules/Map.md) | `api/map` | 27 |
-| [`oasis.messaging`](modules/Messaging.md) | `api/messaging` | 18 |
+| [`oasis.messaging`](modules/Messaging.md) | `api/messaging` | 21 |
 | [`oasis.nativeData`](modules/NativeData.md) | `api/native-data` | 15 |
 | [`oasis.nft`](modules/Nft.md) | `api/nft` | 50 |
 | [`oasis.oLand`](modules/OLand.md) | `api/oLand` | 19 |
