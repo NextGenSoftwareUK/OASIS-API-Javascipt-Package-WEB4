@@ -298,35 +298,41 @@ function routeKey(verb, prefix, route) {
  * routes no controller declares any more are removed.
  */
 function mergeIntoCurated(curated, parsed) {
+  // Several classes share one route prefix (api/avatar spans AvatarAuth,
+  // AvatarProfile, AvatarKey...) and the curated file groups by prefix, so
+  // routes are matched globally by verb + full route.
+  const declared = new Map();
+  for (const [file, ctrl] of parsed) {
+    for (const [name, op] of ctrl.ops) {
+      const k = routeKey(op.verb, ctrl.route_prefix, op.route);
+      if (!declared.has(k)) declared.set(k, { file, name, op, prefix: ctrl.route_prefix });
+    }
+  }
   const merged = {};
   const added = [];
   const removed = [];
-  for (const [file, ctrl] of parsed) {
-    const prev = curated[file] || { route_prefix: ctrl.route_prefix, ops: {} };
-    const prefix = prev.route_prefix || ctrl.route_prefix;
-    const declared = new Set(ctrl.ops.map(([, op]) => routeKey(op.verb, ctrl.route_prefix, op.route)));
+  const have = new Set();
+  for (const [file, ctrl] of Object.entries(curated)) {
     const ops = {};
-    const have = new Set();
-    for (const [name, op] of Object.entries(prev.ops)) {
-      const k = routeKey(op.verb, prefix, op.route);
-      if (!declared.has(k)) { removed.push(`${file} ${name} (${k})`); continue; }
+    for (const [name, op] of Object.entries(ctrl.ops)) {
+      const k = routeKey(op.verb, ctrl.route_prefix, op.route);
+      if (!declared.has(k) || have.has(k)) { removed.push(`${file} ${name} (${k})`); continue; }
       ops[name] = op;
       have.add(k);
     }
-    for (const [name, op] of ctrl.ops) {
-      const k = routeKey(op.verb, ctrl.route_prefix, op.route);
-      if (have.has(k)) continue;
-      let opName = name;
-      for (let n = 2; ops[opName]; n++) opName = `${name}${n}`;
-      ops[opName] = op;
-      have.add(k);
-      added.push(`${file} ${opName} (${k})`);
-    }
-    if (Object.keys(ops).length) merged[file] = { ...prev, route_prefix: prefix, ops };
+    merged[file] = { ...ctrl, ops };
   }
-  for (const file of Object.keys(curated)) {
-    if (!parsed.has(file)) for (const name of Object.keys(curated[file].ops)) removed.push(`${file} ${name}`);
+  for (const [k, d] of declared) {
+    if (have.has(k)) continue;
+    const file = Object.keys(merged).find((f) => merged[f].route_prefix === d.prefix) || d.file;
+    merged[file] = merged[file] || { route_prefix: d.prefix, ops: {} };
+    const target = merged[file];
+    let opName = d.name;
+    for (let i = 2; target.ops[opName]; i++) opName = `${d.name}${i}`;
+    target.ops[opName] = d.op;
+    added.push(`${file} ${opName} (${k})`);
   }
+  for (const f of Object.keys(merged)) if (!Object.keys(merged[f].ops).length) delete merged[f];
   return { merged, added, removed };
 }
 
