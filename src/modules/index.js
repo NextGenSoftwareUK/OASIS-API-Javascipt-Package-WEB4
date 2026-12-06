@@ -44,7 +44,6 @@ const { OlandUnitModule } = require('./OlandUnit');
 const { GardensModule } = require('./Gardens');
 const { PlacesModule } = require('./Places');
 const { CqlSidecarsModule } = require('./CqlSidecars');
-const { CompetitionModule } = require('./Competition');
 
 /**
  * Attaches every generated module to the client under its lowerCamel controller
@@ -96,7 +95,6 @@ function attachGeneratedModules(client, http) {
   client.gardens = client.gardens || new GardensModule(http);
   client.places = client.places || new PlacesModule(http);
   client.cqlSidecars = client.cqlSidecars || new CqlSidecarsModule(http);
-  client.competition = client.competition || new CompetitionModule(http);
   return client;
 }
 

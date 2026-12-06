@@ -124,9 +124,12 @@ function evalRouteExpr(expr) {
 function parseController(filePath) {
   // Drop line comments (keeping /// doc comments) so commented-out attributes
   // such as MapController's //[Route("api/[mapping]")] are never read.
+  // Block comments go too (CompetitionController is wholly commented out as
+  // "moved to STAR API" and ships no routes); string literals are kept intact.
   const src = fs
     .readFileSync(filePath, 'utf8')
-    .split('\n')
+    .replace(/"(?:[^"\\\r\n]|\\.)*"|\/\*[\s\S]*?\*\//g, (m) => (m.startsWith('"') ? m : ''))
+    .split(/\r\n|\r|\n/)
     .filter((l) => !/^\s*\/\/(?!\/)/.test(l))
     .join('\n');
   const classMatch = src.match(/public\s+(?:sealed\s+|abstract\s+)?(?:partial\s+)?class\s+(\w+)Controller\b/);
