@@ -89,11 +89,12 @@ function parseController(filePath) {
   const classMatch = src.match(/public\s+(?:sealed\s+|abstract\s+)?(?:partial\s+)?class\s+(\w+)Controller\b/);
   if (!classMatch) return null;
   const controllerName = classMatch[1];
-  const routeAttrMatch = src
-    .slice(0, classMatch.index)
-    .match(/\[Route\("([^"]*)"\)\]\s*(?:\[[^\]]*\]\s*)*$/);
+  // Attributes of the class: everything after the last ; { or } before it
+  // (covers both [Route("x")] [Authorize] and [ApiController, Route("x")]).
+  const classAttrs = src.slice(0, classMatch.index).split(/[;{}]/).pop();
+  const routeAttrMatch = classAttrs.match(/\bRoute\("([^"]*)"/);
   const declaresPrefix = !!routeAttrMatch;
-  const literalRoute = routeAttrMatch ? routeAttrMatch[1] : 'api/[controller]';
+  const literalRoute = routeAttrMatch ? routeAttrMatch[1] : '';
   // ASP.NET's [controller] token substitutes the PascalCase class name; the
   // existing SDKs document that as camelCase (single-word names like "Nft"
   // collapse to the same thing as lowercase, so this matches both styles).
@@ -143,7 +144,8 @@ function parseController(filePath) {
     if (verbMatch) {
       verb = verbMatch[1].toUpperCase();
       route = verbMatch[2] !== undefined ? verbMatch[2] : null;
-      continue;
+      // Compact controllers declare the attribute and the method on one line.
+      if (!/\]\s*public\s/.test(line)) continue;
     }
     const routeMatch = line.match(/\[Route\("([^"]*)"(?:\s*,\s*[^)]*)?\)\]/);
     if (routeMatch && verb && route === null) {
