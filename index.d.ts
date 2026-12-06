@@ -8,6 +8,7 @@ import type { BiometricModule } from './src/modules/Biometric';
 import type { BridgeModule } from './src/modules/Bridge';
 import type { ChatModule } from './src/modules/Chat';
 import type { ClanModule } from './src/modules/Clan';
+import type { CompetitionModule } from './src/modules/Competition';
 import type { CqlSidecarsModule } from './src/modules/CqlSidecars';
 import type { DataModule } from './src/modules/Data';
 import type { EOSIOModule } from './src/modules/EOSIO';
@@ -87,6 +88,7 @@ export declare class OASISClient {
   readonly bridge: BridgeModule;
   readonly chat: ChatModule;
   readonly clan: ClanModule;
+  readonly competition: CompetitionModule;
   readonly cqlSidecars: CqlSidecarsModule;
   readonly data: DataModule;
   readonly eOSIO: EOSIOModule;

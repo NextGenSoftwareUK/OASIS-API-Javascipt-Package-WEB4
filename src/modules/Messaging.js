@@ -25,6 +25,8 @@ class MessagingModule {
     this.getConversation = makeOperation(http, "api/messaging", "GET", "conversation/{otherAvatarId}");
     // GET api/messaging/current-avatar/summary
     this.getCurrentAvatarMessageSummary = makeOperation(http, "api/messaging", "GET", "current-avatar/summary");
+    // GET api/messaging/device-keys/{avatarId}
+    this.getDeviceKeys = makeOperation(http, "api/messaging", "GET", "device-keys/{avatarId}");
     // GET api/messaging/messages
     this.getMessages = makeOperation(http, "api/messaging", "GET", "messages");
     // GET api/messaging/notifications
@@ -43,18 +45,16 @@ class MessagingModule {
     this.markNotificationsAsRead = makeOperation(http, "api/messaging", "POST", "mark-notifications-read");
     // GET api/messaging/presence
     this.presence = makeOperation(http, "api/messaging", "GET", "presence");
+    // POST api/messaging/device-keys
+    this.publishDeviceKey = makeOperation(http, "api/messaging", "POST", "device-keys");
     // POST api/messaging/realtime-ticket
     this.realtimeTicket = makeOperation(http, "api/messaging", "POST", "realtime-ticket");
+    // POST api/messaging/device-keys/{deviceId}/revoke
+    this.revokeDeviceKey = makeOperation(http, "api/messaging", "POST", "device-keys/{deviceId}/revoke");
     // POST api/messaging/send
     this.send = makeOperation(http, "api/messaging", "POST", "send");
     // POST api/messaging/send-message-to-avatar/{toAvatarId}
     this.sendMessageToAvatar = makeOperation(http, "api/messaging", "POST", "send-message-to-avatar/{toAvatarId}", "content");
-    // GET api/messaging/device-keys/{avatarId}
-    this.getDeviceKeys = makeOperation(http, "api/messaging", "GET", "device-keys/{avatarId}");
-    // POST api/messaging/device-keys
-    this.publishDeviceKey = makeOperation(http, "api/messaging", "POST", "device-keys");
-    // POST api/messaging/device-keys/{deviceId}/revoke
-    this.revokeDeviceKey = makeOperation(http, "api/messaging", "POST", "device-keys/{deviceId}/revoke");
     // GET api/messaging/sync
     this.sync = makeOperation(http, "api/messaging", "GET", "sync");
   }

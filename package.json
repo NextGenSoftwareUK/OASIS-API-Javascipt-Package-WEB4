@@ -36,7 +36,7 @@
     "generate": "node scripts/generate-modules.js",
     "docs": "node scripts/generate-docs.js",
     "types": "node scripts/generate-types.js",
-    "test": "node --test test/smoke.test.js test/body-binding.test.js test/cql-sidecars.test.js test/cql-text.test.js test/messaging.test.js",
+    "test": "node --test test/smoke.test.js test/body-binding.test.js test/cql-sidecars.test.js test/cql-text.test.js test/messaging.test.js test/endpoints-coverage.test.js",
     "publish-all": "node scripts/publish-all.mjs",
     "build:messaging": "node scripts/build-messaging.js",
     "test:messaging": "tsc -p messaging-src/tsconfig.test.json && node --test .messaging-test/test/"

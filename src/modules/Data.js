@@ -17,6 +17,8 @@ class DataModule {
 
     // POST api/data/query-cql/ask
     this.ask = makeOperation(http, "api/data", "POST", "query-cql/ask");
+    // GET api/data/query-cql/capabilities
+    this.capabilities = makeOperation(http, "api/data", "GET", "query-cql/capabilities");
     // POST api/data/complete-chunked-file
     this.completeChunkedFile = makeOperation(http, "api/data", "POST", "complete-chunked-file");
     // POST api/data/query-cql/composition
@@ -155,8 +157,6 @@ class DataModule {
     this.postHolonAuditTrail = makeOperation(http, "api/data", "POST", "holon-audit-trail/{id}");
     // POST api/data/query-cql/projection
     this.projection = makeOperation(http, "api/data", "POST", "query-cql/projection");
-    // GET api/data/query-cql/capabilities
-    this.capabilities = makeOperation(http, "api/data", "GET", "query-cql/capabilities");
     // GET api/data/query-cql/providers
     this.providers = makeOperation(http, "api/data", "GET", "query-cql/providers");
     // DELETE api/data/purge-holon/{id}
