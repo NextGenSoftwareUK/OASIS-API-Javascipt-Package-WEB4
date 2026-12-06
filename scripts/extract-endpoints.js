@@ -52,9 +52,9 @@ function parseParams(paramsStr) {
   if (!paramsStr.trim()) return [];
   return splitTopLevel(paramsStr, ',').map((p) => {
     const rawTrimmed = p.trim();
-    const attrMatch = rawTrimmed.match(/^\[(From\w+)\]\s*/);
+    const attrMatch = rawTrimmed.match(/^\[(From\w+)(?:\([^)]*\))?\]\s*/);
     const attr = attrMatch ? attrMatch[1] : null;
-    const trimmed = rawTrimmed.replace(/^\[\w+\]\s*/, '');
+    const trimmed = rawTrimmed.replace(/^(?:\[\w+(?:\([^)]*\))?\]\s*)+/, '');
     const hasDefault = trimmed.includes('=');
     const withoutDefault = hasDefault ? trimmed.split('=')[0].trim() : trimmed;
     const parts = withoutDefault.split(/\s+/);
@@ -156,24 +156,43 @@ function parseController(filePath) {
       continue;
     }
 
-    // Method signature may span multiple lines; join a small window.
-    if (methodStart.test(line) && !line.includes(')')) {
+    // Method signature may span many lines and contain nested parentheses
+    // (e.g. [FromBody(EmptyBodyBehavior = ...)]): scan to the balanced close.
+    if (methodStart.test(line)) {
       let joined = line;
       let j = i + 1;
-      while (!/\)\s*(?:=>.*|\{?\s*)$/.test(joined) && j < lines.length && j < i + 25) {
+      const balanced = (t) => {
+        let d = 0;
+        let seen = false;
+        for (const c of t) {
+          if (c === '(') { d++; seen = true; } else if (c === ')') d--;
+        }
+        return seen && d === 0;
+      };
+      while (!balanced(joined) && j < lines.length && j < i + 40) {
         joined += ' ' + lines[j];
         j++;
       }
-      const sigMatch = joined.match(methodSig);
-      if (sigMatch && verb) {
-        recordOp(sigMatch);
-        i = j - 1;
-        continue;
-      }
-    } else {
-      const sigMatch = line.match(methodSig);
-      if (sigMatch && verb) {
-        recordOp(sigMatch);
+      const head = joined.match(/public\s+(?:virtual\s+|override\s+)?(?:async\s+)?([\w<>,.?\s[\]]+?)\s+(\w+)\s*\(/);
+      if (head && verb) {
+        const open = head.index + head[0].length - 1;
+        let d = 0;
+        let end = -1;
+        for (let k = open; k < joined.length; k++) {
+          if (joined[k] === '(') d++;
+          else if (joined[k] === ')' && --d === 0) { end = k; break; }
+        }
+        if (end > 0) {
+          const rt = head[1].trim();
+          const task = rt.match(/^(?:Task|ValueTask)<([\s\S]+)>$/);
+          const sig = [null, undefined, undefined, undefined, head[2], joined.slice(open + 1, end)];
+          if (task) sig[1] = task[1];
+          else if (/^\w+<[\s\S]+>$/.test(rt)) sig[2] = rt;
+          else sig[3] = rt;
+          recordOp(sig);
+          i = j - 1;
+          continue;
+        }
       }
     }
   }
