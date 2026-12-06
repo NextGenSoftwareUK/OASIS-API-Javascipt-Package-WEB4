@@ -78,6 +78,49 @@ function extractReturnType(taskGeneric) {
   return { wrapper: m[1], inner: stripNamespace(m[2].trim()) };
 }
 
+// `public const string X = "..."` values keyed Class.X, so routes written as
+// "~" + Class.X resolve. Scanned from the WebAPI project and the Core services.
+const routeConstants = (() => {
+  const roots = [
+    path.resolve(controllersDir, '..'),
+    path.resolve(controllersDir, '..', '..', '..', 'OASIS Architecture', 'NextGenSoftware.OASIS.API.Core', 'Services')
+  ];
+  const out = {};
+  for (const root of roots) {
+    if (!fs.existsSync(root)) continue;
+    const walk = (d) => {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const full = path.join(d, e.name);
+        if (e.isDirectory()) { if (!/^(bin|obj|node_modules)$/.test(e.name)) walk(full); continue; }
+        if (!e.name.endsWith('.cs')) continue;
+        const text = fs.readFileSync(full, 'utf8');
+        if (!/const\s+string/.test(text)) continue;
+        let cls = null;
+        for (const l of text.split('\n')) {
+          const c = l.match(/\bclass\s+(\w+)/);
+          if (c) cls = c[1];
+          const k = l.match(/const\s+string\s+(\w+)\s*=\s*"([^"]*)"/);
+          if (k && cls) out[`${cls}.${k[1]}`] = k[2];
+        }
+      }
+    };
+    walk(root);
+  }
+  return out;
+})();
+
+function evalRouteExpr(expr) {
+  return expr
+    .split('+')
+    .map((t) => t.trim())
+    .map((t) => {
+      if (t.startsWith('"')) return t.slice(1, -1);
+      if (!(t in routeConstants)) throw new Error(`Cannot resolve route constant ${t}`);
+      return routeConstants[t];
+    })
+    .join('');
+}
+
 function parseController(filePath) {
   // Drop line comments (keeping /// doc comments) so commented-out attributes
   // such as MapController's //[Route("api/[mapping]")] are never read.
@@ -112,7 +155,7 @@ function parseController(filePath) {
   const ops = {};
 
   const methodSig = /public\s+(?:virtual\s+|override\s+)?(?:async\s+Task<([\s\S]+?)>|(\w+<[\s\S]+?>)|(IActionResult|ActionResult))\s+(\w+)\s*\(([^)]*)\)\s*(?:=>.*)?$/;
-  const methodStart = /public\s+(?:virtual\s+|override\s+)?(?:(?:async\s+)?(?:Task|ValueTask)<|\w+(?:Result|ResponseMessage)<|(?:IActionResult|ActionResult)\s)/;
+  const methodStart = /public\s+(?:virtual\s+|override\s+|async\s+)*[\w<>,.?\s[\]]+?\s+\w+\s*\(/;
   const producesRegex = /\[ProducesResponseType\(typeof\(([\s\S]+?)\),\s*StatusCodes\.Status200OK\)\]/;
 
   for (let i = 0; i < lines.length; i++) {
@@ -140,10 +183,13 @@ function parseController(filePath) {
       continue;
     }
 
-    const verbMatch = line.match(/\[Http(Get|Post|Put|Delete|Patch)(?:\("([^"]*)"(?:\s*,\s*[^)]*)?\))?\]/);
+    // The route is a string literal or a "~" + Class.Const concatenation.
+    const verbMatch = line.match(
+      /\[Http(Get|Post|Put|Delete|Patch)(?:\(\s*((?:"[^"]*"|[\w.]+)(?:\s*\+\s*(?:"[^"]*"|[\w.]+))*)(?:\s*,\s*[^)]*)?\))?\]/
+    );
     if (verbMatch) {
       verb = verbMatch[1].toUpperCase();
-      route = verbMatch[2] !== undefined ? verbMatch[2] : null;
+      route = verbMatch[2] !== undefined ? evalRouteExpr(verbMatch[2]) : null;
       // Compact controllers declare the attribute and the method on one line.
       if (!/\]\s*public\s/.test(line)) continue;
     }
