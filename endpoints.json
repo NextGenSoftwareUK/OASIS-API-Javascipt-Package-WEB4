@@ -12180,6 +12180,27 @@
         "requestType": null,
         "responseType": null,
         "summary": "POST /api/Subscription/usage/start"
+      },
+      "GetPlatformExposure": {
+        "verb": "GET",
+        "route": "usage/admin/platform-exposure",
+        "routeParams": [],
+        "queryParams": [
+          {
+            "name": "months",
+            "type": "int",
+            "optional": true
+          }
+        ],
+        "requestType": null,
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "Platform exposure by month, holds awaiting an administrator, and the dry run for older holds.",
+        "query": [
+          "months"
+        ]
       }
     }
   },
