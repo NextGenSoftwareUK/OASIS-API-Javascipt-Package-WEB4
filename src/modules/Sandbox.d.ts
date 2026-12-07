@@ -7,6 +7,9 @@ export declare class SandboxModule {
   /** POST api/sandbox/providers/{providerType}/online */
   bringOnline(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** DELETE api/sandbox/session */
+  deleteSession(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** GET api/sandbox/faults */
   getFaults(args?: Record<string, any>): Promise<OASISResponse>;
 

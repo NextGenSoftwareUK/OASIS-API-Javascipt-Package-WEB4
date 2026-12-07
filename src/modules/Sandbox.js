@@ -17,6 +17,8 @@ class SandboxModule {
 
     // POST api/sandbox/providers/{providerType}/online
     this.bringOnline = makeOperation(http, "api/sandbox", "POST", "providers/{providerType}/online");
+    // DELETE api/sandbox/session
+    this.deleteSession = makeOperation(http, "api/sandbox", "DELETE", "session");
     // GET api/sandbox/faults
     this.getFaults = makeOperation(http, "api/sandbox", "GET", "faults");
     // GET api/sandbox/refusals
