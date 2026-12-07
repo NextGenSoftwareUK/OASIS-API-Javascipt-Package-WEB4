@@ -14050,6 +14050,18 @@
         },
         "summary": "Posts a message to the shared board."
       },
+      "SaveAndReadRecord": {
+        "verb": "POST",
+        "route": "records",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "HoloNETSandboxRecord",
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "Saves a record to Holochain with HoloNET, then reads the same record back with WEB4's own HoloOASIS provider."
+      },
       "RunDemo": {
         "verb": "POST",
         "route": "demos/{name}",

@@ -28,6 +28,9 @@ export declare class HoloNETSandboxModule {
   /** POST api/sandbox/holonet/demos/{name} */
   runDemo(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** POST api/sandbox/holonet/records */
+  saveAndReadRecord(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** PUT api/sandbox/holonet/data/{key} */
   saveData(args?: Record<string, any>): Promise<OASISResponse>;
 

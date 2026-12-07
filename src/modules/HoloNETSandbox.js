@@ -31,6 +31,8 @@ class HoloNETSandboxModule {
     this.postToBoard = makeOperation(http, "api/sandbox/holonet", "POST", "board");
     // POST api/sandbox/holonet/demos/{name}
     this.runDemo = makeOperation(http, "api/sandbox/holonet", "POST", "demos/{name}");
+    // POST api/sandbox/holonet/records
+    this.saveAndReadRecord = makeOperation(http, "api/sandbox/holonet", "POST", "records");
     // PUT api/sandbox/holonet/data/{key}
     this.saveData = makeOperation(http, "api/sandbox/holonet", "PUT", "data/{key}");
     // POST api/sandbox/holonet/hypernet

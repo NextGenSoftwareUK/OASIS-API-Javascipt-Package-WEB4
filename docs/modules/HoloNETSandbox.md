@@ -2,7 +2,7 @@
 
 Source controller: [`HoloNETSandboxController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/HoloNETSandboxController.cs)
 Route prefix: `api/sandbox/holonet`
-10 operation(s).
+11 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -24,6 +24,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `getStatus` | GET | `api/sandbox/holonet/status` | – |
 | `postToBoard` | POST | `api/sandbox/holonet/board` | – |
 | `runDemo` | POST | `api/sandbox/holonet/demos/{name}` | `name` |
+| `saveAndReadRecord` | POST | `api/sandbox/holonet/records` | – |
 | `saveData` | PUT | `api/sandbox/holonet/data/{key}` | `key` |
 | `startHyperNET` | POST | `api/sandbox/holonet/hypernet` | – |
 
