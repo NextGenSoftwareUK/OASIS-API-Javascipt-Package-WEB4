@@ -4,6 +4,9 @@ import type { OASISResponse } from '../core/types';
 export declare class HoloNETSandboxModule {
   constructor(http: unknown);
 
+  /** POST api/sandbox/holonet/compare */
+  compare(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** DELETE api/sandbox/holonet/data/{key} */
   deleteData(args?: Record<string, any>): Promise<OASISResponse>;
 

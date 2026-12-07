@@ -14104,6 +14104,18 @@
         "query": [
           "after"
         ]
+      },
+      "Compare": {
+        "verb": "POST",
+        "route": "compare",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "HoloNETSandboxComparison",
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "Times the same save, load and delete on every host that runs the sandbox, 5 to 30 times, and says what the host is."
       }
     }
   }

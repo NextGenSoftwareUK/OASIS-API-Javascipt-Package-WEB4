@@ -15,6 +15,8 @@ class HoloNETSandboxModule {
   constructor(http) {
     this._http = http;
 
+    // POST api/sandbox/holonet/compare
+    this.compare = makeOperation(http, "api/sandbox/holonet", "POST", "compare");
     // DELETE api/sandbox/holonet/data/{key}
     this.deleteData = makeOperation(http, "api/sandbox/holonet", "DELETE", "data/{key}");
     // GET api/sandbox/holonet/board

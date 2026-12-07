@@ -2,7 +2,7 @@
 
 Source controller: [`HoloNETSandboxController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/HoloNETSandboxController.cs)
 Route prefix: `api/sandbox/holonet`
-9 operation(s).
+10 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -16,6 +16,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 
 | Method | HTTP | Route | Route params |
 | --- | --- | --- | --- |
+| `compare` | POST | `api/sandbox/holonet/compare` | – |
 | `deleteData` | DELETE | `api/sandbox/holonet/data/{key}` | `key` |
 | `getBoard` | GET | `api/sandbox/holonet/board` | – |
 | `getData` | GET | `api/sandbox/holonet/data` | – |
@@ -32,8 +33,8 @@ other fields become query parameters. See [body binding](../body-binding.md).
 const oasis = new OASISClient({ baseUrl: '...' });
 oasis.setToken(jwtToken); // or: await oasis.auth.login({ username, password })
 
-const { isError, message, result } = await oasis.holoNETSandbox.deleteData({
-    key: '<key>'
+const { isError, message, result } = await oasis.holoNETSandbox.compare({
+    /* ...other fields per the request body */
   });
 if (isError) throw new Error(message);
 console.log(result);
