@@ -123,6 +123,9 @@ export declare class SubscriptionModule {
   /** GET api/subscription/usage/admin/migration/inventory */
   getUsageMigrationInventory(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** GET api/subscription/usage/admin/platform-exposure (administrator) */
+  getPlatformExposure(args?: { months?: number }): Promise<OASISResponse>;
+
   /** GET api/subscription/usage/notifications */
   getUsageNotifications(args?: Record<string, any>): Promise<OASISResponse>;
 

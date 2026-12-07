@@ -48,6 +48,7 @@ Checkout recovery methods (`getCheckoutSessionStatus`, `reconcileCheckout`, and 
 | `getOverageStatementsAdmin` | GET | `api/subscription/overages/admin/statements` | – |
 | `getPaidOveragePrices` | GET | `api/subscription/overages/prices` | – |
 | `getPendingCheckouts` | GET | `api/subscription/checkout/pending` | – |
+| `getPlatformExposure` | GET | `api/subscription/usage/admin/platform-exposure` | – |
 | `getPlans` | GET | `api/subscription/plans` | – |
 | `getUsage` | GET | `api/subscription/usage` | – |
 | `getUsageAudit` | GET | `api/subscription/usage/audit` | – |
