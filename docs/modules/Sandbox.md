@@ -2,7 +2,7 @@
 
 Source controller: [`SandboxController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/SandboxController.cs)
 Route prefix: `api/sandbox`
-6 operation(s).
+7 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -17,6 +17,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | Method | HTTP | Route | Route params |
 | --- | --- | --- | --- |
 | `bringOnline` | POST | `api/sandbox/providers/{providerType}/online` | `providerType` |
+| `deleteSession` | DELETE | `api/sandbox/session` | – |
 | `getFaults` | GET | `api/sandbox/faults` | – |
 | `getRefusals` | GET | `api/sandbox/refusals` | – |
 | `seedNativeDemo` | POST | `api/sandbox/native-demo` | – |

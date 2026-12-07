@@ -13562,6 +13562,18 @@
         "requestType": null,
         "responseType": null,
         "summary": "POST /api/sandbox/session"
+      },
+      "DeleteSession": {
+        "verb": "DELETE",
+        "route": "session",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "ActionResult",
+          "inner": "OASISResult<SandboxSessionDeletion>"
+        },
+        "summary": "Deletes the calling demo avatar and every holon it created, from every sandbox database, without waiting for the expiry sweep. Only a sandbox demo avatar can be removed, and only by itself. Safe to call again after a part-way failure."
       }
     }
   },
