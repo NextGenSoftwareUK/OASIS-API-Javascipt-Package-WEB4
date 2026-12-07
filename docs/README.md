@@ -6,7 +6,7 @@ after running `node scripts/generate-modules.js` against an updated
 
 - [Getting Started](./getting-started.md)
 - [Auth & Sessions](./auth.md)
-- [Module Reference](#module-reference) (43 modules, 856 operations)
+- [Module Reference](#module-reference) (43 modules, 857 operations)
 
 ## Module Reference
 
@@ -44,7 +44,7 @@ after running `node scripts/generate-modules.js` against an updated
 | [`oasis.olandUnit`](modules/OlandUnit.md) | `api/admin/olandunit` | 5 |
 | [`oasis.places`](modules/Places.md) | `api/places` | 4 |
 | [`oasis.provider`](modules/Provider.md) | `api/provider` | 31 |
-| [`oasis.sandbox`](modules/Sandbox.md) | `api/sandbox` | 6 |
+| [`oasis.sandbox`](modules/Sandbox.md) | `api/sandbox` | 7 |
 | [`oasis.search`](modules/Search.md) | `api/search` | 3 |
 | [`oasis.seeds`](modules/Seeds.md) | `api/seeds` | 3 |
 | [`oasis.settings`](modules/Settings.md) | `api/settings` | 19 |
