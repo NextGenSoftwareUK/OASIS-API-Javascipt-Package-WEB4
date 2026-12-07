@@ -81,6 +81,8 @@ class SubscriptionModule {
     this.getUsageEvents = makeOperation(http, "api/subscription", "GET", "usage/events");
     // GET api/subscription/usage/admin/migration/inventory
     this.getUsageMigrationInventory = makeOperation(http, "api/subscription", "GET", "usage/admin/migration/inventory");
+    // GET api/subscription/usage/admin/platform-exposure
+    this.getPlatformExposure = makeOperation(http, "api/subscription", "GET", "usage/admin/platform-exposure");
     // GET api/subscription/usage/notifications
     this.getUsageNotifications = makeOperation(http, "api/subscription", "GET", "usage/notifications");
     // POST api/subscription/admin/plan-grant
