@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
+
 ## 2.2.0
 
 Opt-in end-to-end encryption for `@oasisomniverse/web4-api/messaging`.

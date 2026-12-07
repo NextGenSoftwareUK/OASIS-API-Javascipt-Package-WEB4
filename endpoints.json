@@ -13964,5 +13964,147 @@
         "summary": "Wizard only: state, active requests, last use, uptime and memory of each on-demand CQL sandbox sidecar."
       }
     }
+  },
+  "HoloNETSandboxController.cs": {
+    "route_prefix": "api/sandbox/holonet",
+    "ops": {
+      "GetStatus": {
+        "verb": "GET",
+        "route": "status",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "Whether the conductor is stopped, starting or running. Asking does not start it; the first real call does."
+      },
+      "GetData": {
+        "verb": "GET",
+        "route": "data",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "The visitor's own keys and values, read back from Holochain."
+      },
+      "SaveData": {
+        "verb": "PUT",
+        "route": "data/{key}",
+        "routeParams": [
+          {
+            "name": "key",
+            "type": "string"
+          }
+        ],
+        "queryParams": [],
+        "requestType": "HoloNETSandboxValue",
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "Saves one of the visitor's own values to Holochain."
+      },
+      "DeleteData": {
+        "verb": "DELETE",
+        "route": "data/{key}",
+        "routeParams": [
+          {
+            "name": "key",
+            "type": "string"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "Deletes one of the visitor's own values."
+      },
+      "GetBoard": {
+        "verb": "GET",
+        "route": "board",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "The latest messages on the board every visitor shares."
+      },
+      "PostToBoard": {
+        "verb": "POST",
+        "route": "board",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "HoloNETSandboxPost",
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "Posts a message to the shared board."
+      },
+      "RunDemo": {
+        "verb": "POST",
+        "route": "demos/{name}",
+        "routeParams": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "Runs one of the fixed demos (api, client or orm) and returns its output."
+      },
+      "StartHyperNET": {
+        "verb": "POST",
+        "route": "hypernet",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "HoloNETSandboxRun",
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "Starts a HyperNET run: 2 to 6 players join a zone, move, message each other and leave."
+      },
+      "GetHyperNET": {
+        "verb": "GET",
+        "route": "hypernet/{id}",
+        "routeParams": [
+          {
+            "name": "id",
+            "type": "string"
+          }
+        ],
+        "queryParams": [
+          {
+            "name": "after",
+            "type": "int",
+            "optional": true
+          }
+        ],
+        "requestType": null,
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "What has happened in the visitor's own HyperNET run since event number <paramref name=\"after\"/>, with the measured latency.",
+        "query": [
+          "after"
+        ]
+      }
+    }
   }
 }
