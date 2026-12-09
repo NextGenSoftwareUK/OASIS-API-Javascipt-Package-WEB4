@@ -21,6 +21,8 @@ class MessagingModule {
     this.conversations = makeOperation(http, "api/messaging", "GET", "conversations");
     // POST api/messaging/groups
     this.createGroup = makeOperation(http, "api/messaging", "POST", "groups");
+    // DELETE api/messaging/push-subscriptions/{subscriptionId}
+    this.deletePushSubscription = makeOperation(http, "api/messaging", "DELETE", "push-subscriptions/{subscriptionId}");
     // GET api/messaging/conversation/{otherAvatarId}
     this.getConversation = makeOperation(http, "api/messaging", "GET", "conversation/{otherAvatarId}");
     // GET api/messaging/current-avatar/summary
@@ -31,6 +33,10 @@ class MessagingModule {
     this.getMessages = makeOperation(http, "api/messaging", "GET", "messages");
     // GET api/messaging/notifications
     this.getNotifications = makeOperation(http, "api/messaging", "GET", "notifications");
+    // GET api/messaging/push-subscriptions
+    this.getPushSubscriptions = makeOperation(http, "api/messaging", "GET", "push-subscriptions");
+    // GET api/messaging/push-subscriptions/vapid-public-key
+    this.getPushVapidPublicKey = makeOperation(http, "api/messaging", "GET", "push-subscriptions/vapid-public-key");
     // GET api/messaging/groups/{conversationId}/messages
     this.groupMessages = makeOperation(http, "api/messaging", "GET", "groups/{conversationId}/messages");
     // GET api/messaging/groups
@@ -49,6 +55,8 @@ class MessagingModule {
     this.publishDeviceKey = makeOperation(http, "api/messaging", "POST", "device-keys");
     // POST api/messaging/realtime-ticket
     this.realtimeTicket = makeOperation(http, "api/messaging", "POST", "realtime-ticket");
+    // POST api/messaging/push-subscriptions
+    this.registerPushSubscription = makeOperation(http, "api/messaging", "POST", "push-subscriptions");
     // POST api/messaging/device-keys/{deviceId}/revoke
     this.revokeDeviceKey = makeOperation(http, "api/messaging", "POST", "device-keys/{deviceId}/revoke");
     // POST api/messaging/send

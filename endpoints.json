@@ -8572,6 +8572,59 @@
           "limit",
           "offset"
         ]
+      },
+      "GetPushVapidPublicKey": {
+        "verb": "GET",
+        "route": "push-subscriptions/vapid-public-key",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "MessagingVapidKey"
+        },
+        "summary": "The VAPID public key a browser needs to subscribe, and whether push is enabled on this server."
+      },
+      "RegisterPushSubscription": {
+        "verb": "POST",
+        "route": "push-subscriptions",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "RegisterPushSubscriptionRequest",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "MessagingPushSubscription"
+        },
+        "summary": "Registers this browser or device for a \"new message\" push while the app is closed. Registering the same endpoint again replaces it. The push never contains message text."
+      },
+      "GetPushSubscriptions": {
+        "verb": "GET",
+        "route": "push-subscriptions",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "List<MessagingPushSubscription>"
+        },
+        "summary": "The current avatar's push subscriptions."
+      },
+      "DeletePushSubscription": {
+        "verb": "DELETE",
+        "route": "push-subscriptions/{subscriptionId}",
+        "routeParams": [
+          {
+            "name": "subscriptionId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "bool"
+        },
+        "summary": "Removes one of the current avatar's push subscriptions (for example on sign-out)."
       }
     }
   },

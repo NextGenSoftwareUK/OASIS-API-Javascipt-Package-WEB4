@@ -1,4 +1,4 @@
-import type { ServerConversation, ServerGroup, ServerMessage, SendRequest, SyncPage } from './types';
+import type { PushSubscriptionRecord, PushSubscriptionRequest, PushVapidKey, ServerConversation, ServerGroup, ServerMessage, SendRequest, SyncPage } from './types';
 
 export class MessagingApiError extends Error {
   /** True when the request never reached the server (offline, DNS, timeout). Retry later. */
@@ -37,7 +37,7 @@ export class MessagingApi {
 
   get origin(): string { return this.base; }
 
-  private async call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+  private async call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> {
     const token = await this.options.getToken();
     let response: Response;
     try {
@@ -97,6 +97,20 @@ export class MessagingApi {
 
   deviceKeys(avatarId: string): Promise<{ deviceId: string; publicKey: string; createdDate?: string }[]> {
     return this.call('GET', `device-keys/${encodeURIComponent(avatarId)}`);
+  }
+
+  /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
+  pushVapidKey(): Promise<PushVapidKey> { return this.call('GET', 'push-subscriptions/vapid-public-key'); }
+
+  /** Registers a browser's `PushSubscription` for "new message" pushes while the app is closed. Same endpoint again replaces it. */
+  registerPushSubscription(request: PushSubscriptionRequest): Promise<PushSubscriptionRecord> {
+    return this.call('POST', 'push-subscriptions', request);
+  }
+
+  pushSubscriptions(): Promise<PushSubscriptionRecord[]> { return this.call('GET', 'push-subscriptions'); }
+
+  deletePushSubscription(subscriptionId: string): Promise<boolean> {
+    return this.call('DELETE', `push-subscriptions/${encodeURIComponent(subscriptionId)}`);
   }
 
   /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
