@@ -31,6 +31,13 @@ display:flex;height:100%;min-height:320px;background:var(--oasis-chat-bg);color:
 .oasis-chat input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--oasis-chat-border);border-radius:6px;background:var(--oasis-chat-bg);color:var(--oasis-chat-fg)}
 .oasis-chat button{padding:8px 12px;border:0;border-radius:6px;background:var(--oasis-chat-accent);color:#fff;cursor:pointer}
 .oasis-chat button.oasis-chat__link{background:none;color:var(--oasis-chat-accent);padding:0 2px}
+.oasis-chat__verify{margin-left:auto}
+.oasis-chat__safety{padding:12px;overflow:auto;flex:1}
+.oasis-chat__safety-device{border:1px solid currentColor;border-radius:8px;padding:8px;margin:8px 0;opacity:.95}
+.oasis-chat__safety-device[data-changed="true"]{border-color:#c0392b}
+.oasis-chat__digits{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.05em;letter-spacing:.05em;line-height:1.6}
+.oasis-chat__safety-status{font-weight:600;margin-top:4px}
+.oasis-chat__safety-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .oasis-chat__empty{margin:auto;color:var(--oasis-chat-muted);padding:20px;text-align:center}
 .oasis-chat__back{display:none}
 @media (max-width:560px){

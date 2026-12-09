@@ -18,5 +18,12 @@ out of band (side by side or read aloud).
 - `deviceKeyFingerprint(publicKey)`: 30 digits in six groups, from SHA-256 of the key.
 - `safetyNumber(myPublicKey, theirPublicKey)`: both fingerprints in sorted order, so both people see the same 60 digits.
 
+In the UI, `createMessagingView` shows a **Verify** button in encrypted direct chats. It opens a screen with one
+60-digit number per device of the other person, read in lines of four groups. When both people see the same digits,
+"Numbers match: mark as verified" records that exact key. If the key later changes, the screen warns that it changed.
+Controller methods: `getSafetyNumbers(avatarId)`, `markSafetyNumbersVerified(report)` and
+`clearSafetyNumberVerification(avatarId)`. Every OASIS UI library passes `showSafetyNumbers` (default on) and
+`encryption` through.
+
 The .NET Edge runtime (`EdgeKeyFingerprint`) computes the same values. Both implementations are checked against one
 shared vector, `messaging-src/vectors/e2e-v1.json`, which is a byte copy of the C# test vector.

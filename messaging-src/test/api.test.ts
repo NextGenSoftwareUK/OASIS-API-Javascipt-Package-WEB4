@@ -46,3 +46,17 @@ test('401 and 403 are auth errors (refresh and retry), not request rejections', 
     await assert.rejects(a.send({ id: 'x', content: 'y' }), (e: MessagingApiError) => e.auth === true && e.network === false && e.status === status);
   }
 });
+
+test('device-key calls hit the WEB4 device-key routes exactly once under api/messaging', async () => {
+  const seen: { url: string; method: string; body?: string }[] = [];
+  const a = api(async (url: string, init: any) => { seen.push({ url, method: init.method, body: init.body }); return ok(true); });
+  await a.publishDeviceKey('d1', 'pk');
+  await a.deviceKeys('avatar 1');
+  await a.revokeDeviceKey('d1');
+  assert.deepEqual(seen.map(s => `${s.method} ${s.url}`), [
+    'POST https://api.test/api/messaging/device-keys',
+    'GET https://api.test/api/messaging/device-keys/avatar%201',
+    'POST https://api.test/api/messaging/device-keys/d1/revoke'
+  ]);
+  assert.deepEqual(JSON.parse(seen[0].body!), { deviceId: 'd1', publicKey: 'pk' });
+});
