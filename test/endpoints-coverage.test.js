@@ -37,7 +37,7 @@ test('no two operations share a verb and route', () => {
 const controllersDir = process.env.OASIS_CONTROLLERS_DIR;
 test(
   'endpoints.json matches the routes declared by the controllers',
-  { todo: controllersDir ? false : 'set OASIS_CONTROLLERS_DIR to the OASIS ONODE WebAPI Controllers folder' },
+  { skip: controllersDir ? false : 'set OASIS_CONTROLLERS_DIR to the OASIS ONODE WebAPI Controllers folder' },
   () => {
     const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'extract-endpoints.js'), controllersDir, '--check'], {
       encoding: 'utf8'
