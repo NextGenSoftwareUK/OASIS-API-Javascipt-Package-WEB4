@@ -1,4 +1,4 @@
-import type { ServerConversation, ServerGroup, ServerMessage, SendRequest, SyncPage } from './types';
+import type { PushSubscriptionRecord, PushSubscriptionRequest, PushVapidKey, ServerConversation, ServerGroup, ServerMessage, SendRequest, SyncPage } from './types';
 export declare class MessagingApiError extends Error {
     /** True when the request never reached the server (offline, DNS, timeout). Retry later. */
     readonly network: boolean;
@@ -45,6 +45,12 @@ export declare class MessagingApi {
         publicKey: string;
         createdDate?: string;
     }[]>;
+    /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
+    pushVapidKey(): Promise<PushVapidKey>;
+    /** Registers a browser's `PushSubscription` for "new message" pushes while the app is closed. Same endpoint again replaces it. */
+    registerPushSubscription(request: PushSubscriptionRequest): Promise<PushSubscriptionRecord>;
+    pushSubscriptions(): Promise<PushSubscriptionRecord[]>;
+    deletePushSubscription(subscriptionId: string): Promise<boolean>;
     /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
     revokeDeviceKey(deviceId: string): Promise<boolean>;
 }

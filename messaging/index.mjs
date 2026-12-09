@@ -93,6 +93,20 @@ var MessagingApi = class {
   deviceKeys(avatarId) {
     return this.call("GET", `device-keys/${encodeURIComponent(avatarId)}`);
   }
+  /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
+  pushVapidKey() {
+    return this.call("GET", "push-subscriptions/vapid-public-key");
+  }
+  /** Registers a browser's `PushSubscription` for "new message" pushes while the app is closed. Same endpoint again replaces it. */
+  registerPushSubscription(request) {
+    return this.call("POST", "push-subscriptions", request);
+  }
+  pushSubscriptions() {
+    return this.call("GET", "push-subscriptions");
+  }
+  deletePushSubscription(subscriptionId) {
+    return this.call("DELETE", `push-subscriptions/${encodeURIComponent(subscriptionId)}`);
+  }
   /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
   revokeDeviceKey(deviceId) {
     return this.call("POST", `device-keys/${encodeURIComponent(deviceId)}/revoke`);
@@ -1332,6 +1346,31 @@ async function refreshSession(client) {
   client.setToken(jwt, { ...session, refreshToken: response.result?.refreshToken ?? refresh });
   return true;
 }
+
+// messaging-src/push.ts
+function vapidKeyToBytes(publicKey) {
+  const b64 = publicKey.replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(b64 + "=".repeat((4 - b64.length % 4) % 4));
+  const bytes = new Uint8Array(new ArrayBuffer(raw.length));
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+async function enablePush(api, registration, options = {}) {
+  const vapid = await api.pushVapidKey();
+  if (!vapid.enabled || !vapid.publicKey) return null;
+  let subscription = await registration.pushManager.getSubscription();
+  if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidKeyToBytes(vapid.publicKey) });
+  const json = subscription.toJSON();
+  if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) throw new Error("The browser returned an incomplete push subscription.");
+  return api.registerPushSubscription({ endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth, deviceId: options.deviceId, platform: "webpush" });
+}
+async function disablePush(api, registration) {
+  const subscription = await registration.pushManager.getSubscription();
+  if (!subscription) return;
+  const mine = (await api.pushSubscriptions()).find((s) => s.endpoint === subscription.endpoint);
+  if (mine) await api.deletePushSubscription(mine.id);
+  await subscription.unsubscribe();
+}
 export {
   BrowserStorage,
   E2E_PREFIX,
@@ -1343,11 +1382,14 @@ export {
   createMessagingView,
   decryptContent,
   deviceKeyFingerprint,
+  disablePush,
+  enablePush,
   encryptContent,
   generateDeviceIdentity,
   isEncrypted,
   messagingFromClient,
   newId,
   safetyNumber,
-  tick
+  tick,
+  vapidKeyToBytes
 };

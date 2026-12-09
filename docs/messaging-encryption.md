@@ -27,3 +27,21 @@ Controller methods: `getSafetyNumbers(avatarId)`, `markSafetyNumbersVerified(rep
 
 The .NET Edge runtime (`EdgeKeyFingerprint`) computes the same values. Both implementations are checked against one
 shared vector, `messaging-src/vectors/e2e-v1.json`, which is a byte copy of the C# test vector.
+
+## Push notifications while the app is closed
+
+Message text is end-to-end encrypted, so a push never carries it. The server sends a Web Push (RFC 8030, VAPID RFC 8292)
+that says only "a message arrived" with the conversation id, and the app fetches and decrypts the message when it wakes.
+
+```ts
+import { MessagingApi, enablePush, disablePush } from '@oasisomniverse/web4-api/messaging';
+
+const api = new MessagingApi({ baseUrl, getToken });
+const registration = await navigator.serviceWorker.ready;      // your service worker handles the 'push' event
+if (Notification.permission === 'granted') await enablePush(api, registration, { deviceId });
+// on sign-out:
+await disablePush(api, registration);
+```
+
+`enablePush` returns `null` when the server has `OASIS.MessagingPush.Enabled` off. Only push services on the server's
+`AllowedEndpointHostSuffixes` are accepted (Chrome, Edge, Firefox and Safari by default).

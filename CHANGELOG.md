@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.4.0
+
+Push notifications for a closed app (needs a WEB4 server with `MessagingPush` enabled).
+
+- `MessagingApi.pushVapidKey()`, `registerPushSubscription(request)`, `pushSubscriptions()` and
+  `deletePushSubscription(id)` for `api/messaging/push-subscriptions`.
+- `enablePush(api, serviceWorkerRegistration, { deviceId })` subscribes the browser with the server's VAPID key and
+  registers it (returns `null` when the server has push off); `disablePush(api, registration)` removes it on sign-out.
+  The push says only that a message arrived, never its text.
+- Generated modules: `messaging.getPushVapidPublicKey`, `registerPushSubscription`, `getPushSubscriptions`,
+  `deletePushSubscription`.
+
 ## 2.3.0
 
 Out-of-band key verification for end-to-end encrypted messaging.

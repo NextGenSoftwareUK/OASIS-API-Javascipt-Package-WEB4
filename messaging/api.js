@@ -79,6 +79,16 @@ class MessagingApi {
     deviceKeys(avatarId) {
         return this.call('GET', `device-keys/${encodeURIComponent(avatarId)}`);
     }
+    /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
+    pushVapidKey() { return this.call('GET', 'push-subscriptions/vapid-public-key'); }
+    /** Registers a browser's `PushSubscription` for "new message" pushes while the app is closed. Same endpoint again replaces it. */
+    registerPushSubscription(request) {
+        return this.call('POST', 'push-subscriptions', request);
+    }
+    pushSubscriptions() { return this.call('GET', 'push-subscriptions'); }
+    deletePushSubscription(subscriptionId) {
+        return this.call('DELETE', `push-subscriptions/${encodeURIComponent(subscriptionId)}`);
+    }
     /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
     revokeDeviceKey(deviceId) {
         return this.call('POST', `device-keys/${encodeURIComponent(deviceId)}/revoke`);
