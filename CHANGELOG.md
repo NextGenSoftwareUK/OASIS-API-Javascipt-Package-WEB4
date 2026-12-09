@@ -9,6 +9,9 @@ Out-of-band key verification for end-to-end encrypted messaging.
 - `MessagingController.getSafetyNumbers(avatarId)`, `markSafetyNumbersVerified(report)` and
   `clearSafetyNumberVerification(avatarId)`. Verification is stored per key, and a key that changes after it was
   verified is reported as `changed`.
+- Fix: `publishDeviceKey` and `deviceKeys` called `api/messaging//api/messaging/device-keys` (the path was prefixed
+  twice), so encrypted messaging could not reach the WEB4 device-key routes. New `revokeDeviceKey(deviceId)`.
+- `MessagingController.getMyDevices()` and `revokeDevice(deviceId)` for a device-keys screen.
 - `createMessagingView`: a Verify button in encrypted direct chats opens the safety-number screen, which lists one
   number per device, the verified or changed status, and a "mark as verified" action. `showSafetyNumbers: false`
   hides it; `view.showSafetyNumbers(avatarId)` opens it from host UI.

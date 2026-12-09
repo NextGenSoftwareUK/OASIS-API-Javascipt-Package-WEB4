@@ -123,6 +123,10 @@ export declare class MessagingController {
      * this avatar before and this key is not one of the keys they checked (a new device or a swapped key).
      */
     getSafetyNumbers(otherAvatarId: string): Promise<SafetyNumberReport>;
+    /** The signed-in avatar's published devices, with fingerprints; `isThisDevice` marks the one running this app. */
+    getMyDevices(): Promise<MyDevice[]>;
+    /** Revokes another of this avatar's devices; new messages are no longer encrypted for it. */
+    revokeDevice(deviceId: string): Promise<void>;
     /** Records the devices in `report` as checked. Call only after the two people compared the numbers. */
     markSafetyNumbersVerified(report: SafetyNumberReport): Promise<void>;
     /** Forgets the checks for this avatar (for example after they reset a device). */
@@ -171,4 +175,10 @@ export interface SafetyNumberReport {
     myDeviceId: string;
     myFingerprint: string;
     devices: DeviceSafetyNumber[];
+}
+export interface MyDevice {
+    deviceId: string;
+    fingerprint: string;
+    createdDate?: string;
+    isThisDevice: boolean;
 }

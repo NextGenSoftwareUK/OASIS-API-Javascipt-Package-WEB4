@@ -93,3 +93,20 @@ test('the view shows Verify only for encrypted direct chats, lists the numbers a
   assert.equal((dom2.window.document.querySelector('.oasis-chat__verify') as HTMLElement).hidden, true, 'hidden when not encrypting');
   v2.destroy();
 });
+
+test('lists my devices with fingerprints and revokes another device, never this one', async () => {
+  const api = new FakeApi();
+  const c = new MessagingController({ api: asApi(api), avatarId: 'me', realtime: false, encryption: 'required' });
+  const other = await generateDeviceIdentity('44444444-4444-4444-8444-444444444444');
+  await c.getMyDevices(); // publishes this device
+  api.keys.set('me', [...api.keys.get('me')!, { deviceId: other.deviceId, publicKey: other.publicKey }]);
+
+  const devices = await c.getMyDevices();
+  assert.equal(devices.length, 2);
+  const mine = devices.find(d => d.isThisDevice)!;
+  assert.equal(devices.find(d => !d.isThisDevice)!.fingerprint, await deviceKeyFingerprint(other.publicKey));
+  await assert.rejects(c.revokeDevice(mine.deviceId), /cannot revoke its own/);
+  await c.revokeDevice(other.deviceId);
+  assert.deepEqual(api.revoked, [other.deviceId]);
+  assert.equal((await c.getMyDevices()).length, 1);
+});

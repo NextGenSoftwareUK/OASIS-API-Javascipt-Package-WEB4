@@ -92,11 +92,16 @@ export class MessagingApi {
   }
 
   publishDeviceKey(deviceId: string, publicKey: string): Promise<unknown> {
-    return this.call('POST', '/api/messaging/device-keys', { deviceId, publicKey });
+    return this.call('POST', 'device-keys', { deviceId, publicKey });
   }
 
-  deviceKeys(avatarId: string): Promise<{ deviceId: string; publicKey: string }[]> {
-    return this.call('GET', `/api/messaging/device-keys/${encodeURIComponent(avatarId)}`);
+  deviceKeys(avatarId: string): Promise<{ deviceId: string; publicKey: string; createdDate?: string }[]> {
+    return this.call('GET', `device-keys/${encodeURIComponent(avatarId)}`);
+  }
+
+  /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
+  revokeDeviceKey(deviceId: string): Promise<boolean> {
+    return this.call('POST', `device-keys/${encodeURIComponent(deviceId)}/revoke`);
   }
 
 }

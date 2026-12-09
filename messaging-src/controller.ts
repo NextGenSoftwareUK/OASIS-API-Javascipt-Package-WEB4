@@ -380,6 +380,25 @@ export class MessagingController {
     return { avatarId: otherAvatarId, myDeviceId: identity.deviceId, myFingerprint: await deviceKeyFingerprint(identity.publicKey), devices };
   }
 
+  /** The signed-in avatar's published devices, with fingerprints; `isThisDevice` marks the one running this app. */
+  async getMyDevices(): Promise<MyDevice[]> {
+    const identity = await this.deviceIdentity();
+    const keys = await this.withAuth(() => this.api.deviceKeys(this.avatarId));
+    const devices: MyDevice[] = [];
+    for (const key of keys) devices.push({
+      deviceId: key.deviceId, fingerprint: await deviceKeyFingerprint(key.publicKey), createdDate: key.createdDate,
+      isThisDevice: key.deviceId.toLowerCase() === identity.deviceId.toLowerCase()
+    });
+    return devices;
+  }
+
+  /** Revokes another of this avatar's devices; new messages are no longer encrypted for it. */
+  async revokeDevice(deviceId: string): Promise<void> {
+    const identity = await this.deviceIdentity();
+    if (deviceId.toLowerCase() === identity.deviceId.toLowerCase()) throw new Error('This device cannot revoke its own key.');
+    await this.withAuth(() => this.api.revokeDeviceKey(deviceId));
+  }
+
   /** Records the devices in `report` as checked. Call only after the two people compared the numbers. */
   async markSafetyNumbersVerified(report: SafetyNumberReport): Promise<void> {
     const verified: Record<string, string> = {};
@@ -701,4 +720,11 @@ export interface SafetyNumberReport {
   myDeviceId: string;
   myFingerprint: string;
   devices: DeviceSafetyNumber[];
+}
+
+export interface MyDevice {
+  deviceId: string;
+  fingerprint: string;
+  createdDate?: string;
+  isThisDevice: boolean;
 }

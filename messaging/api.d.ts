@@ -43,5 +43,8 @@ export declare class MessagingApi {
     deviceKeys(avatarId: string): Promise<{
         deviceId: string;
         publicKey: string;
+        createdDate?: string;
     }[]>;
+    /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
+    revokeDeviceKey(deviceId: string): Promise<boolean>;
 }

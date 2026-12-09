@@ -88,10 +88,14 @@ var MessagingApi = class {
     return this.call("GET", `presence?${avatarIds.map((id) => `avatarIds=${encodeURIComponent(id)}`).join("&")}`);
   }
   publishDeviceKey(deviceId, publicKey) {
-    return this.call("POST", "/api/messaging/device-keys", { deviceId, publicKey });
+    return this.call("POST", "device-keys", { deviceId, publicKey });
   }
   deviceKeys(avatarId) {
-    return this.call("GET", `/api/messaging/device-keys/${encodeURIComponent(avatarId)}`);
+    return this.call("GET", `device-keys/${encodeURIComponent(avatarId)}`);
+  }
+  /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
+  revokeDeviceKey(deviceId) {
+    return this.call("POST", `device-keys/${encodeURIComponent(deviceId)}/revoke`);
   }
 };
 
@@ -593,6 +597,25 @@ var MessagingController = class {
       });
     }
     return { avatarId: otherAvatarId, myDeviceId: identity.deviceId, myFingerprint: await deviceKeyFingerprint(identity.publicKey), devices };
+  }
+  /** The signed-in avatar's published devices, with fingerprints; `isThisDevice` marks the one running this app. */
+  async getMyDevices() {
+    const identity = await this.deviceIdentity();
+    const keys = await this.withAuth(() => this.api.deviceKeys(this.avatarId));
+    const devices = [];
+    for (const key of keys) devices.push({
+      deviceId: key.deviceId,
+      fingerprint: await deviceKeyFingerprint(key.publicKey),
+      createdDate: key.createdDate,
+      isThisDevice: key.deviceId.toLowerCase() === identity.deviceId.toLowerCase()
+    });
+    return devices;
+  }
+  /** Revokes another of this avatar's devices; new messages are no longer encrypted for it. */
+  async revokeDevice(deviceId) {
+    const identity = await this.deviceIdentity();
+    if (deviceId.toLowerCase() === identity.deviceId.toLowerCase()) throw new Error("This device cannot revoke its own key.");
+    await this.withAuth(() => this.api.revokeDeviceKey(deviceId));
   }
   /** Records the devices in `report` as checked. Call only after the two people compared the numbers. */
   async markSafetyNumbersVerified(report) {

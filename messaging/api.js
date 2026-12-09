@@ -74,10 +74,14 @@ class MessagingApi {
         return this.call('GET', `presence?${avatarIds.map(id => `avatarIds=${encodeURIComponent(id)}`).join('&')}`);
     }
     publishDeviceKey(deviceId, publicKey) {
-        return this.call('POST', '/api/messaging/device-keys', { deviceId, publicKey });
+        return this.call('POST', 'device-keys', { deviceId, publicKey });
     }
     deviceKeys(avatarId) {
-        return this.call('GET', `/api/messaging/device-keys/${encodeURIComponent(avatarId)}`);
+        return this.call('GET', `device-keys/${encodeURIComponent(avatarId)}`);
+    }
+    /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
+    revokeDeviceKey(deviceId) {
+        return this.call('POST', `device-keys/${encodeURIComponent(deviceId)}/revoke`);
     }
 }
 exports.MessagingApi = MessagingApi;

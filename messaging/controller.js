@@ -339,6 +339,25 @@ class MessagingController {
         }
         return { avatarId: otherAvatarId, myDeviceId: identity.deviceId, myFingerprint: await (0, crypto_1.deviceKeyFingerprint)(identity.publicKey), devices };
     }
+    /** The signed-in avatar's published devices, with fingerprints; `isThisDevice` marks the one running this app. */
+    async getMyDevices() {
+        const identity = await this.deviceIdentity();
+        const keys = await this.withAuth(() => this.api.deviceKeys(this.avatarId));
+        const devices = [];
+        for (const key of keys)
+            devices.push({
+                deviceId: key.deviceId, fingerprint: await (0, crypto_1.deviceKeyFingerprint)(key.publicKey), createdDate: key.createdDate,
+                isThisDevice: key.deviceId.toLowerCase() === identity.deviceId.toLowerCase()
+            });
+        return devices;
+    }
+    /** Revokes another of this avatar's devices; new messages are no longer encrypted for it. */
+    async revokeDevice(deviceId) {
+        const identity = await this.deviceIdentity();
+        if (deviceId.toLowerCase() === identity.deviceId.toLowerCase())
+            throw new Error('This device cannot revoke its own key.');
+        await this.withAuth(() => this.api.revokeDeviceKey(deviceId));
+    }
     /** Records the devices in `report` as checked. Call only after the two people compared the numbers. */
     async markSafetyNumbersVerified(report) {
         const verified = {};
