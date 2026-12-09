@@ -234,6 +234,20 @@ async function decryptContent(content, context, identity) {
   );
   return new TextDecoder().decode(plain);
 }
+async function deviceKeyFingerprint(publicKey) {
+  const digest = new Uint8Array(await subtle().digest("SHA-256", fromBase64(publicKey)));
+  const groups = [];
+  for (let g = 0; g < 6; g++) {
+    let value = 0n;
+    for (let i = 0; i < 5; i++) value = value << 8n | BigInt(digest[g * 5 + i]);
+    groups.push((value % 100000n).toString().padStart(5, "0"));
+  }
+  return groups.join(" ");
+}
+async function safetyNumber(mine, theirs) {
+  const pair = [await deviceKeyFingerprint(mine), await deviceKeyFingerprint(theirs)].sort();
+  return pair.join(" ");
+}
 
 // messaging-src/controller.ts
 var RANK = { sending: 0, queued: 1, sent: 2, delivered: 3, received: 3, read: 4, failed: -1 };
@@ -1148,10 +1162,12 @@ export {
   createMessagingController,
   createMessagingView,
   decryptContent,
+  deviceKeyFingerprint,
   encryptContent,
   generateDeviceIdentity,
   isEncrypted,
   messagingFromClient,
   newId,
+  safetyNumber,
   tick
 };

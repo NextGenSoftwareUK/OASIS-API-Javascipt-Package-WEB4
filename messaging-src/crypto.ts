@@ -95,3 +95,25 @@ export async function decryptContent(content: string, context: MessageContext, i
     { name: 'AES-GCM', iv: fromBase64(envelope.iv), additionalData: contentAad(context) }, key, fromBase64(envelope.ct));
   return new TextDecoder().decode(plain);
 }
+
+/**
+ * Safety number for one device key, for people to compare out of band (read aloud or side by side) so a swapped key
+ * in the WEB4 directory is noticed. SHA-256 of the SPKI bytes; six groups of five digits, each the big-endian value of
+ * five digest bytes modulo 100000. The .NET Edge runtime computes the same value (EdgeKeyFingerprint).
+ */
+export async function deviceKeyFingerprint(publicKey: string): Promise<string> {
+  const digest = new Uint8Array(await subtle().digest('SHA-256', fromBase64(publicKey)));
+  const groups: string[] = [];
+  for (let g = 0; g < 6; g++) {
+    let value = 0n;
+    for (let i = 0; i < 5; i++) value = (value << 8n) | BigInt(digest[g * 5 + i]);
+    groups.push((value % 100000n).toString().padStart(5, '0'));
+  }
+  return groups.join(' ');
+}
+
+/** The pair's safety number: both device fingerprints, in sorted order, so both people see the same 60 digits. */
+export async function safetyNumber(mine: string, theirs: string): Promise<string> {
+  const pair = [await deviceKeyFingerprint(mine), await deviceKeyFingerprint(theirs)].sort();
+  return pair.join(' ');
+}

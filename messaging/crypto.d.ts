@@ -26,3 +26,11 @@ export declare const isEncrypted: (content: string) => boolean;
 export declare function encryptContent(plain: string, context: MessageContext, senderDeviceId: string, recipients: DevicePublicKey[]): Promise<string>;
 /** Throws when this device is not a recipient or the envelope was altered. */
 export declare function decryptContent(content: string, context: MessageContext, identity: DeviceIdentity): Promise<string>;
+/**
+ * Safety number for one device key, for people to compare out of band (read aloud or side by side) so a swapped key
+ * in the WEB4 directory is noticed. SHA-256 of the SPKI bytes; six groups of five digits, each the big-endian value of
+ * five digest bytes modulo 100000. The .NET Edge runtime computes the same value (EdgeKeyFingerprint).
+ */
+export declare function deviceKeyFingerprint(publicKey: string): Promise<string>;
+/** The pair's safety number: both device fingerprints, in sorted order, so both people see the same 60 digits. */
+export declare function safetyNumber(mine: string, theirs: string): Promise<string>;
