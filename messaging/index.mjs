@@ -562,6 +562,48 @@ var MessagingController = class {
   get encryptionMode() {
     return this.options.encryption ?? "off";
   }
+  /** True when this controller encrypts content, so device keys (and safety numbers) matter. */
+  get encryptionEnabled() {
+    return this.encryptionMode !== "off";
+  }
+  verifiedKey(otherAvatarId) {
+    return `oasis.messaging.${this.avatarId}.verified.${otherAvatarId}`;
+  }
+  /**
+   * Safety numbers for comparing device keys with another person out of band. One entry per device the other avatar
+   * has published. `verified` means this person marked that exact key as checked; `changed` means they had verified
+   * this avatar before and this key is not one of the keys they checked (a new device or a swapped key).
+   */
+  async getSafetyNumbers(otherAvatarId) {
+    const identity = await this.deviceIdentity();
+    const keys = await this.withAuth(() => this.api.deviceKeys(otherAvatarId));
+    const stored = await this.storage.get(this.verifiedKey(otherAvatarId));
+    const verified = stored ? JSON.parse(stored) : {};
+    const hasVerified = Object.keys(verified).length > 0;
+    const devices = [];
+    for (const key of keys) {
+      const fingerprint = await deviceKeyFingerprint(key.publicKey);
+      const ok = verified[key.deviceId.toLowerCase()] === fingerprint;
+      devices.push({
+        deviceId: key.deviceId,
+        fingerprint,
+        safetyNumber: await safetyNumber(identity.publicKey, key.publicKey),
+        verified: ok,
+        changed: hasVerified && !ok
+      });
+    }
+    return { avatarId: otherAvatarId, myDeviceId: identity.deviceId, myFingerprint: await deviceKeyFingerprint(identity.publicKey), devices };
+  }
+  /** Records the devices in `report` as checked. Call only after the two people compared the numbers. */
+  async markSafetyNumbersVerified(report) {
+    const verified = {};
+    for (const d of report.devices) verified[d.deviceId.toLowerCase()] = d.fingerprint;
+    await this.storage.set(this.verifiedKey(report.avatarId), JSON.stringify(verified));
+  }
+  /** Forgets the checks for this avatar (for example after they reset a device). */
+  async clearSafetyNumberVerification(otherAvatarId) {
+    await this.storage.set(this.verifiedKey(otherAvatarId), JSON.stringify({}));
+  }
   /** This device's key pair: created once, kept with the local history, public half published to WEB4. */
   deviceIdentity() {
     if (this.identity) return this.identity;
@@ -896,6 +938,13 @@ display:flex;height:100%;min-height:320px;background:var(--oasis-chat-bg);color:
 .oasis-chat input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--oasis-chat-border);border-radius:6px;background:var(--oasis-chat-bg);color:var(--oasis-chat-fg)}
 .oasis-chat button{padding:8px 12px;border:0;border-radius:6px;background:var(--oasis-chat-accent);color:#fff;cursor:pointer}
 .oasis-chat button.oasis-chat__link{background:none;color:var(--oasis-chat-accent);padding:0 2px}
+.oasis-chat__verify{margin-left:auto}
+.oasis-chat__safety{padding:12px;overflow:auto;flex:1}
+.oasis-chat__safety-device{border:1px solid currentColor;border-radius:8px;padding:8px;margin:8px 0;opacity:.95}
+.oasis-chat__safety-device[data-changed="true"]{border-color:#c0392b}
+.oasis-chat__digits{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.05em;letter-spacing:.05em;line-height:1.6}
+.oasis-chat__safety-status{font-weight:600;margin-top:4px}
+.oasis-chat__safety-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .oasis-chat__empty{margin:auto;color:var(--oasis-chat-muted);padding:20px;text-align:center}
 .oasis-chat__back{display:none}
 @media (max-width:560px){
@@ -995,7 +1044,17 @@ function createMessagingView(container, controller, options = {}) {
     render();
   });
   const title = el(doc, "div", "oasis-chat__name");
-  header.append(back, title);
+  const verify = el(doc, "button", "oasis-chat__link oasis-chat__verify", "Verify");
+  verify.type = "button";
+  verify.setAttribute("aria-label", "Compare safety numbers");
+  verify.hidden = true;
+  header.append(back, title, verify);
+  const safety = el(doc, "div", "oasis-chat__safety");
+  safety.setAttribute("role", "dialog");
+  safety.setAttribute("aria-label", "Safety numbers");
+  safety.hidden = true;
+  const safetyEnabled = (options.showSafetyNumbers ?? true) && controller.encryptionEnabled;
+  let safetyOpenFor = null;
   const thread = el(doc, "div", "oasis-chat__thread");
   thread.setAttribute("role", "log");
   thread.setAttribute("aria-live", "polite");
@@ -1008,7 +1067,7 @@ function createMessagingView(container, controller, options = {}) {
   const send = el(doc, "button", void 0, "Send");
   send.type = "submit";
   composer.append(input, send);
-  main.append(header, thread, typing, composer);
+  main.append(header, safety, thread, typing, composer);
   root.append(side, main);
   container.appendChild(root);
   function convoOf(id) {
@@ -1021,6 +1080,11 @@ function createMessagingView(container, controller, options = {}) {
     return name(other);
   }
   function select(id) {
+    if (safetyOpenFor) {
+      safetyOpenFor = null;
+      safety.hidden = true;
+      safety.textContent = "";
+    }
     selected = id;
     root.setAttribute("data-view", "thread");
     void controller.markConversationRead(id);
@@ -1041,6 +1105,94 @@ function createMessagingView(container, controller, options = {}) {
     const c = convoOf(selected);
     if (c?.isGroup || !selected.startsWith("direct:")) void controller.sendToGroup(selected, text2);
     else void controller.sendDirect(selected.slice(7), text2);
+  });
+  function otherOf(id) {
+    const c = convoOf(id);
+    if (c?.isGroup || !c && !id.startsWith("direct:")) return null;
+    return c?.otherAvatarId ?? id.slice(7);
+  }
+  function digitLines(n) {
+    const groups = n.split(" ");
+    const lines = [];
+    for (let i = 0; i < groups.length; i += 4) lines.push(groups.slice(i, i + 4).join(" "));
+    return lines;
+  }
+  async function openSafety(other) {
+    safetyOpenFor = other;
+    safety.hidden = false;
+    thread.hidden = true;
+    safety.textContent = "";
+    safety.appendChild(el(doc, "div", "oasis-chat__preview", "Loading safety numbers\u2026"));
+    try {
+      const report = await controller.getSafetyNumbers(other);
+      if (safetyOpenFor !== other) return;
+      showSafety(report);
+    } catch (error) {
+      if (safetyOpenFor !== other) return;
+      safety.textContent = "";
+      const problem = el(doc, "div", "oasis-chat__banner", error.message || "The device keys could not be loaded.");
+      problem.setAttribute("role", "alert");
+      safety.append(problem, closeButton());
+    }
+  }
+  function closeButton() {
+    const close = el(doc, "button", "oasis-chat__link", "Close");
+    close.type = "button";
+    close.addEventListener("click", closeSafety);
+    return close;
+  }
+  function closeSafety() {
+    safetyOpenFor = null;
+    safety.hidden = true;
+    safety.textContent = "";
+    render();
+  }
+  function showSafety(report) {
+    safety.textContent = "";
+    safety.appendChild(el(doc, "div", "oasis-chat__name", `Safety numbers with ${name(report.avatarId)}`));
+    safety.appendChild(el(
+      doc,
+      "p",
+      "oasis-chat__preview",
+      "Compare these numbers in person or on a call. If they match on both screens, nobody has swapped a key."
+    ));
+    if (!report.devices.length) {
+      safety.appendChild(el(doc, "p", void 0, `${name(report.avatarId)} has no device keys yet, so messages to them are not encrypted.`));
+    }
+    for (const d of report.devices) {
+      const card = el(doc, "div", "oasis-chat__safety-device");
+      card.setAttribute("data-verified", String(d.verified));
+      card.setAttribute("data-changed", String(d.changed));
+      card.appendChild(el(doc, "div", "oasis-chat__preview", `Device ${d.deviceId.slice(0, 8)}`));
+      const digits = el(doc, "div", "oasis-chat__digits");
+      for (const line of digitLines(d.safetyNumber)) digits.appendChild(el(doc, "div", void 0, line));
+      card.appendChild(digits);
+      card.appendChild(el(
+        doc,
+        "div",
+        "oasis-chat__safety-status",
+        d.verified ? "\u2713 Verified" : d.changed ? "\u26A0 This key changed since you verified. Compare again." : "Not verified"
+      ));
+      safety.appendChild(card);
+    }
+    safety.appendChild(el(doc, "p", "oasis-chat__preview", `Your device fingerprint: ${report.myFingerprint}`));
+    const actions = el(doc, "div", "oasis-chat__safety-actions");
+    if (report.devices.length && report.devices.some((d) => !d.verified)) {
+      const mark = el(doc, "button", void 0, "Numbers match: mark as verified");
+      mark.type = "button";
+      mark.addEventListener("click", async () => {
+        mark.disabled = true;
+        await controller.markSafetyNumbersVerified(report);
+        if (safetyOpenFor === report.avatarId) await openSafety(report.avatarId);
+      });
+      actions.appendChild(mark);
+    }
+    actions.appendChild(closeButton());
+    safety.appendChild(actions);
+  }
+  verify.addEventListener("click", () => {
+    const other = selected ? otherOf(selected) : null;
+    if (other) void openSafety(other);
   });
   function render() {
     banner.hidden = state.connection === "online" && state.pendingCount === 0 && !state.authRequired;
@@ -1065,10 +1217,14 @@ function createMessagingView(container, controller, options = {}) {
     }
     const has = !!selected;
     header.hidden = !has;
-    thread.hidden = !has;
+    thread.hidden = !has || safetyOpenFor !== null;
     composer.hidden = !has;
     typing.hidden = !has;
-    if (!has) return;
+    if (!has) {
+      safety.hidden = true;
+      return;
+    }
+    verify.hidden = !safetyEnabled || !otherOf(selected);
     title.textContent = convoTitle(selected);
     const msgs = state.messages[selected] ?? [];
     const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 60;
@@ -1105,6 +1261,7 @@ function createMessagingView(container, controller, options = {}) {
   return {
     select,
     refresh: render,
+    showSafetyNumbers: (avatarId) => openSafety(avatarId),
     destroy() {
       unsubscribe();
       root.remove();

@@ -114,6 +114,19 @@ export declare class MessagingController {
     private mergeServerConversations;
     private mergeServerMessage;
     private get encryptionMode();
+    /** True when this controller encrypts content, so device keys (and safety numbers) matter. */
+    get encryptionEnabled(): boolean;
+    private verifiedKey;
+    /**
+     * Safety numbers for comparing device keys with another person out of band. One entry per device the other avatar
+     * has published. `verified` means this person marked that exact key as checked; `changed` means they had verified
+     * this avatar before and this key is not one of the keys they checked (a new device or a swapped key).
+     */
+    getSafetyNumbers(otherAvatarId: string): Promise<SafetyNumberReport>;
+    /** Records the devices in `report` as checked. Call only after the two people compared the numbers. */
+    markSafetyNumbersVerified(report: SafetyNumberReport): Promise<void>;
+    /** Forgets the checks for this avatar (for example after they reset a device). */
+    clearSafetyNumberVerification(otherAvatarId: string): Promise<void>;
     /** This device's key pair: created once, kept with the local history, public half published to WEB4. */
     private deviceIdentity;
     /** The content to put on the wire. Local history keeps the plain text. */
@@ -143,4 +156,19 @@ export declare class MessagingController {
     private refreshConversation;
     private load;
     private persist;
+}
+export interface DeviceSafetyNumber {
+    deviceId: string;
+    /** That device's 30-digit fingerprint. */
+    fingerprint: string;
+    /** The 60-digit number both people see for this pair of devices. */
+    safetyNumber: string;
+    verified: boolean;
+    changed: boolean;
+}
+export interface SafetyNumberReport {
+    avatarId: string;
+    myDeviceId: string;
+    myFingerprint: string;
+    devices: DeviceSafetyNumber[];
 }

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.3.0
+
+Out-of-band key verification for end-to-end encrypted messaging.
+
+- `deviceKeyFingerprint(publicKey)` and `safetyNumber(mine, theirs)`, byte-compatible with the .NET Edge
+  `EdgeKeyFingerprint` and checked against the shared vector.
+- `MessagingController.getSafetyNumbers(avatarId)`, `markSafetyNumbersVerified(report)` and
+  `clearSafetyNumberVerification(avatarId)`. Verification is stored per key, and a key that changes after it was
+  verified is reported as `changed`.
+- `createMessagingView`: a Verify button in encrypted direct chats opens the safety-number screen, which lists one
+  number per device, the verified or changed status, and a "mark as verified" action. `showSafetyNumbers: false`
+  hides it; `view.showSafetyNumbers(avatarId)` opens it from host UI.
+
 ## 2.2.0
 
 Opt-in end-to-end encryption for `@oasisomniverse/web4-api/messaging`.
