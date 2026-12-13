@@ -14,6 +14,7 @@ export declare class MessagingApiError extends Error {
 /**
  * Encodes one id for use as a path segment. Refuses empty, "." and ".." (which the URL parser would
  * collapse, moving the request up a route) and any id that contains "/" or "\\" once decoded.
+ * The MessagingApi methods that use it are async, so a refused id comes back as a rejected promise.
  */
 export declare function pathSegment(name: string, value: string): string;
 export interface MessagingApiOptions {

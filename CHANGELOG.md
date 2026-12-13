@@ -9,9 +9,13 @@ Security hardening (path parameters and response keys).
   `..` passed through and the URL parser moved the request up a route.
 - `MessagingApi`: the group paths (`addGroupMembers`, `leaveGroup`, `groupMessages`) now encode `conversationId`, and every
   id used as a path segment (`conversationId`, `avatarId`, `deviceId`, `subscriptionId`) is checked the same way. A bad
-  value throws a `MessagingApiError` (not a network error). New export `pathSegment(name, value)`.
-- Response key normalisation skips `__proto__`, `constructor` and `prototype` keys at any depth, including inside the
-  dictionary fields (`metaData` and the like), so a hostile response cannot set a prototype on the objects you receive.
+  value comes back as a rejected promise with a `MessagingApiError` (not a network error); these methods never throw
+  synchronously. New export `pathSegment(name, value)`.
+- `MessagingApi.sync` and `groupMessages` percent-encode `limit` and `offset` in the query string.
+- Response key normalisation drops `__proto__` keys, and `constructor` keys whose value holds a `prototype` key, at any
+  depth including inside the dictionary fields (`metaData` and the like), so a hostile response cannot set a prototype on
+  the objects you receive or plant a `constructor.prototype` path for a later deep merge. Other `constructor` and
+  `prototype` keys are ordinary data and are kept.
 
 ## 2.4.0
 

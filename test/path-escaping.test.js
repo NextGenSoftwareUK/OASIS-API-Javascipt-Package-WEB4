@@ -40,21 +40,38 @@ test('a refused value never reaches the network', async () => {
   assert.match(fetchImpl.calls[0].url, /\/abc$/);
 });
 
-test('normalizeKeys skips __proto__, constructor and prototype and never pollutes', async () => {
-  const raw = '{"isError":false,"result":{"Name":"x","__proto__":{"polluted":true},"Constructor":{"a":1},"prototype":2,"Nested":{"__proto__":{"polluted2":true},"Ok":1},"metaData":{"__proto__":{"p3":1},"Keep":"yes"}}}';
-  const fetchImpl = fakeFetch(raw);
+test('normalizeKeys drops __proto__ and constructor.prototype and never pollutes', async () => {
+  // Written as raw JSON: an object literal's __proto__ would set the prototype instead of making a key.
+  const body = '{"isError":false,"result":{"Name":"x","__proto__":{"polluted":true},"Constructor":{"Prototype":{"polluted3":true}},'
+    + '"Nested":{"__proto__":{"polluted2":true},"constructor":{"prototype":{"polluted4":true}},"Ok":1},'
+    + '"metaData":{"__proto__":{"p3":1},"constructor":{"prototype":{"p5":1}},"Keep":"yes"}}}';
+  const fetchImpl = fakeFetch(body);
   const oasis = new OASISClient({ baseUrl: 'https://api.test', fetchImpl, persistSession: false });
-  const res = await oasis.avatar.getById({ id: 'abc' });
-  const r = res.result;
+  const r = (await oasis.avatar.getById({ id: 'abc' })).result;
   assert.equal(r.name, 'x');
   assert.equal(r.nested.ok, 1);
-  assert.equal(Object.getPrototypeOf(r), Object.prototype);
+  for (const o of [r, r.nested, r.metaData]) {
+    assert.equal(Object.getPrototypeOf(o), Object.prototype);
+    assert.equal(Object.hasOwn(o, '__proto__'), false);
+    assert.equal(Object.hasOwn(o, 'constructor'), false);
+  }
   assert.equal(r.polluted, undefined);
-  assert.equal(Object.getPrototypeOf(r.nested), Object.prototype);
   assert.equal(r.nested.polluted2, undefined);
-  assert.equal(Object.hasOwn(r, 'constructor'), false);
-  assert.equal(Object.hasOwn(r, 'prototype'), false);
-  assert.equal(Object.hasOwn(r.metaData, '__proto__'), false);
   assert.equal(r.metaData.Keep, 'yes');
   assert.equal(({}).polluted, undefined);
+  assert.equal(({}).polluted3, undefined);
+});
+
+test('constructor and prototype keys that are plain data are kept', async () => {
+  const body = '{"isError":false,"result":{"Prototype":2,"Nested":{"constructor":"builder","prototype":{"a":1}},'
+    + '"metaData":{"constructor":"Ada","prototype":"v2","Spec":{"constructor":{"name":"n"}}}}}';
+  const fetchImpl = fakeFetch(body);
+  const oasis = new OASISClient({ baseUrl: 'https://api.test', fetchImpl, persistSession: false });
+  const r = (await oasis.avatar.getById({ id: 'abc' })).result;
+  assert.equal(r.prototype, 2);
+  assert.equal(r.nested.constructor, 'builder');
+  assert.deepEqual(r.nested.prototype, { a: 1 });
+  assert.equal(r.metaData.constructor, 'Ada');
+  assert.equal(r.metaData.prototype, 'v2');
+  assert.deepEqual(r.metaData.Spec.constructor, { name: 'n' });
 });

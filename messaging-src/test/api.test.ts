@@ -71,12 +71,24 @@ test('group paths encode conversationId and refuse traversal values', async () =
   assert.equal(urls[1], 'https://api.test/api/messaging/groups/g-2/members');
   assert.equal(urls[2], 'https://api.test/api/messaging/groups/g-3/messages?limit=10&offset=0');
   for (const bad of ['..', '.', '', 'a/b', 'a\\b', '%2e%2e', '%252e%252e', '%2F']) {
-    assert.throws(() => a.leaveGroup(bad), (e: MessagingApiError) => e instanceof MessagingApiError && /conversationId/.test(e.message), JSON.stringify(bad));
-    assert.throws(() => a.addGroupMembers(bad, []), MessagingApiError);
-    assert.throws(() => a.groupMessages(bad), MessagingApiError);
-    assert.throws(() => a.deviceKeys(bad), MessagingApiError);
-    assert.throws(() => a.revokeDeviceKey(bad), MessagingApiError);
-    assert.throws(() => a.deletePushSubscription(bad), MessagingApiError);
+    // A refused id is a rejected promise (never a synchronous throw), so .catch() and await both see it.
+    let pending: Promise<unknown> | undefined;
+    assert.doesNotThrow(() => { pending = a.leaveGroup(bad); }, JSON.stringify(bad));
+    await assert.rejects(pending!, (e: MessagingApiError) => e instanceof MessagingApiError && !e.network && /conversationId/.test(e.message), JSON.stringify(bad));
+    await assert.rejects(a.addGroupMembers(bad, []), MessagingApiError);
+    await assert.rejects(a.groupMessages(bad), MessagingApiError);
+    await assert.rejects(a.deviceKeys(bad), (e: MessagingApiError) => e instanceof MessagingApiError && /avatarId/.test(e.message));
+    await assert.rejects(a.revokeDeviceKey(bad), (e: MessagingApiError) => e instanceof MessagingApiError && /deviceId/.test(e.message));
+    await assert.rejects(a.deletePushSubscription(bad), (e: MessagingApiError) => e instanceof MessagingApiError && /subscriptionId/.test(e.message));
   }
   assert.equal(urls.length, 3);
+});
+
+test('query numbers are encoded, so a string limit cannot add query fields', async () => {
+  const urls: string[] = [];
+  const a = api(async (u: string) => { urls.push(u); return ok([]); });
+  await a.groupMessages('g-1', '5&x=1' as unknown as number, 0);
+  await a.sync(null, '7&y=2' as unknown as number);
+  assert.equal(urls[0], 'https://api.test/api/messaging/groups/g-1/messages?limit=5%26x%3D1&offset=0');
+  assert.equal(urls[1], 'https://api.test/api/messaging/sync?limit=7%26y%3D2');
 });

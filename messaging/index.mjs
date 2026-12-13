@@ -72,7 +72,7 @@ var MessagingApi = class {
     return this.call("POST", "send", request);
   }
   sync(since, limit = 100) {
-    const q = `limit=${limit}` + (since ? `&since=${encodeURIComponent(since)}` : "");
+    const q = `limit=${encodeURIComponent(limit)}` + (since ? `&since=${encodeURIComponent(since)}` : "");
     return this.call("GET", `sync?${q}`);
   }
   conversations() {
@@ -93,14 +93,14 @@ var MessagingApi = class {
   groups() {
     return this.call("GET", "groups");
   }
-  addGroupMembers(conversationId, avatarIds) {
+  async addGroupMembers(conversationId, avatarIds) {
     return this.call("POST", `groups/${pathSegment("conversationId", conversationId)}/members`, avatarIds);
   }
-  leaveGroup(conversationId) {
+  async leaveGroup(conversationId) {
     return this.call("POST", `groups/${pathSegment("conversationId", conversationId)}/leave`);
   }
-  groupMessages(conversationId, limit = 50, offset = 0) {
-    return this.call("GET", `groups/${pathSegment("conversationId", conversationId)}/messages?limit=${limit}&offset=${offset}`);
+  async groupMessages(conversationId, limit = 50, offset = 0) {
+    return this.call("GET", `groups/${pathSegment("conversationId", conversationId)}/messages?limit=${encodeURIComponent(limit)}&offset=${encodeURIComponent(offset)}`);
   }
   presence(avatarIds) {
     return this.call("GET", `presence?${avatarIds.map((id) => `avatarIds=${encodeURIComponent(id)}`).join("&")}`);
@@ -108,7 +108,7 @@ var MessagingApi = class {
   publishDeviceKey(deviceId, publicKey) {
     return this.call("POST", "device-keys", { deviceId, publicKey });
   }
-  deviceKeys(avatarId) {
+  async deviceKeys(avatarId) {
     return this.call("GET", `device-keys/${pathSegment("avatarId", avatarId)}`);
   }
   /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
@@ -122,11 +122,11 @@ var MessagingApi = class {
   pushSubscriptions() {
     return this.call("GET", "push-subscriptions");
   }
-  deletePushSubscription(subscriptionId) {
+  async deletePushSubscription(subscriptionId) {
     return this.call("DELETE", `push-subscriptions/${pathSegment("subscriptionId", subscriptionId)}`);
   }
   /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
-  revokeDeviceKey(deviceId) {
+  async revokeDeviceKey(deviceId) {
     return this.call("POST", `device-keys/${pathSegment("deviceId", deviceId)}/revoke`);
   }
 };
