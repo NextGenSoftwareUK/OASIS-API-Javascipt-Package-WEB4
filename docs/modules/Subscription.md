@@ -2,7 +2,7 @@
 
 Source controller: [`SubscriptionController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/SubscriptionController.cs)
 Route prefix: `api/subscription`
-72 operation(s).
+71 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -41,7 +41,6 @@ Checkout recovery methods (`getCheckoutSessionStatus`, `reconcileCheckout`, and 
 | `events` | GET | `api/subscription/admin/usage/events` | – |
 | `getAuthoritativeUsage` | GET | `api/subscription/usage/current` | – |
 | `getCheckoutSessionStatus` | GET | `api/subscription/checkout/session/{sessionId}` | `sessionId` |
-| `getDelegatedAllowance` | POST | `api/subscription/usage/allowance-delegated` | – |
 | `getHyperDriveUsage` | GET | `api/subscription/hyperdrive-usage` | – |
 | `getMyOrders` | GET | `api/subscription/orders/me` | – |
 | `getMySubscriptions` | GET | `api/subscription/subscriptions/me` | – |

@@ -33,7 +33,8 @@ test('no two operations share a verb and route', () => {
 
 // The controllers live in the OASIS repo. Set OASIS_CONTROLLERS_DIR to its
 // ONODE WebAPI Controllers folder (CI checks the OASIS repo out beside this one)
-// to assert endpoints.json matches every route the controllers declare.
+// to assert endpoints.json matches every route the controllers declare, less the
+// routes Scripts/api_surface_allowlist.json in that repo excludes from the SDK.
 const controllersDir = process.env.OASIS_CONTROLLERS_DIR;
 test(
   'endpoints.json matches the routes declared by the controllers',

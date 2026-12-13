@@ -12254,18 +12254,6 @@
         "query": [
           "months"
         ]
-      },
-      "GetDelegatedAllowance": {
-        "verb": "POST",
-        "route": "usage/allowance-delegated",
-        "routeParams": [],
-        "queryParams": [],
-        "requestType": "DelegatedAllowanceRequest",
-        "responseType": {
-          "wrapper": null,
-          "inner": "object"
-        },
-        "summary": "Internal, service identity only: the plan and remaining budget of the avatar behind an active delegated grant, so the consuming service can size a reservation before authorize-delegated. Nothing is reserved, and neither the avatar, the plan nor the budget is taken from the caller."
       }
     }
   },

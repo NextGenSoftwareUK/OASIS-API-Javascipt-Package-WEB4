@@ -87,9 +87,6 @@ export declare class SubscriptionModule {
   /** GET api/subscription/checkout/session/{sessionId} */
   getCheckoutSessionStatus(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/subscription/usage/allowance-delegated */
-  getDelegatedAllowance(args?: Record<string, any>): Promise<OASISResponse>;
-
   /** GET api/subscription/hyperdrive-usage */
   getHyperDriveUsage(args?: Record<string, any>): Promise<OASISResponse>;
 

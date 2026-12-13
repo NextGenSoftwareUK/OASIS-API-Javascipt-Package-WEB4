@@ -37,9 +37,3 @@ test('holoNETSandbox calls every api/sandbox/holonet route with the right verb',
   assert.deepEqual(calls[5].body, { text: 'hello' });
 });
 
-test('subscription.getDelegatedAllowance posts to api/subscription/usage/allowance-delegated', async () => {
-  const calls = [];
-  await client(calls).subscription.getDelegatedAllowance({ avatarId: 'a1' });
-  assert.equal(calls[0].method, 'POST');
-  assert.equal(calls[0].url, 'http://127.0.0.1:1/api/subscription/usage/allowance-delegated');
-});

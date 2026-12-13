@@ -57,8 +57,6 @@ class SubscriptionModule {
     this.getAuthoritativeUsage = makeOperation(http, "api/subscription", "GET", "usage/current");
     // GET api/subscription/checkout/session/{sessionId}
     this.getCheckoutSessionStatus = makeOperation(http, "api/subscription", "GET", "checkout/session/{sessionId}");
-    // POST api/subscription/usage/allowance-delegated
-    this.getDelegatedAllowance = makeOperation(http, "api/subscription", "POST", "usage/allowance-delegated");
     // GET api/subscription/hyperdrive-usage
     this.getHyperDriveUsage = makeOperation(http, "api/subscription", "GET", "hyperdrive-usage");
     // GET api/subscription/orders/me

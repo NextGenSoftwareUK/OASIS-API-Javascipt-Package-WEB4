@@ -408,15 +408,50 @@ function mergeIntoCurated(curated, parsed) {
   return { merged, added, removed };
 }
 
+/**
+ * Routes the OASIS repo deliberately keeps out of the SDK, from
+ * Scripts/api_surface_allowlist.json (intentional.sdk, keys like
+ * "WEB4 POST /api/x", where * matches anything). That file is the one source of
+ * truth; it must exist beside the controllers.
+ */
+function sdkExclusions(dir) {
+  const file = path.resolve(dir, '..', '..', '..', 'Scripts', 'api_surface_allowlist.json');
+  if (!fs.existsSync(file)) throw new Error(`Missing ${file}: the SDK exclusions come from the OASIS repo`);
+  const sdk = (JSON.parse(fs.readFileSync(file, 'utf8')).intentional || {}).sdk || {};
+  return Object.keys(sdk)
+    .filter((k) => k.startsWith('WEB4 '))
+    .map((k) => {
+      const [, verb, route] = k.split(' ');
+      const escape = (s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+      const routeRe = route.replace(/^\//, '').toLowerCase().split('*').map(escape).join('.*');
+      return new RegExp(`^${verb === '*' ? '[a-z]+' : escape(verb.toLowerCase())} ${routeRe}$`);
+    });
+}
+
+/** Drops parsed operations the allowlist excludes from the SDK. */
+function withoutExcluded(parsed, exclusions) {
+  const skipped = [];
+  for (const [file, ctrl] of parsed) {
+    ctrl.ops = ctrl.ops.filter(([name, op]) => {
+      const k = routeKey(op.verb, ctrl.route_prefix, op.route).toLowerCase();
+      if (!exclusions.some((re) => re.test(k))) return true;
+      skipped.push(`${file} ${name} (${k})`);
+      return false;
+    });
+  }
+  return skipped;
+}
+
 function countOps(endpoints) {
   return Object.values(endpoints).reduce((n, c) => n + Object.keys(c.ops).length, 0);
 }
 
-module.exports = { extractControllers, mergeIntoCurated, routeKey, countOps };
+module.exports = { extractControllers, mergeIntoCurated, routeKey, countOps, sdkExclusions, withoutExcluded };
 
 if (require.main === module) {
   const check = process.argv.includes('--check');
   const parsed = extractControllers(controllersDir);
+  for (const s of withoutExcluded(parsed, sdkExclusions(controllersDir))) console.log(`excluded by api_surface_allowlist.json: ${s}`);
   const curated = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, 'utf8')) : {};
   const { merged, added, removed } = mergeIntoCurated(curated, parsed);
   const total = countOps(merged);
