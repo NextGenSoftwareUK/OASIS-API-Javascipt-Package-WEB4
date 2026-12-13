@@ -6,7 +6,7 @@ after running `node scripts/generate-modules.js` against an updated
 
 - [Getting Started](./getting-started.md)
 - [Auth & Sessions](./auth.md)
-- [Module Reference](#module-reference) (44 modules, 873 operations)
+- [Module Reference](#module-reference) (44 modules, 868 operations)
 
 ## Module Reference
 
@@ -35,7 +35,7 @@ after running `node scripts/generate-modules.js` against an updated
 | [`oasis.keys`](modules/Keys.md) | `api/keys` | 51 |
 | [`oasis.level`](modules/Level.md) | `api/level` | 2 |
 | [`oasis.map`](modules/Map.md) | `api/map` | 27 |
-| [`oasis.messaging`](modules/Messaging.md) | `api/messaging` | 25 |
+| [`oasis.messaging`](modules/Messaging.md) | `api/messaging` | 21 |
 | [`oasis.nativeData`](modules/NativeData.md) | `api/native-data` | 15 |
 | [`oasis.nft`](modules/Nft.md) | `api/nft` | 50 |
 | [`oasis.oLand`](modules/OLand.md) | `api/oLand` | 19 |
@@ -53,6 +53,6 @@ after running `node scripts/generate-modules.js` against an updated
 | [`oasis.social`](modules/Social.md) | `api/social` | 4 |
 | [`oasis.solana`](modules/Solana.md) | `api/solana` | 2 |
 | [`oasis.stats`](modules/Stats.md) | `api/stats` | 9 |
-| [`oasis.subscription`](modules/Subscription.md) | `api/subscription` | 71 |
+| [`oasis.subscription`](modules/Subscription.md) | `api/subscription` | 70 |
 | [`oasis.video`](modules/Video.md) | `api/video` | 3 |
 | [`oasis.wallet`](modules/Wallet.md) | `api/wallet` | 41 |
