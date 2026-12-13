@@ -60,3 +60,23 @@ test('device-key calls hit the WEB4 device-key routes exactly once under api/mes
   ]);
   assert.deepEqual(JSON.parse(seen[0].body!), { deviceId: 'd1', publicKey: 'pk' });
 });
+
+test('group paths encode conversationId and refuse traversal values', async () => {
+  const urls: string[] = [];
+  const a = api(async (u: string) => { urls.push(u); return ok({}); });
+  await a.leaveGroup('grp 1');
+  await a.addGroupMembers('g-2', ['x']);
+  await a.groupMessages('g-3', 10, 0);
+  assert.equal(urls[0], 'https://api.test/api/messaging/groups/grp%201/leave');
+  assert.equal(urls[1], 'https://api.test/api/messaging/groups/g-2/members');
+  assert.equal(urls[2], 'https://api.test/api/messaging/groups/g-3/messages?limit=10&offset=0');
+  for (const bad of ['..', '.', '', 'a/b', 'a\\b', '%2e%2e', '%252e%252e', '%2F']) {
+    assert.throws(() => a.leaveGroup(bad), (e: MessagingApiError) => e instanceof MessagingApiError && /conversationId/.test(e.message), JSON.stringify(bad));
+    assert.throws(() => a.addGroupMembers(bad, []), MessagingApiError);
+    assert.throws(() => a.groupMessages(bad), MessagingApiError);
+    assert.throws(() => a.deviceKeys(bad), MessagingApiError);
+    assert.throws(() => a.revokeDeviceKey(bad), MessagingApiError);
+    assert.throws(() => a.deletePushSubscription(bad), MessagingApiError);
+  }
+  assert.equal(urls.length, 3);
+});

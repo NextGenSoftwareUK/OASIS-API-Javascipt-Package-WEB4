@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+Security hardening (path parameters and response keys).
+
+- Route path parameters are percent-encoded and checked: a value that is empty, `.` or `..`, or that contains `/` or `\`
+  once decoded (also when encoded twice), now throws `Invalid route parameter "<name>"` before any request is sent. Before,
+  `..` passed through and the URL parser moved the request up a route.
+- `MessagingApi`: the group paths (`addGroupMembers`, `leaveGroup`, `groupMessages`) now encode `conversationId`, and every
+  id used as a path segment (`conversationId`, `avatarId`, `deviceId`, `subscriptionId`) is checked the same way. A bad
+  value throws a `MessagingApiError` (not a network error). New export `pathSegment(name, value)`.
+- Response key normalisation skips `__proto__`, `constructor` and `prototype` keys at any depth, including inside the
+  dictionary fields (`metaData` and the like), so a hostile response cannot set a prototype on the objects you receive.
+
 ## 2.4.0
 
 Push notifications for a closed app (needs a WEB4 server with `MessagingPush` enabled).

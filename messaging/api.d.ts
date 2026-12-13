@@ -11,6 +11,11 @@ export declare class MessagingApiError extends Error {
         auth?: boolean;
     });
 }
+/**
+ * Encodes one id for use as a path segment. Refuses empty, "." and ".." (which the URL parser would
+ * collapse, moving the request up a route) and any id that contains "/" or "\\" once decoded.
+ */
+export declare function pathSegment(name: string, value: string): string;
 export interface MessagingApiOptions {
     /** e.g. https://api.oasisweb4.com (no trailing slash needed). */
     baseUrl: string;

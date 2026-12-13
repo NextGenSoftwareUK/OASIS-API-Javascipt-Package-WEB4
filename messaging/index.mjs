@@ -8,6 +8,24 @@ var MessagingApiError = class extends Error {
     this.auth = opts.auth === true;
   }
 };
+function pathSegment(name, value) {
+  const raw = String(value);
+  let decoded = raw;
+  for (let i = 0; i < 5; i++) {
+    let next;
+    try {
+      next = decodeURIComponent(decoded);
+    } catch {
+      break;
+    }
+    if (next === decoded) break;
+    decoded = next;
+  }
+  if (raw === "" || decoded === "" || decoded === "." || decoded === ".." || /[\/\\]/.test(decoded) || /[\/\\]/.test(raw)) {
+    throw new MessagingApiError(`Invalid ${name}: it must not be empty, "." or "..", or contain "/" or "\\"`, { network: false });
+  }
+  return encodeURIComponent(raw);
+}
 var MessagingApi = class {
   constructor(options) {
     this.options = options;
@@ -76,13 +94,13 @@ var MessagingApi = class {
     return this.call("GET", "groups");
   }
   addGroupMembers(conversationId, avatarIds) {
-    return this.call("POST", `groups/${conversationId}/members`, avatarIds);
+    return this.call("POST", `groups/${pathSegment("conversationId", conversationId)}/members`, avatarIds);
   }
   leaveGroup(conversationId) {
-    return this.call("POST", `groups/${conversationId}/leave`);
+    return this.call("POST", `groups/${pathSegment("conversationId", conversationId)}/leave`);
   }
   groupMessages(conversationId, limit = 50, offset = 0) {
-    return this.call("GET", `groups/${conversationId}/messages?limit=${limit}&offset=${offset}`);
+    return this.call("GET", `groups/${pathSegment("conversationId", conversationId)}/messages?limit=${limit}&offset=${offset}`);
   }
   presence(avatarIds) {
     return this.call("GET", `presence?${avatarIds.map((id) => `avatarIds=${encodeURIComponent(id)}`).join("&")}`);
@@ -91,7 +109,7 @@ var MessagingApi = class {
     return this.call("POST", "device-keys", { deviceId, publicKey });
   }
   deviceKeys(avatarId) {
-    return this.call("GET", `device-keys/${encodeURIComponent(avatarId)}`);
+    return this.call("GET", `device-keys/${pathSegment("avatarId", avatarId)}`);
   }
   /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
   pushVapidKey() {
@@ -105,11 +123,11 @@ var MessagingApi = class {
     return this.call("GET", "push-subscriptions");
   }
   deletePushSubscription(subscriptionId) {
-    return this.call("DELETE", `push-subscriptions/${encodeURIComponent(subscriptionId)}`);
+    return this.call("DELETE", `push-subscriptions/${pathSegment("subscriptionId", subscriptionId)}`);
   }
   /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
   revokeDeviceKey(deviceId) {
-    return this.call("POST", `device-keys/${encodeURIComponent(deviceId)}/revoke`);
+    return this.call("POST", `device-keys/${pathSegment("deviceId", deviceId)}/revoke`);
   }
 };
 
@@ -1389,6 +1407,7 @@ export {
   isEncrypted,
   messagingFromClient,
   newId,
+  pathSegment,
   safetyNumber,
   tick,
   vapidKeyToBytes

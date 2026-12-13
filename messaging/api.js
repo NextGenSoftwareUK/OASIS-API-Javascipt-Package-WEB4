@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MessagingApi = exports.MessagingApiError = void 0;
+exports.pathSegment = pathSegment;
 class MessagingApiError extends Error {
     constructor(message, opts) {
         super(message);
@@ -11,6 +12,30 @@ class MessagingApiError extends Error {
     }
 }
 exports.MessagingApiError = MessagingApiError;
+/**
+ * Encodes one id for use as a path segment. Refuses empty, "." and ".." (which the URL parser would
+ * collapse, moving the request up a route) and any id that contains "/" or "\\" once decoded.
+ */
+function pathSegment(name, value) {
+    const raw = String(value);
+    let decoded = raw;
+    for (let i = 0; i < 5; i++) {
+        let next;
+        try {
+            next = decodeURIComponent(decoded);
+        }
+        catch {
+            break;
+        }
+        if (next === decoded)
+            break;
+        decoded = next;
+    }
+    if (raw === '' || decoded === '' || decoded === '.' || decoded === '..' || /[\/\\]/.test(decoded) || /[\/\\]/.test(raw)) {
+        throw new MessagingApiError(`Invalid ${name}: it must not be empty, "." or "..", or contain "/" or "\\"`, { network: false });
+    }
+    return encodeURIComponent(raw);
+}
 /** Typed client for the hosted `api/messaging` endpoints. */
 class MessagingApi {
     constructor(options) {
@@ -65,10 +90,10 @@ class MessagingApi {
     realtimeTicket() { return this.call('POST', 'realtime-ticket'); }
     createGroup(title, participantIds) { return this.call('POST', 'groups', { title, participantIds }); }
     groups() { return this.call('GET', 'groups'); }
-    addGroupMembers(conversationId, avatarIds) { return this.call('POST', `groups/${conversationId}/members`, avatarIds); }
-    leaveGroup(conversationId) { return this.call('POST', `groups/${conversationId}/leave`); }
+    addGroupMembers(conversationId, avatarIds) { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/members`, avatarIds); }
+    leaveGroup(conversationId) { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/leave`); }
     groupMessages(conversationId, limit = 50, offset = 0) {
-        return this.call('GET', `groups/${conversationId}/messages?limit=${limit}&offset=${offset}`);
+        return this.call('GET', `groups/${pathSegment('conversationId', conversationId)}/messages?limit=${limit}&offset=${offset}`);
     }
     presence(avatarIds) {
         return this.call('GET', `presence?${avatarIds.map(id => `avatarIds=${encodeURIComponent(id)}`).join('&')}`);
@@ -77,7 +102,7 @@ class MessagingApi {
         return this.call('POST', 'device-keys', { deviceId, publicKey });
     }
     deviceKeys(avatarId) {
-        return this.call('GET', `device-keys/${encodeURIComponent(avatarId)}`);
+        return this.call('GET', `device-keys/${pathSegment('avatarId', avatarId)}`);
     }
     /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
     pushVapidKey() { return this.call('GET', 'push-subscriptions/vapid-public-key'); }
@@ -87,11 +112,11 @@ class MessagingApi {
     }
     pushSubscriptions() { return this.call('GET', 'push-subscriptions'); }
     deletePushSubscription(subscriptionId) {
-        return this.call('DELETE', `push-subscriptions/${encodeURIComponent(subscriptionId)}`);
+        return this.call('DELETE', `push-subscriptions/${pathSegment('subscriptionId', subscriptionId)}`);
     }
     /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
     revokeDeviceKey(deviceId) {
-        return this.call('POST', `device-keys/${encodeURIComponent(deviceId)}/revoke`);
+        return this.call('POST', `device-keys/${pathSegment('deviceId', deviceId)}/revoke`);
     }
 }
 exports.MessagingApi = MessagingApi;

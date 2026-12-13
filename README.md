@@ -192,6 +192,8 @@ takes a single args object:
 
 - Any key matching a `{token}` in the route template is consumed and
   substituted into the URL (case-insensitive match).
+  The value is percent-encoded, and a value that is empty, `.` or `..`, or that contains `/` or `\` once decoded,
+  is refused with an error before any request is sent.
 - Any remaining keys become the query string (GET/DELETE) or JSON body
   (POST/PUT) - **matching the real `[FromQuery]`/`[FromBody]` binding of the
   underlying C# action**, not just the HTTP verb. `endpoints.json` records

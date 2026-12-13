@@ -15,6 +15,25 @@ export class MessagingApiError extends Error {
   }
 }
 
+/**
+ * Encodes one id for use as a path segment. Refuses empty, "." and ".." (which the URL parser would
+ * collapse, moving the request up a route) and any id that contains "/" or "\\" once decoded.
+ */
+export function pathSegment(name: string, value: string): string {
+  const raw = String(value);
+  let decoded = raw;
+  for (let i = 0; i < 5; i++) {
+    let next: string;
+    try { next = decodeURIComponent(decoded); } catch { break; }
+    if (next === decoded) break;
+    decoded = next;
+  }
+  if (raw === '' || decoded === '' || decoded === '.' || decoded === '..' || /[\/\\]/.test(decoded) || /[\/\\]/.test(raw)) {
+    throw new MessagingApiError(`Invalid ${name}: it must not be empty, "." or "..", or contain "/" or "\\"`, { network: false });
+  }
+  return encodeURIComponent(raw);
+}
+
 export interface MessagingApiOptions {
   /** e.g. https://api.oasisweb4.com (no trailing slash needed). */
   baseUrl: string;
@@ -82,10 +101,10 @@ export class MessagingApi {
   realtimeTicket(): Promise<string> { return this.call('POST', 'realtime-ticket'); }
   createGroup(title: string, participantIds: string[]): Promise<ServerGroup> { return this.call('POST', 'groups', { title, participantIds }); }
   groups(): Promise<ServerGroup[]> { return this.call('GET', 'groups'); }
-  addGroupMembers(conversationId: string, avatarIds: string[]): Promise<ServerGroup> { return this.call('POST', `groups/${conversationId}/members`, avatarIds); }
-  leaveGroup(conversationId: string): Promise<boolean> { return this.call('POST', `groups/${conversationId}/leave`); }
+  addGroupMembers(conversationId: string, avatarIds: string[]): Promise<ServerGroup> { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/members`, avatarIds); }
+  leaveGroup(conversationId: string): Promise<boolean> { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/leave`); }
   groupMessages(conversationId: string, limit = 50, offset = 0): Promise<ServerMessage[]> {
-    return this.call('GET', `groups/${conversationId}/messages?limit=${limit}&offset=${offset}`);
+    return this.call('GET', `groups/${pathSegment('conversationId', conversationId)}/messages?limit=${limit}&offset=${offset}`);
   }
   presence(avatarIds: string[]): Promise<Record<string, boolean>> {
     return this.call('GET', `presence?${avatarIds.map(id => `avatarIds=${encodeURIComponent(id)}`).join('&')}`);
@@ -96,7 +115,7 @@ export class MessagingApi {
   }
 
   deviceKeys(avatarId: string): Promise<{ deviceId: string; publicKey: string; createdDate?: string }[]> {
-    return this.call('GET', `device-keys/${encodeURIComponent(avatarId)}`);
+    return this.call('GET', `device-keys/${pathSegment('avatarId', avatarId)}`);
   }
 
   /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
@@ -110,12 +129,12 @@ export class MessagingApi {
   pushSubscriptions(): Promise<PushSubscriptionRecord[]> { return this.call('GET', 'push-subscriptions'); }
 
   deletePushSubscription(subscriptionId: string): Promise<boolean> {
-    return this.call('DELETE', `push-subscriptions/${encodeURIComponent(subscriptionId)}`);
+    return this.call('DELETE', `push-subscriptions/${pathSegment('subscriptionId', subscriptionId)}`);
   }
 
   /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
   revokeDeviceKey(deviceId: string): Promise<boolean> {
-    return this.call('POST', `device-keys/${encodeURIComponent(deviceId)}/revoke`);
+    return this.call('POST', `device-keys/${pathSegment('deviceId', deviceId)}/revoke`);
   }
 
 }

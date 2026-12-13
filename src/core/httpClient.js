@@ -14,11 +14,28 @@ const DICTIONARY_FIELDS = new Set([
   'previousVersionProviderUniqueStorageKey'
 ]);
 
+/** Keys that are never copied from a server response (prototype pollution guard). */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/** Copies a dictionary value keeping every key exactly as sent, except the unsafe ones. */
+function dropUnsafeKeys(value) {
+  if (Array.isArray(value)) return value.map(dropUnsafeKeys);
+  if (value !== null && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (!UNSAFE_KEYS.has(k)) out[k] = dropUnsafeKeys(v);
+    }
+    return out;
+  }
+  return value;
+}
+
 /**
  * Recursively converts PascalCase object keys to camelCase so callers always
  * receive consistent casing regardless of how the server serialises the response.
  * Primitive values and array contents are passed through unchanged, and so are the
- * keys inside DICTIONARY_FIELDS.
+ * keys inside DICTIONARY_FIELDS. Keys named __proto__, constructor and prototype are
+ * dropped, at any depth and inside DICTIONARY_FIELDS too.
  */
 function normalizeKeys(value) {
   if (Array.isArray(value)) return value.map(normalizeKeys);
@@ -26,7 +43,8 @@ function normalizeKeys(value) {
     const out = {};
     for (const [k, v] of Object.entries(value)) {
       const camel = k.length > 0 ? k[0].toLowerCase() + k.slice(1) : k;
-      out[camel] = DICTIONARY_FIELDS.has(camel) ? v : normalizeKeys(v);
+      if (UNSAFE_KEYS.has(camel)) continue;
+      out[camel] = DICTIONARY_FIELDS.has(camel) ? dropUnsafeKeys(v) : normalizeKeys(v);
     }
     return out;
   }
