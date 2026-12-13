@@ -12,6 +12,8 @@ For a declared body parameter, that named argument becomes the JSON body value a
 other fields become query parameters. See [body binding](../body-binding.md).
 
 
+`importWeb4NFTFromFileAsync`, `exportWeb4NFTToFileAsync` and `exportWeb4NFTAsync` name a file on the machine that runs the API. The hosted API never reads or writes a file at a path the caller names, so it always answers them with an error (`isError: true`). Send the NFT JSON to `importWeb4NFTAsync` instead, and get an NFT's JSON from the `load-nft-by-id` route.
+
 ## Methods
 
 | Method | HTTP | Route | Route params |

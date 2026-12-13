@@ -8934,7 +8934,7 @@
           "wrapper": "OASISResult",
           "inner": "IWeb4NFT"
         },
-        "summary": "Imports a Web4 NFT from a JSON file."
+        "summary": "Imports a Web4 NFT from a JSON file on the machine that runs the API. The hosted API never reads a file at a path the caller names, so there it always returns an error (isError: true): send the NFT JSON to import-web4-nft/{importedByAvatarId} instead."
       },
       "ImportWeb4NFTAsync": {
         "verb": "POST",
@@ -8984,7 +8984,7 @@
           "wrapper": "OASISResult",
           "inner": "IWeb4NFT"
         },
-        "summary": "Exports a Web4 NFT to a JSON file."
+        "summary": "Exports a Web4 NFT to a JSON file on the machine that runs the API. The hosted API never writes a file at a path the caller names, so there it always returns an error (isError: true): get the NFT's JSON from load-nft-by-id/{id} instead."
       },
       "ExportWeb4NFTAsync": {
         "verb": "POST",
@@ -9007,7 +9007,7 @@
           "wrapper": "OASISResult",
           "inner": "IWeb4NFT"
         },
-        "summary": "Exports a Web4 NFT object."
+        "summary": "Exports a Web4 NFT object to a JSON file on the machine that runs the API. The hosted API never writes a file at a path the caller names, so there it always returns an error (isError: true): get the NFT's JSON from load-nft-by-id/{id} instead."
       },
       "LoadWeb3NftByIdAsync": {
         "verb": "GET",

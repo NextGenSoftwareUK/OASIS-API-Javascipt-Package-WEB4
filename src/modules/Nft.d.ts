@@ -19,10 +19,10 @@ export declare class NftModule {
   /** POST api/nft/create-web4-nft-collection */
   createWeb4NFTCollectionAsync(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/nft/export-web4-nft */
+  /** POST api/nft/export-web4-nft Always returns an error (isError: true) on the hosted API, which never reads or writes a file at a path the caller names. Get the NFT's JSON with the load-nft-by-id route instead. */
   exportWeb4NFTAsync(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/nft/export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo} */
+  /** POST api/nft/export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo} Always returns an error (isError: true) on the hosted API, which never reads or writes a file at a path the caller names. Get the NFT's JSON with the load-nft-by-id route instead. */
   exportWeb4NFTToFileAsync(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/nft/geo-nft-collection-status */
@@ -40,7 +40,7 @@ export declare class NftModule {
   /** POST api/nft/import-web4-nft/{importedByAvatarId} */
   importWeb4NFTAsync(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/nft/import-web4-nft-from-file/{importedByAvatarId}/{fullPathToOASISNFTJsonFile} */
+  /** POST api/nft/import-web4-nft-from-file/{importedByAvatarId}/{fullPathToOASISNFTJsonFile} Always returns an error (isError: true) on the hosted API, which never reads or writes a file at a path the caller names. Use importWeb4NFTAsync with the NFT JSON instead. */
   importWeb4NFTFromFileAsync(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** GET api/nft/load-all-geo-nfts */

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `oasis.nft`: `importWeb4NFTFromFileAsync`, `exportWeb4NFTToFileAsync` and `exportWeb4NFTAsync` name a file on the
+  machine that runs the API. The hosted API never reads or writes a file at a path the caller names, so it always answers
+  them with an error; their types and docs now say so. Send the NFT JSON to `importWeb4NFTAsync`, and get an NFT's JSON
+  from the `load-nft-by-id` route.
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
 - `scripts/extract-endpoints.js` leaves out the routes the OASIS repo's `Scripts/api_surface_allowlist.json` excludes from the SDK (internal service routes such as `POST api/subscription/usage/allowance-delegated`), so the coverage check and that file agree.
 

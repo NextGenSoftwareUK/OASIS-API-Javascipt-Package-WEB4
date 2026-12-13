@@ -75,6 +75,15 @@ const avatarVersionPurgeDeclaration = `export interface AvatarVersionPurgeSettin
 `;
 const additionalDeclarations = { Subscription: appOwnerSettingsDeclaration, Avatar: avatarVersionPurgeDeclaration };
 
+// Routes that name a file on the machine that runs the API: the hosted API never reads or writes a file at a path the
+// caller names, so it always answers them with an error.
+const serverFileNote = (instead) => ` Always returns an error (isError: true) on the hosted API, which never reads or writes a file at a path the caller names. ${instead}`;
+const routeNotes = {
+  'Nft import-web4-nft-from-file/{importedByAvatarId}/{fullPathToOASISNFTJsonFile}': serverFileNote('Use importWeb4NFTAsync with the NFT JSON instead.'),
+  'Nft export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo}': serverFileNote("Get the NFT's JSON with the load-nft-by-id route instead."),
+  'Nft export-web4-nft': serverFileNote("Get the NFT's JSON with the load-nft-by-id route instead."),
+};
+
 const moduleDecls = [];
 
 for (const file of files) {
@@ -89,7 +98,8 @@ for (const file of files) {
       let resultType = moduleName === 'Subscription' && op.verb === 'GET' &&
         op.route === 'app-owner/{appId}/settings' ? '<AppOwnerSettings>' : '';
       if (moduleName === 'Avatar' && op.route === 'version-purge') resultType = '<AvatarVersionPurgeSetting>';
-      return `  /** ${op.verb} ${op.prefix}/${op.route} */\n  ${op.jsName}(args?: Record<string, any>): Promise<OASISResponse${resultType}>;`;
+      const note = routeNotes[`${moduleName} ${op.route}`] || '';
+      return `  /** ${op.verb} ${op.prefix}/${op.route}${note} */\n  ${op.jsName}(args?: Record<string, any>): Promise<OASISResponse${resultType}>;`;
     })
     .join('\n\n');
 
