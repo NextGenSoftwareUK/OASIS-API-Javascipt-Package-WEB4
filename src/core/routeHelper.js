@@ -3,6 +3,28 @@
 const TOKEN_PATTERN = /\{(\w+)(?::\w+)?\}/g;
 
 /**
+ * Encodes one path parameter and refuses values that could move the request to a
+ * different route. encodeURIComponent leaves "." and ".." untouched and the WHATWG
+ * URL parser collapses them, so an id of ".." would call the parent route with the
+ * caller's bearer token. Values that are empty, ".", "..", or contain "/" or "\\"
+ * once decoded (also when percent-encoded more than once) are rejected.
+ */
+function encodePathSegment(name, value) {
+  const raw = String(value);
+  let decoded = raw;
+  for (let i = 0; i < 5; i++) {
+    let next;
+    try { next = decodeURIComponent(decoded); } catch (e) { break; }
+    if (next === decoded) break;
+    decoded = next;
+  }
+  if (raw === '' || decoded === '' || decoded === '.' || decoded === '..' || /[\/\\]/.test(decoded) || /[\/\\]/.test(raw)) {
+    throw new Error(`Invalid route parameter "${name}": it must not be empty, "." or "..", or contain "/" or "\\"`);
+  }
+  return encodeURIComponent(raw);
+}
+
+/**
  * Resolves a route template like "get-by-id/{id}" against an args object,
  * substituting path tokens and returning the resolved path plus whatever
  * args were *not* consumed as path tokens (these become the query/body).
@@ -16,7 +38,7 @@ function resolveRoute(routeTemplate, args = {}) {
     if (value === undefined) {
       throw new Error(`Missing required route parameter "${name}" for route "${routeTemplate}"`);
     }
-    return encodeURIComponent(value);
+    return encodePathSegment(name, value);
   });
 
   const rest = {};
@@ -54,4 +76,4 @@ function makeOperation(http, routePrefix, verb, route, bodyParam) {
   };
 }
 
-module.exports = { resolveRoute, makeOperation };
+module.exports = { resolveRoute, makeOperation, encodePathSegment };

@@ -99,3 +99,21 @@ export type RealtimeEvent = {
     fromAvatarId: string;
     conversationId: string;
 };
+/** What `GET api/messaging/push-subscriptions/vapid-public-key` returns. */
+export interface PushVapidKey {
+    enabled: boolean;
+    publicKey?: string | null;
+}
+/** A browser `PushSubscription` in the shape the server stores. `p256dh` and `auth` are base64url. */
+export interface PushSubscriptionRequest {
+    endpoint: string;
+    p256dh: string;
+    auth: string;
+    deviceId?: string;
+    platform?: 'webpush';
+}
+export interface PushSubscriptionRecord extends PushSubscriptionRequest {
+    id: string;
+    avatarId: string;
+    createdAt: string;
+}

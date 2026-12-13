@@ -314,6 +314,61 @@ class MessagingController {
     }
     // ---- end-to-end encryption -------------------------------------------------
     get encryptionMode() { return this.options.encryption ?? 'off'; }
+    /** True when this controller encrypts content, so device keys (and safety numbers) matter. */
+    get encryptionEnabled() { return this.encryptionMode !== 'off'; }
+    verifiedKey(otherAvatarId) { return `oasis.messaging.${this.avatarId}.verified.${otherAvatarId}`; }
+    /**
+     * Safety numbers for comparing device keys with another person out of band. One entry per device the other avatar
+     * has published. `verified` means this person marked that exact key as checked; `changed` means they had verified
+     * this avatar before and this key is not one of the keys they checked (a new device or a swapped key).
+     */
+    async getSafetyNumbers(otherAvatarId) {
+        const identity = await this.deviceIdentity();
+        const keys = await this.withAuth(() => this.api.deviceKeys(otherAvatarId));
+        const stored = await this.storage.get(this.verifiedKey(otherAvatarId));
+        const verified = stored ? JSON.parse(stored) : {};
+        const hasVerified = Object.keys(verified).length > 0;
+        const devices = [];
+        for (const key of keys) {
+            const fingerprint = await (0, crypto_1.deviceKeyFingerprint)(key.publicKey);
+            const ok = verified[key.deviceId.toLowerCase()] === fingerprint;
+            devices.push({
+                deviceId: key.deviceId, fingerprint, safetyNumber: await (0, crypto_1.safetyNumber)(identity.publicKey, key.publicKey),
+                verified: ok, changed: hasVerified && !ok
+            });
+        }
+        return { avatarId: otherAvatarId, myDeviceId: identity.deviceId, myFingerprint: await (0, crypto_1.deviceKeyFingerprint)(identity.publicKey), devices };
+    }
+    /** The signed-in avatar's published devices, with fingerprints; `isThisDevice` marks the one running this app. */
+    async getMyDevices() {
+        const identity = await this.deviceIdentity();
+        const keys = await this.withAuth(() => this.api.deviceKeys(this.avatarId));
+        const devices = [];
+        for (const key of keys)
+            devices.push({
+                deviceId: key.deviceId, fingerprint: await (0, crypto_1.deviceKeyFingerprint)(key.publicKey), createdDate: key.createdDate,
+                isThisDevice: key.deviceId.toLowerCase() === identity.deviceId.toLowerCase()
+            });
+        return devices;
+    }
+    /** Revokes another of this avatar's devices; new messages are no longer encrypted for it. */
+    async revokeDevice(deviceId) {
+        const identity = await this.deviceIdentity();
+        if (deviceId.toLowerCase() === identity.deviceId.toLowerCase())
+            throw new Error('This device cannot revoke its own key.');
+        await this.withAuth(() => this.api.revokeDeviceKey(deviceId));
+    }
+    /** Records the devices in `report` as checked. Call only after the two people compared the numbers. */
+    async markSafetyNumbersVerified(report) {
+        const verified = {};
+        for (const d of report.devices)
+            verified[d.deviceId.toLowerCase()] = d.fingerprint;
+        await this.storage.set(this.verifiedKey(report.avatarId), JSON.stringify(verified));
+    }
+    /** Forgets the checks for this avatar (for example after they reset a device). */
+    async clearSafetyNumberVerification(otherAvatarId) {
+        await this.storage.set(this.verifiedKey(otherAvatarId), JSON.stringify({}));
+    }
     /** This device's key pair: created once, kept with the local history, public half published to WEB4. */
     deviceIdentity() {
         if (this.identity)

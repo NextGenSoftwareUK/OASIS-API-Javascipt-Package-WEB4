@@ -8,6 +8,24 @@ var MessagingApiError = class extends Error {
     this.auth = opts.auth === true;
   }
 };
+function pathSegment(name, value) {
+  const raw = String(value);
+  let decoded = raw;
+  for (let i = 0; i < 5; i++) {
+    let next;
+    try {
+      next = decodeURIComponent(decoded);
+    } catch {
+      break;
+    }
+    if (next === decoded) break;
+    decoded = next;
+  }
+  if (raw === "" || decoded === "" || decoded === "." || decoded === ".." || /[\/\\]/.test(decoded) || /[\/\\]/.test(raw)) {
+    throw new MessagingApiError(`Invalid ${name}: it must not be empty, "." or "..", or contain "/" or "\\"`, { network: false });
+  }
+  return encodeURIComponent(raw);
+}
 var MessagingApi = class {
   constructor(options) {
     this.options = options;
@@ -54,7 +72,7 @@ var MessagingApi = class {
     return this.call("POST", "send", request);
   }
   sync(since, limit = 100) {
-    const q = `limit=${limit}` + (since ? `&since=${encodeURIComponent(since)}` : "");
+    const q = `limit=${encodeURIComponent(limit)}` + (since ? `&since=${encodeURIComponent(since)}` : "");
     return this.call("GET", `sync?${q}`);
   }
   conversations() {
@@ -75,23 +93,41 @@ var MessagingApi = class {
   groups() {
     return this.call("GET", "groups");
   }
-  addGroupMembers(conversationId, avatarIds) {
-    return this.call("POST", `groups/${conversationId}/members`, avatarIds);
+  async addGroupMembers(conversationId, avatarIds) {
+    return this.call("POST", `groups/${pathSegment("conversationId", conversationId)}/members`, avatarIds);
   }
-  leaveGroup(conversationId) {
-    return this.call("POST", `groups/${conversationId}/leave`);
+  async leaveGroup(conversationId) {
+    return this.call("POST", `groups/${pathSegment("conversationId", conversationId)}/leave`);
   }
-  groupMessages(conversationId, limit = 50, offset = 0) {
-    return this.call("GET", `groups/${conversationId}/messages?limit=${limit}&offset=${offset}`);
+  async groupMessages(conversationId, limit = 50, offset = 0) {
+    return this.call("GET", `groups/${pathSegment("conversationId", conversationId)}/messages?limit=${encodeURIComponent(limit)}&offset=${encodeURIComponent(offset)}`);
   }
   presence(avatarIds) {
     return this.call("GET", `presence?${avatarIds.map((id) => `avatarIds=${encodeURIComponent(id)}`).join("&")}`);
   }
   publishDeviceKey(deviceId, publicKey) {
-    return this.call("POST", "/api/messaging/device-keys", { deviceId, publicKey });
+    return this.call("POST", "device-keys", { deviceId, publicKey });
   }
-  deviceKeys(avatarId) {
-    return this.call("GET", `/api/messaging/device-keys/${encodeURIComponent(avatarId)}`);
+  async deviceKeys(avatarId) {
+    return this.call("GET", `device-keys/${pathSegment("avatarId", avatarId)}`);
+  }
+  /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
+  pushVapidKey() {
+    return this.call("GET", "push-subscriptions/vapid-public-key");
+  }
+  /** Registers a browser's `PushSubscription` for "new message" pushes while the app is closed. Same endpoint again replaces it. */
+  registerPushSubscription(request) {
+    return this.call("POST", "push-subscriptions", request);
+  }
+  pushSubscriptions() {
+    return this.call("GET", "push-subscriptions");
+  }
+  async deletePushSubscription(subscriptionId) {
+    return this.call("DELETE", `push-subscriptions/${pathSegment("subscriptionId", subscriptionId)}`);
+  }
+  /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
+  async revokeDeviceKey(deviceId) {
+    return this.call("POST", `device-keys/${pathSegment("deviceId", deviceId)}/revoke`);
   }
 };
 
@@ -233,6 +269,20 @@ async function decryptContent(content, context, identity) {
     fromBase64(envelope.ct)
   );
   return new TextDecoder().decode(plain);
+}
+async function deviceKeyFingerprint(publicKey) {
+  const digest = new Uint8Array(await subtle().digest("SHA-256", fromBase64(publicKey)));
+  const groups = [];
+  for (let g = 0; g < 6; g++) {
+    let value = 0n;
+    for (let i = 0; i < 5; i++) value = value << 8n | BigInt(digest[g * 5 + i]);
+    groups.push((value % 100000n).toString().padStart(5, "0"));
+  }
+  return groups.join(" ");
+}
+async function safetyNumber(mine, theirs) {
+  const pair = [await deviceKeyFingerprint(mine), await deviceKeyFingerprint(theirs)].sort();
+  return pair.join(" ");
 }
 
 // messaging-src/controller.ts
@@ -547,6 +597,67 @@ var MessagingController = class {
   // ---- end-to-end encryption -------------------------------------------------
   get encryptionMode() {
     return this.options.encryption ?? "off";
+  }
+  /** True when this controller encrypts content, so device keys (and safety numbers) matter. */
+  get encryptionEnabled() {
+    return this.encryptionMode !== "off";
+  }
+  verifiedKey(otherAvatarId) {
+    return `oasis.messaging.${this.avatarId}.verified.${otherAvatarId}`;
+  }
+  /**
+   * Safety numbers for comparing device keys with another person out of band. One entry per device the other avatar
+   * has published. `verified` means this person marked that exact key as checked; `changed` means they had verified
+   * this avatar before and this key is not one of the keys they checked (a new device or a swapped key).
+   */
+  async getSafetyNumbers(otherAvatarId) {
+    const identity = await this.deviceIdentity();
+    const keys = await this.withAuth(() => this.api.deviceKeys(otherAvatarId));
+    const stored = await this.storage.get(this.verifiedKey(otherAvatarId));
+    const verified = stored ? JSON.parse(stored) : {};
+    const hasVerified = Object.keys(verified).length > 0;
+    const devices = [];
+    for (const key of keys) {
+      const fingerprint = await deviceKeyFingerprint(key.publicKey);
+      const ok = verified[key.deviceId.toLowerCase()] === fingerprint;
+      devices.push({
+        deviceId: key.deviceId,
+        fingerprint,
+        safetyNumber: await safetyNumber(identity.publicKey, key.publicKey),
+        verified: ok,
+        changed: hasVerified && !ok
+      });
+    }
+    return { avatarId: otherAvatarId, myDeviceId: identity.deviceId, myFingerprint: await deviceKeyFingerprint(identity.publicKey), devices };
+  }
+  /** The signed-in avatar's published devices, with fingerprints; `isThisDevice` marks the one running this app. */
+  async getMyDevices() {
+    const identity = await this.deviceIdentity();
+    const keys = await this.withAuth(() => this.api.deviceKeys(this.avatarId));
+    const devices = [];
+    for (const key of keys) devices.push({
+      deviceId: key.deviceId,
+      fingerprint: await deviceKeyFingerprint(key.publicKey),
+      createdDate: key.createdDate,
+      isThisDevice: key.deviceId.toLowerCase() === identity.deviceId.toLowerCase()
+    });
+    return devices;
+  }
+  /** Revokes another of this avatar's devices; new messages are no longer encrypted for it. */
+  async revokeDevice(deviceId) {
+    const identity = await this.deviceIdentity();
+    if (deviceId.toLowerCase() === identity.deviceId.toLowerCase()) throw new Error("This device cannot revoke its own key.");
+    await this.withAuth(() => this.api.revokeDeviceKey(deviceId));
+  }
+  /** Records the devices in `report` as checked. Call only after the two people compared the numbers. */
+  async markSafetyNumbersVerified(report) {
+    const verified = {};
+    for (const d of report.devices) verified[d.deviceId.toLowerCase()] = d.fingerprint;
+    await this.storage.set(this.verifiedKey(report.avatarId), JSON.stringify(verified));
+  }
+  /** Forgets the checks for this avatar (for example after they reset a device). */
+  async clearSafetyNumberVerification(otherAvatarId) {
+    await this.storage.set(this.verifiedKey(otherAvatarId), JSON.stringify({}));
   }
   /** This device's key pair: created once, kept with the local history, public half published to WEB4. */
   deviceIdentity() {
@@ -882,6 +993,13 @@ display:flex;height:100%;min-height:320px;background:var(--oasis-chat-bg);color:
 .oasis-chat input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--oasis-chat-border);border-radius:6px;background:var(--oasis-chat-bg);color:var(--oasis-chat-fg)}
 .oasis-chat button{padding:8px 12px;border:0;border-radius:6px;background:var(--oasis-chat-accent);color:#fff;cursor:pointer}
 .oasis-chat button.oasis-chat__link{background:none;color:var(--oasis-chat-accent);padding:0 2px}
+.oasis-chat__verify{margin-left:auto}
+.oasis-chat__safety{padding:12px;overflow:auto;flex:1}
+.oasis-chat__safety-device{border:1px solid currentColor;border-radius:8px;padding:8px;margin:8px 0;opacity:.95}
+.oasis-chat__safety-device[data-changed="true"]{border-color:#c0392b}
+.oasis-chat__digits{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.05em;letter-spacing:.05em;line-height:1.6}
+.oasis-chat__safety-status{font-weight:600;margin-top:4px}
+.oasis-chat__safety-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .oasis-chat__empty{margin:auto;color:var(--oasis-chat-muted);padding:20px;text-align:center}
 .oasis-chat__back{display:none}
 @media (max-width:560px){
@@ -981,7 +1099,17 @@ function createMessagingView(container, controller, options = {}) {
     render();
   });
   const title = el(doc, "div", "oasis-chat__name");
-  header.append(back, title);
+  const verify = el(doc, "button", "oasis-chat__link oasis-chat__verify", "Verify");
+  verify.type = "button";
+  verify.setAttribute("aria-label", "Compare safety numbers");
+  verify.hidden = true;
+  header.append(back, title, verify);
+  const safety = el(doc, "div", "oasis-chat__safety");
+  safety.setAttribute("role", "dialog");
+  safety.setAttribute("aria-label", "Safety numbers");
+  safety.hidden = true;
+  const safetyEnabled = (options.showSafetyNumbers ?? true) && controller.encryptionEnabled;
+  let safetyOpenFor = null;
   const thread = el(doc, "div", "oasis-chat__thread");
   thread.setAttribute("role", "log");
   thread.setAttribute("aria-live", "polite");
@@ -994,7 +1122,7 @@ function createMessagingView(container, controller, options = {}) {
   const send = el(doc, "button", void 0, "Send");
   send.type = "submit";
   composer.append(input, send);
-  main.append(header, thread, typing, composer);
+  main.append(header, safety, thread, typing, composer);
   root.append(side, main);
   container.appendChild(root);
   function convoOf(id) {
@@ -1007,6 +1135,11 @@ function createMessagingView(container, controller, options = {}) {
     return name(other);
   }
   function select(id) {
+    if (safetyOpenFor) {
+      safetyOpenFor = null;
+      safety.hidden = true;
+      safety.textContent = "";
+    }
     selected = id;
     root.setAttribute("data-view", "thread");
     void controller.markConversationRead(id);
@@ -1027,6 +1160,94 @@ function createMessagingView(container, controller, options = {}) {
     const c = convoOf(selected);
     if (c?.isGroup || !selected.startsWith("direct:")) void controller.sendToGroup(selected, text2);
     else void controller.sendDirect(selected.slice(7), text2);
+  });
+  function otherOf(id) {
+    const c = convoOf(id);
+    if (c?.isGroup || !c && !id.startsWith("direct:")) return null;
+    return c?.otherAvatarId ?? id.slice(7);
+  }
+  function digitLines(n) {
+    const groups = n.split(" ");
+    const lines = [];
+    for (let i = 0; i < groups.length; i += 4) lines.push(groups.slice(i, i + 4).join(" "));
+    return lines;
+  }
+  async function openSafety(other) {
+    safetyOpenFor = other;
+    safety.hidden = false;
+    thread.hidden = true;
+    safety.textContent = "";
+    safety.appendChild(el(doc, "div", "oasis-chat__preview", "Loading safety numbers\u2026"));
+    try {
+      const report = await controller.getSafetyNumbers(other);
+      if (safetyOpenFor !== other) return;
+      showSafety(report);
+    } catch (error) {
+      if (safetyOpenFor !== other) return;
+      safety.textContent = "";
+      const problem = el(doc, "div", "oasis-chat__banner", error.message || "The device keys could not be loaded.");
+      problem.setAttribute("role", "alert");
+      safety.append(problem, closeButton());
+    }
+  }
+  function closeButton() {
+    const close = el(doc, "button", "oasis-chat__link", "Close");
+    close.type = "button";
+    close.addEventListener("click", closeSafety);
+    return close;
+  }
+  function closeSafety() {
+    safetyOpenFor = null;
+    safety.hidden = true;
+    safety.textContent = "";
+    render();
+  }
+  function showSafety(report) {
+    safety.textContent = "";
+    safety.appendChild(el(doc, "div", "oasis-chat__name", `Safety numbers with ${name(report.avatarId)}`));
+    safety.appendChild(el(
+      doc,
+      "p",
+      "oasis-chat__preview",
+      "Compare these numbers in person or on a call. If they match on both screens, nobody has swapped a key."
+    ));
+    if (!report.devices.length) {
+      safety.appendChild(el(doc, "p", void 0, `${name(report.avatarId)} has no device keys yet, so messages to them are not encrypted.`));
+    }
+    for (const d of report.devices) {
+      const card = el(doc, "div", "oasis-chat__safety-device");
+      card.setAttribute("data-verified", String(d.verified));
+      card.setAttribute("data-changed", String(d.changed));
+      card.appendChild(el(doc, "div", "oasis-chat__preview", `Device ${d.deviceId.slice(0, 8)}`));
+      const digits = el(doc, "div", "oasis-chat__digits");
+      for (const line of digitLines(d.safetyNumber)) digits.appendChild(el(doc, "div", void 0, line));
+      card.appendChild(digits);
+      card.appendChild(el(
+        doc,
+        "div",
+        "oasis-chat__safety-status",
+        d.verified ? "\u2713 Verified" : d.changed ? "\u26A0 This key changed since you verified. Compare again." : "Not verified"
+      ));
+      safety.appendChild(card);
+    }
+    safety.appendChild(el(doc, "p", "oasis-chat__preview", `Your device fingerprint: ${report.myFingerprint}`));
+    const actions = el(doc, "div", "oasis-chat__safety-actions");
+    if (report.devices.length && report.devices.some((d) => !d.verified)) {
+      const mark = el(doc, "button", void 0, "Numbers match: mark as verified");
+      mark.type = "button";
+      mark.addEventListener("click", async () => {
+        mark.disabled = true;
+        await controller.markSafetyNumbersVerified(report);
+        if (safetyOpenFor === report.avatarId) await openSafety(report.avatarId);
+      });
+      actions.appendChild(mark);
+    }
+    actions.appendChild(closeButton());
+    safety.appendChild(actions);
+  }
+  verify.addEventListener("click", () => {
+    const other = selected ? otherOf(selected) : null;
+    if (other) void openSafety(other);
   });
   function render() {
     banner.hidden = state.connection === "online" && state.pendingCount === 0 && !state.authRequired;
@@ -1051,10 +1272,14 @@ function createMessagingView(container, controller, options = {}) {
     }
     const has = !!selected;
     header.hidden = !has;
-    thread.hidden = !has;
+    thread.hidden = !has || safetyOpenFor !== null;
     composer.hidden = !has;
     typing.hidden = !has;
-    if (!has) return;
+    if (!has) {
+      safety.hidden = true;
+      return;
+    }
+    verify.hidden = !safetyEnabled || !otherOf(selected);
     title.textContent = convoTitle(selected);
     const msgs = state.messages[selected] ?? [];
     const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 60;
@@ -1091,6 +1316,7 @@ function createMessagingView(container, controller, options = {}) {
   return {
     select,
     refresh: render,
+    showSafetyNumbers: (avatarId) => openSafety(avatarId),
     destroy() {
       unsubscribe();
       root.remove();
@@ -1138,6 +1364,31 @@ async function refreshSession(client) {
   client.setToken(jwt, { ...session, refreshToken: response.result?.refreshToken ?? refresh });
   return true;
 }
+
+// messaging-src/push.ts
+function vapidKeyToBytes(publicKey) {
+  const b64 = publicKey.replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(b64 + "=".repeat((4 - b64.length % 4) % 4));
+  const bytes = new Uint8Array(new ArrayBuffer(raw.length));
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+async function enablePush(api, registration, options = {}) {
+  const vapid = await api.pushVapidKey();
+  if (!vapid.enabled || !vapid.publicKey) return null;
+  let subscription = await registration.pushManager.getSubscription();
+  if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidKeyToBytes(vapid.publicKey) });
+  const json = subscription.toJSON();
+  if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) throw new Error("The browser returned an incomplete push subscription.");
+  return api.registerPushSubscription({ endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth, deviceId: options.deviceId, platform: "webpush" });
+}
+async function disablePush(api, registration) {
+  const subscription = await registration.pushManager.getSubscription();
+  if (!subscription) return;
+  const mine = (await api.pushSubscriptions()).find((s) => s.endpoint === subscription.endpoint);
+  if (mine) await api.deletePushSubscription(mine.id);
+  await subscription.unsubscribe();
+}
 export {
   BrowserStorage,
   E2E_PREFIX,
@@ -1148,10 +1399,16 @@ export {
   createMessagingController,
   createMessagingView,
   decryptContent,
+  deviceKeyFingerprint,
+  disablePush,
+  enablePush,
   encryptContent,
   generateDeviceIdentity,
   isEncrypted,
   messagingFromClient,
   newId,
-  tick
+  pathSegment,
+  safetyNumber,
+  tick,
+  vapidKeyToBytes
 };

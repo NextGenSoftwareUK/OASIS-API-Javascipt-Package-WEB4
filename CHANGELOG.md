@@ -3,6 +3,50 @@
 ## Unreleased
 
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
+- New operation `subscription.getDelegatedAllowance` (`POST api/subscription/usage/allowance-delegated`).
+
+Security hardening (path parameters and response keys).
+
+- Route path parameters are percent-encoded and checked: a value that is empty, `.` or `..`, or that contains `/` or `\`
+  once decoded (also when encoded twice), now throws `Invalid route parameter "<name>"` before any request is sent. Before,
+  `..` passed through and the URL parser moved the request up a route.
+- `MessagingApi`: the group paths (`addGroupMembers`, `leaveGroup`, `groupMessages`) now encode `conversationId`, and every
+  id used as a path segment (`conversationId`, `avatarId`, `deviceId`, `subscriptionId`) is checked the same way. A bad
+  value comes back as a rejected promise with a `MessagingApiError` (not a network error); these methods never throw
+  synchronously. New export `pathSegment(name, value)`.
+- `MessagingApi.sync` and `groupMessages` percent-encode `limit` and `offset` in the query string.
+- Response key normalisation drops `__proto__` keys, and `constructor` keys whose value holds a `prototype` key, at any
+  depth including inside the dictionary fields (`metaData` and the like), so a hostile response cannot set a prototype on
+  the objects you receive or plant a `constructor.prototype` path for a later deep merge. Other `constructor` and
+  `prototype` keys are ordinary data and are kept.
+
+## 2.4.0
+
+Push notifications for a closed app (needs a WEB4 server with `MessagingPush` enabled).
+
+- `MessagingApi.pushVapidKey()`, `registerPushSubscription(request)`, `pushSubscriptions()` and
+  `deletePushSubscription(id)` for `api/messaging/push-subscriptions`.
+- `enablePush(api, serviceWorkerRegistration, { deviceId })` subscribes the browser with the server's VAPID key and
+  registers it (returns `null` when the server has push off); `disablePush(api, registration)` removes it on sign-out.
+  The push says only that a message arrived, never its text.
+- Generated modules: `messaging.getPushVapidPublicKey`, `registerPushSubscription`, `getPushSubscriptions`,
+  `deletePushSubscription`.
+
+## 2.3.0
+
+Out-of-band key verification for end-to-end encrypted messaging.
+
+- `deviceKeyFingerprint(publicKey)` and `safetyNumber(mine, theirs)`, byte-compatible with the .NET Edge
+  `EdgeKeyFingerprint` and checked against the shared vector.
+- `MessagingController.getSafetyNumbers(avatarId)`, `markSafetyNumbersVerified(report)` and
+  `clearSafetyNumberVerification(avatarId)`. Verification is stored per key, and a key that changes after it was
+  verified is reported as `changed`.
+- Fix: `publishDeviceKey` and `deviceKeys` called `api/messaging//api/messaging/device-keys` (the path was prefixed
+  twice), so encrypted messaging could not reach the WEB4 device-key routes. New `revokeDeviceKey(deviceId)`.
+- `MessagingController.getMyDevices()` and `revokeDevice(deviceId)` for a device-keys screen.
+- `createMessagingView`: a Verify button in encrypted direct chats opens the safety-number screen, which lists one
+  number per device, the verified or changed status, and a "mark as verified" action. `showSafetyNumbers: false`
+  hides it; `view.showSafetyNumbers(avatarId)` opens it from host UI.
 
 ## 2.2.0
 

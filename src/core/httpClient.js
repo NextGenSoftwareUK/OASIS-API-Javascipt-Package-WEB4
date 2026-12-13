@@ -15,10 +15,37 @@ const DICTIONARY_FIELDS = new Set([
 ]);
 
 /**
+ * Prototype pollution guard for server responses, the rule secure-json-parse uses: a key named
+ * __proto__ is never copied, and neither is a constructor key whose value holds a prototype key
+ * (the constructor.prototype path that naive deep merges follow). Any other key named constructor
+ * or prototype is ordinary data (a metaData entry, say) and is kept.
+ */
+function isUnsafeKey(key, value) {
+  if (key === '__proto__') return true;
+  return key === 'constructor' && value !== null && typeof value === 'object' &&
+    Object.prototype.hasOwnProperty.call(value, 'prototype');
+}
+
+/** Copies a dictionary value keeping every key exactly as sent, except the unsafe ones. */
+function dropUnsafeKeys(value) {
+  if (Array.isArray(value)) return value.map(dropUnsafeKeys);
+  if (value !== null && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      const child = dropUnsafeKeys(v);
+      if (!isUnsafeKey(k, child)) out[k] = child;
+    }
+    return out;
+  }
+  return value;
+}
+
+/**
  * Recursively converts PascalCase object keys to camelCase so callers always
  * receive consistent casing regardless of how the server serialises the response.
  * Primitive values and array contents are passed through unchanged, and so are the
- * keys inside DICTIONARY_FIELDS.
+ * keys inside DICTIONARY_FIELDS. Unsafe keys (see isUnsafeKey) are dropped at any
+ * depth, inside DICTIONARY_FIELDS too.
  */
 function normalizeKeys(value) {
   if (Array.isArray(value)) return value.map(normalizeKeys);
@@ -26,7 +53,8 @@ function normalizeKeys(value) {
     const out = {};
     for (const [k, v] of Object.entries(value)) {
       const camel = k.length > 0 ? k[0].toLowerCase() + k.slice(1) : k;
-      out[camel] = DICTIONARY_FIELDS.has(camel) ? v : normalizeKeys(v);
+      const child = DICTIONARY_FIELDS.has(camel) ? dropUnsafeKeys(v) : normalizeKeys(v);
+      if (!isUnsafeKey(camel, child)) out[camel] = child;
     }
     return out;
   }

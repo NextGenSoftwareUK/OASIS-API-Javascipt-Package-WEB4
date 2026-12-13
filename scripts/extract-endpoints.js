@@ -272,6 +272,8 @@ function parseController(filePath) {
       } else if (p.attr === 'FromQuery') {
         queryParams.push(p);
         forcedQueryNames.push(p.name);
+      } else if (p.attr === 'FromServices') {
+        // Injected by the server; never part of the request.
       } else if (p.attr === 'FromBody') {
         if (isComplex(p.type)) {
           requestType = p.type;

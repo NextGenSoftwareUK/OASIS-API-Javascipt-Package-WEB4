@@ -1,4 +1,4 @@
-import { decryptContent, encryptContent, generateDeviceIdentity, isEncrypted, type DeviceIdentity, type DevicePublicKey } from './crypto';
+import { decryptContent, deviceKeyFingerprint, encryptContent, generateDeviceIdentity, isEncrypted, safetyNumber, type DeviceIdentity, type DevicePublicKey } from './crypto';
 import { MessagingApi, MessagingApiError } from './api';
 import { newId } from './ids';
 import { MemoryStorage, type MessagingStorage } from './storage';
@@ -352,6 +352,65 @@ export class MessagingController {
 
   private get encryptionMode() { return this.options.encryption ?? 'off'; }
 
+  /** True when this controller encrypts content, so device keys (and safety numbers) matter. */
+  get encryptionEnabled(): boolean { return this.encryptionMode !== 'off'; }
+
+  private verifiedKey(otherAvatarId: string) { return `oasis.messaging.${this.avatarId}.verified.${otherAvatarId}`; }
+
+  /**
+   * Safety numbers for comparing device keys with another person out of band. One entry per device the other avatar
+   * has published. `verified` means this person marked that exact key as checked; `changed` means they had verified
+   * this avatar before and this key is not one of the keys they checked (a new device or a swapped key).
+   */
+  async getSafetyNumbers(otherAvatarId: string): Promise<SafetyNumberReport> {
+    const identity = await this.deviceIdentity();
+    const keys = await this.withAuth(() => this.api.deviceKeys(otherAvatarId));
+    const stored = await this.storage.get(this.verifiedKey(otherAvatarId));
+    const verified: Record<string, string> = stored ? JSON.parse(stored) : {};
+    const hasVerified = Object.keys(verified).length > 0;
+    const devices: DeviceSafetyNumber[] = [];
+    for (const key of keys) {
+      const fingerprint = await deviceKeyFingerprint(key.publicKey);
+      const ok = verified[key.deviceId.toLowerCase()] === fingerprint;
+      devices.push({
+        deviceId: key.deviceId, fingerprint, safetyNumber: await safetyNumber(identity.publicKey, key.publicKey),
+        verified: ok, changed: hasVerified && !ok
+      });
+    }
+    return { avatarId: otherAvatarId, myDeviceId: identity.deviceId, myFingerprint: await deviceKeyFingerprint(identity.publicKey), devices };
+  }
+
+  /** The signed-in avatar's published devices, with fingerprints; `isThisDevice` marks the one running this app. */
+  async getMyDevices(): Promise<MyDevice[]> {
+    const identity = await this.deviceIdentity();
+    const keys = await this.withAuth(() => this.api.deviceKeys(this.avatarId));
+    const devices: MyDevice[] = [];
+    for (const key of keys) devices.push({
+      deviceId: key.deviceId, fingerprint: await deviceKeyFingerprint(key.publicKey), createdDate: key.createdDate,
+      isThisDevice: key.deviceId.toLowerCase() === identity.deviceId.toLowerCase()
+    });
+    return devices;
+  }
+
+  /** Revokes another of this avatar's devices; new messages are no longer encrypted for it. */
+  async revokeDevice(deviceId: string): Promise<void> {
+    const identity = await this.deviceIdentity();
+    if (deviceId.toLowerCase() === identity.deviceId.toLowerCase()) throw new Error('This device cannot revoke its own key.');
+    await this.withAuth(() => this.api.revokeDeviceKey(deviceId));
+  }
+
+  /** Records the devices in `report` as checked. Call only after the two people compared the numbers. */
+  async markSafetyNumbersVerified(report: SafetyNumberReport): Promise<void> {
+    const verified: Record<string, string> = {};
+    for (const d of report.devices) verified[d.deviceId.toLowerCase()] = d.fingerprint;
+    await this.storage.set(this.verifiedKey(report.avatarId), JSON.stringify(verified));
+  }
+
+  /** Forgets the checks for this avatar (for example after they reset a device). */
+  async clearSafetyNumberVerification(otherAvatarId: string): Promise<void> {
+    await this.storage.set(this.verifiedKey(otherAvatarId), JSON.stringify({}));
+  }
+
   /** This device's key pair: created once, kept with the local history, public half published to WEB4. */
   private deviceIdentity(): Promise<DeviceIdentity> {
     if (this.identity) return this.identity;
@@ -644,4 +703,28 @@ function decodeDeliveryState(value: number | string | undefined, isRead: boolean
   if (value === 2 || value === 'Read') return 'read';
   if (value === 1 || value === 'Delivered') return 'delivered';
   return 'sent';
+}
+
+export interface DeviceSafetyNumber {
+  deviceId: string;
+  /** That device's 30-digit fingerprint. */
+  fingerprint: string;
+  /** The 60-digit number both people see for this pair of devices. */
+  safetyNumber: string;
+  verified: boolean;
+  changed: boolean;
+}
+
+export interface SafetyNumberReport {
+  avatarId: string;
+  myDeviceId: string;
+  myFingerprint: string;
+  devices: DeviceSafetyNumber[];
+}
+
+export interface MyDevice {
+  deviceId: string;
+  fingerprint: string;
+  createdDate?: string;
+  isThisDevice: boolean;
 }

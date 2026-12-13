@@ -192,6 +192,8 @@ takes a single args object:
 
 - Any key matching a `{token}` in the route template is consumed and
   substituted into the URL (case-insensitive match).
+  The value is percent-encoded, and a value that is empty, `.` or `..`, or that contains `/` or `\` once decoded,
+  is refused with an error before any request is sent.
 - Any remaining keys become the query string (GET/DELETE) or JSON body
   (POST/PUT) - **matching the real `[FromQuery]`/`[FromBody]` binding of the
   underlying C# action**, not just the HTTP verb. `endpoints.json` records
@@ -394,6 +396,8 @@ createMessagingView(document.getElementById('chat'), chat, { theme: 'dark' });
 
 Sends are idempotent by client-generated id, so retries never duplicate; a server cursor catches up after any
 disconnect. Framework wrappers ship in `@oasisomniverse/react|vue|angular|svelte|nextjs|js`.
+
+End-to-end encryption and device-key safety numbers: [messaging encryption](docs/messaging-encryption.md).
 
 Generated scalar body parameters and mixed query/body calls are documented in [body binding](docs/body-binding.md). Source-only qualification is distinct from npm publication and hosted acceptance.
 

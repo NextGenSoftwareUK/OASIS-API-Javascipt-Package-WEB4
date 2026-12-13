@@ -24,6 +24,13 @@ export class FakeApi {
     return true;
   }
   async deviceKeys(avatarId: string) { this.guard(); return this.keys.get(avatarId) ?? []; }
+  revoked: string[] = [];
+  async revokeDeviceKey(deviceId: string, owner = 'me') {
+    this.guard();
+    this.revoked.push(deviceId);
+    this.keys.set(owner, (this.keys.get(owner) ?? []).filter(k => k.deviceId !== deviceId));
+    return true;
+  }
 
   private guard() {
     if (!this.online) throw new MessagingApiError('offline', { network: true });

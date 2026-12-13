@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MessagingApi = exports.MessagingApiError = void 0;
+exports.pathSegment = pathSegment;
 class MessagingApiError extends Error {
     constructor(message, opts) {
         super(message);
@@ -11,6 +12,31 @@ class MessagingApiError extends Error {
     }
 }
 exports.MessagingApiError = MessagingApiError;
+/**
+ * Encodes one id for use as a path segment. Refuses empty, "." and ".." (which the URL parser would
+ * collapse, moving the request up a route) and any id that contains "/" or "\\" once decoded.
+ * The MessagingApi methods that use it are async, so a refused id comes back as a rejected promise.
+ */
+function pathSegment(name, value) {
+    const raw = String(value);
+    let decoded = raw;
+    for (let i = 0; i < 5; i++) {
+        let next;
+        try {
+            next = decodeURIComponent(decoded);
+        }
+        catch {
+            break;
+        }
+        if (next === decoded)
+            break;
+        decoded = next;
+    }
+    if (raw === '' || decoded === '' || decoded === '.' || decoded === '..' || /[\/\\]/.test(decoded) || /[\/\\]/.test(raw)) {
+        throw new MessagingApiError(`Invalid ${name}: it must not be empty, "." or "..", or contain "/" or "\\"`, { network: false });
+    }
+    return encodeURIComponent(raw);
+}
 /** Typed client for the hosted `api/messaging` endpoints. */
 class MessagingApi {
     constructor(options) {
@@ -56,7 +82,7 @@ class MessagingApi {
     /** Idempotent: re-sending the same `id` never creates a duplicate. */
     send(request) { return this.call('POST', 'send', request); }
     sync(since, limit = 100) {
-        const q = `limit=${limit}` + (since ? `&since=${encodeURIComponent(since)}` : '');
+        const q = `limit=${encodeURIComponent(limit)}` + (since ? `&since=${encodeURIComponent(since)}` : '');
         return this.call('GET', `sync?${q}`);
     }
     conversations() { return this.call('GET', 'conversations'); }
@@ -65,19 +91,33 @@ class MessagingApi {
     realtimeTicket() { return this.call('POST', 'realtime-ticket'); }
     createGroup(title, participantIds) { return this.call('POST', 'groups', { title, participantIds }); }
     groups() { return this.call('GET', 'groups'); }
-    addGroupMembers(conversationId, avatarIds) { return this.call('POST', `groups/${conversationId}/members`, avatarIds); }
-    leaveGroup(conversationId) { return this.call('POST', `groups/${conversationId}/leave`); }
-    groupMessages(conversationId, limit = 50, offset = 0) {
-        return this.call('GET', `groups/${conversationId}/messages?limit=${limit}&offset=${offset}`);
+    async addGroupMembers(conversationId, avatarIds) { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/members`, avatarIds); }
+    async leaveGroup(conversationId) { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/leave`); }
+    async groupMessages(conversationId, limit = 50, offset = 0) {
+        return this.call('GET', `groups/${pathSegment('conversationId', conversationId)}/messages?limit=${encodeURIComponent(limit)}&offset=${encodeURIComponent(offset)}`);
     }
     presence(avatarIds) {
         return this.call('GET', `presence?${avatarIds.map(id => `avatarIds=${encodeURIComponent(id)}`).join('&')}`);
     }
     publishDeviceKey(deviceId, publicKey) {
-        return this.call('POST', '/api/messaging/device-keys', { deviceId, publicKey });
+        return this.call('POST', 'device-keys', { deviceId, publicKey });
     }
-    deviceKeys(avatarId) {
-        return this.call('GET', `/api/messaging/device-keys/${encodeURIComponent(avatarId)}`);
+    async deviceKeys(avatarId) {
+        return this.call('GET', `device-keys/${pathSegment('avatarId', avatarId)}`);
+    }
+    /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
+    pushVapidKey() { return this.call('GET', 'push-subscriptions/vapid-public-key'); }
+    /** Registers a browser's `PushSubscription` for "new message" pushes while the app is closed. Same endpoint again replaces it. */
+    registerPushSubscription(request) {
+        return this.call('POST', 'push-subscriptions', request);
+    }
+    pushSubscriptions() { return this.call('GET', 'push-subscriptions'); }
+    async deletePushSubscription(subscriptionId) {
+        return this.call('DELETE', `push-subscriptions/${pathSegment('subscriptionId', subscriptionId)}`);
+    }
+    /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
+    async revokeDeviceKey(deviceId) {
+        return this.call('POST', `device-keys/${pathSegment('deviceId', deviceId)}/revoke`);
     }
 }
 exports.MessagingApi = MessagingApi;

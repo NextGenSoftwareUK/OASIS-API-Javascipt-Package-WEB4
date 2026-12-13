@@ -91,7 +91,17 @@ function createMessagingView(container, controller, options = {}) {
     back.setAttribute('aria-label', 'Back to conversations');
     back.addEventListener('click', () => { selected = null; root.setAttribute('data-view', 'list'); render(); });
     const title = el(doc, 'div', 'oasis-chat__name');
-    header.append(back, title);
+    const verify = el(doc, 'button', 'oasis-chat__link oasis-chat__verify', 'Verify');
+    verify.type = 'button';
+    verify.setAttribute('aria-label', 'Compare safety numbers');
+    verify.hidden = true;
+    header.append(back, title, verify);
+    const safety = el(doc, 'div', 'oasis-chat__safety');
+    safety.setAttribute('role', 'dialog');
+    safety.setAttribute('aria-label', 'Safety numbers');
+    safety.hidden = true;
+    const safetyEnabled = (options.showSafetyNumbers ?? true) && controller.encryptionEnabled;
+    let safetyOpenFor = null;
     const thread = el(doc, 'div', 'oasis-chat__thread');
     thread.setAttribute('role', 'log');
     thread.setAttribute('aria-live', 'polite');
@@ -104,7 +114,7 @@ function createMessagingView(container, controller, options = {}) {
     const send = el(doc, 'button', undefined, 'Send');
     send.type = 'submit';
     composer.append(input, send);
-    main.append(header, thread, typing, composer);
+    main.append(header, safety, thread, typing, composer);
     root.append(side, main);
     container.appendChild(root);
     function convoOf(id) { return state.conversations.find(c => c.id === id); }
@@ -116,6 +126,11 @@ function createMessagingView(container, controller, options = {}) {
         return name(other);
     }
     function select(id) {
+        if (safetyOpenFor) {
+            safetyOpenFor = null;
+            safety.hidden = true;
+            safety.textContent = '';
+        }
         selected = id;
         root.setAttribute('data-view', 'thread');
         void controller.markConversationRead(id);
@@ -142,6 +157,93 @@ function createMessagingView(container, controller, options = {}) {
             void controller.sendToGroup(selected, text);
         else
             void controller.sendDirect(selected.slice(7), text);
+    });
+    function otherOf(id) {
+        const c = convoOf(id);
+        if (c?.isGroup || (!c && !id.startsWith('direct:')))
+            return null;
+        return c?.otherAvatarId ?? id.slice(7);
+    }
+    /** Splits 60 digits into lines of four groups so people can read them aloud. */
+    function digitLines(n) {
+        const groups = n.split(' ');
+        const lines = [];
+        for (let i = 0; i < groups.length; i += 4)
+            lines.push(groups.slice(i, i + 4).join(' '));
+        return lines;
+    }
+    async function openSafety(other) {
+        safetyOpenFor = other;
+        safety.hidden = false;
+        thread.hidden = true;
+        safety.textContent = '';
+        safety.appendChild(el(doc, 'div', 'oasis-chat__preview', 'Loading safety numbers…'));
+        try {
+            const report = await controller.getSafetyNumbers(other);
+            if (safetyOpenFor !== other)
+                return;
+            showSafety(report);
+        }
+        catch (error) {
+            if (safetyOpenFor !== other)
+                return;
+            safety.textContent = '';
+            const problem = el(doc, 'div', 'oasis-chat__banner', error.message || 'The device keys could not be loaded.');
+            problem.setAttribute('role', 'alert');
+            safety.append(problem, closeButton());
+        }
+    }
+    function closeButton() {
+        const close = el(doc, 'button', 'oasis-chat__link', 'Close');
+        close.type = 'button';
+        close.addEventListener('click', closeSafety);
+        return close;
+    }
+    function closeSafety() {
+        safetyOpenFor = null;
+        safety.hidden = true;
+        safety.textContent = '';
+        render();
+    }
+    function showSafety(report) {
+        safety.textContent = '';
+        safety.appendChild(el(doc, 'div', 'oasis-chat__name', `Safety numbers with ${name(report.avatarId)}`));
+        safety.appendChild(el(doc, 'p', 'oasis-chat__preview', 'Compare these numbers in person or on a call. If they match on both screens, nobody has swapped a key.'));
+        if (!report.devices.length) {
+            safety.appendChild(el(doc, 'p', undefined, `${name(report.avatarId)} has no device keys yet, so messages to them are not encrypted.`));
+        }
+        for (const d of report.devices) {
+            const card = el(doc, 'div', 'oasis-chat__safety-device');
+            card.setAttribute('data-verified', String(d.verified));
+            card.setAttribute('data-changed', String(d.changed));
+            card.appendChild(el(doc, 'div', 'oasis-chat__preview', `Device ${d.deviceId.slice(0, 8)}`));
+            const digits = el(doc, 'div', 'oasis-chat__digits');
+            for (const line of digitLines(d.safetyNumber))
+                digits.appendChild(el(doc, 'div', undefined, line));
+            card.appendChild(digits);
+            card.appendChild(el(doc, 'div', 'oasis-chat__safety-status', d.verified ? '✓ Verified' : d.changed ? '⚠ This key changed since you verified. Compare again.' : 'Not verified'));
+            safety.appendChild(card);
+        }
+        safety.appendChild(el(doc, 'p', 'oasis-chat__preview', `Your device fingerprint: ${report.myFingerprint}`));
+        const actions = el(doc, 'div', 'oasis-chat__safety-actions');
+        if (report.devices.length && report.devices.some(d => !d.verified)) {
+            const mark = el(doc, 'button', undefined, 'Numbers match: mark as verified');
+            mark.type = 'button';
+            mark.addEventListener('click', async () => {
+                mark.disabled = true;
+                await controller.markSafetyNumbersVerified(report);
+                if (safetyOpenFor === report.avatarId)
+                    await openSafety(report.avatarId);
+            });
+            actions.appendChild(mark);
+        }
+        actions.appendChild(closeButton());
+        safety.appendChild(actions);
+    }
+    verify.addEventListener('click', () => {
+        const other = selected ? otherOf(selected) : null;
+        if (other)
+            void openSafety(other);
     });
     function render() {
         banner.hidden = state.connection === 'online' && state.pendingCount === 0 && !state.authRequired;
@@ -172,11 +274,14 @@ function createMessagingView(container, controller, options = {}) {
         }
         const has = !!selected;
         header.hidden = !has;
-        thread.hidden = !has;
+        thread.hidden = !has || safetyOpenFor !== null;
         composer.hidden = !has;
         typing.hidden = !has;
-        if (!has)
+        if (!has) {
+            safety.hidden = true;
             return;
+        }
+        verify.hidden = !safetyEnabled || !otherOf(selected);
         title.textContent = convoTitle(selected);
         const msgs = state.messages[selected] ?? [];
         const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 60;
@@ -219,6 +324,7 @@ function createMessagingView(container, controller, options = {}) {
     return {
         select,
         refresh: render,
+        showSafetyNumbers: (avatarId) => openSafety(avatarId),
         destroy() { unsubscribe(); root.remove(); }
     };
 }

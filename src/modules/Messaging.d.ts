@@ -13,6 +13,9 @@ export declare class MessagingModule {
   /** POST api/messaging/groups */
   createGroup(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** DELETE api/messaging/push-subscriptions/{subscriptionId} */
+  deletePushSubscription(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** GET api/messaging/conversation/{otherAvatarId} */
   getConversation(args?: Record<string, any>): Promise<OASISResponse>;
 
@@ -27,6 +30,12 @@ export declare class MessagingModule {
 
   /** GET api/messaging/notifications */
   getNotifications(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** GET api/messaging/push-subscriptions */
+  getPushSubscriptions(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** GET api/messaging/push-subscriptions/vapid-public-key */
+  getPushVapidPublicKey(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** GET api/messaging/groups/{conversationId}/messages */
   groupMessages(args?: Record<string, any>): Promise<OASISResponse>;
@@ -54,6 +63,9 @@ export declare class MessagingModule {
 
   /** POST api/messaging/realtime-ticket */
   realtimeTicket(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/messaging/push-subscriptions */
+  registerPushSubscription(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/messaging/device-keys/{deviceId}/revoke */
   revokeDeviceKey(args?: Record<string, any>): Promise<OASISResponse>;

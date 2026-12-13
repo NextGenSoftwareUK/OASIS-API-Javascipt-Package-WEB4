@@ -46,3 +46,49 @@ test('401 and 403 are auth errors (refresh and retry), not request rejections', 
     await assert.rejects(a.send({ id: 'x', content: 'y' }), (e: MessagingApiError) => e.auth === true && e.network === false && e.status === status);
   }
 });
+
+test('device-key calls hit the WEB4 device-key routes exactly once under api/messaging', async () => {
+  const seen: { url: string; method: string; body?: string }[] = [];
+  const a = api(async (url: string, init: any) => { seen.push({ url, method: init.method, body: init.body }); return ok(true); });
+  await a.publishDeviceKey('d1', 'pk');
+  await a.deviceKeys('avatar 1');
+  await a.revokeDeviceKey('d1');
+  assert.deepEqual(seen.map(s => `${s.method} ${s.url}`), [
+    'POST https://api.test/api/messaging/device-keys',
+    'GET https://api.test/api/messaging/device-keys/avatar%201',
+    'POST https://api.test/api/messaging/device-keys/d1/revoke'
+  ]);
+  assert.deepEqual(JSON.parse(seen[0].body!), { deviceId: 'd1', publicKey: 'pk' });
+});
+
+test('group paths encode conversationId and refuse traversal values', async () => {
+  const urls: string[] = [];
+  const a = api(async (u: string) => { urls.push(u); return ok({}); });
+  await a.leaveGroup('grp 1');
+  await a.addGroupMembers('g-2', ['x']);
+  await a.groupMessages('g-3', 10, 0);
+  assert.equal(urls[0], 'https://api.test/api/messaging/groups/grp%201/leave');
+  assert.equal(urls[1], 'https://api.test/api/messaging/groups/g-2/members');
+  assert.equal(urls[2], 'https://api.test/api/messaging/groups/g-3/messages?limit=10&offset=0');
+  for (const bad of ['..', '.', '', 'a/b', 'a\\b', '%2e%2e', '%252e%252e', '%2F']) {
+    // A refused id is a rejected promise (never a synchronous throw), so .catch() and await both see it.
+    let pending: Promise<unknown> | undefined;
+    assert.doesNotThrow(() => { pending = a.leaveGroup(bad); }, JSON.stringify(bad));
+    await assert.rejects(pending!, (e: MessagingApiError) => e instanceof MessagingApiError && !e.network && /conversationId/.test(e.message), JSON.stringify(bad));
+    await assert.rejects(a.addGroupMembers(bad, []), MessagingApiError);
+    await assert.rejects(a.groupMessages(bad), MessagingApiError);
+    await assert.rejects(a.deviceKeys(bad), (e: MessagingApiError) => e instanceof MessagingApiError && /avatarId/.test(e.message));
+    await assert.rejects(a.revokeDeviceKey(bad), (e: MessagingApiError) => e instanceof MessagingApiError && /deviceId/.test(e.message));
+    await assert.rejects(a.deletePushSubscription(bad), (e: MessagingApiError) => e instanceof MessagingApiError && /subscriptionId/.test(e.message));
+  }
+  assert.equal(urls.length, 3);
+});
+
+test('query numbers are encoded, so a string limit cannot add query fields', async () => {
+  const urls: string[] = [];
+  const a = api(async (u: string) => { urls.push(u); return ok([]); });
+  await a.groupMessages('g-1', '5&x=1' as unknown as number, 0);
+  await a.sync(null, '7&y=2' as unknown as number);
+  assert.equal(urls[0], 'https://api.test/api/messaging/groups/g-1/messages?limit=5%26x%3D1&offset=0');
+  assert.equal(urls[1], 'https://api.test/api/messaging/sync?limit=7%26y%3D2');
+});

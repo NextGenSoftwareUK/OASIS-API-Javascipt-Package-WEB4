@@ -1,4 +1,4 @@
-import type { ServerConversation, ServerGroup, ServerMessage, SendRequest, SyncPage } from './types';
+import type { PushSubscriptionRecord, PushSubscriptionRequest, PushVapidKey, ServerConversation, ServerGroup, ServerMessage, SendRequest, SyncPage } from './types';
 export declare class MessagingApiError extends Error {
     /** True when the request never reached the server (offline, DNS, timeout). Retry later. */
     readonly network: boolean;
@@ -11,6 +11,12 @@ export declare class MessagingApiError extends Error {
         auth?: boolean;
     });
 }
+/**
+ * Encodes one id for use as a path segment. Refuses empty, "." and ".." (which the URL parser would
+ * collapse, moving the request up a route) and any id that contains "/" or "\\" once decoded.
+ * The MessagingApi methods that use it are async, so a refused id comes back as a rejected promise.
+ */
+export declare function pathSegment(name: string, value: string): string;
 export interface MessagingApiOptions {
     /** e.g. https://api.oasisweb4.com (no trailing slash needed). */
     baseUrl: string;
@@ -43,5 +49,14 @@ export declare class MessagingApi {
     deviceKeys(avatarId: string): Promise<{
         deviceId: string;
         publicKey: string;
+        createdDate?: string;
     }[]>;
+    /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
+    pushVapidKey(): Promise<PushVapidKey>;
+    /** Registers a browser's `PushSubscription` for "new message" pushes while the app is closed. Same endpoint again replaces it. */
+    registerPushSubscription(request: PushSubscriptionRequest): Promise<PushSubscriptionRecord>;
+    pushSubscriptions(): Promise<PushSubscriptionRecord[]>;
+    deletePushSubscription(subscriptionId: string): Promise<boolean>;
+    /** Revokes one of the signed-in avatar's own device keys (a lost or retired device). */
+    revokeDeviceKey(deviceId: string): Promise<boolean>;
 }

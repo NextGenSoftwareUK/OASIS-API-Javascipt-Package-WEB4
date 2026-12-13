@@ -15,12 +15,19 @@ export interface MessagingViewOptions {
      */
     resolveRecipient?: (input: string) => Promise<string> | string;
     recipientPlaceholder?: string;
+    /**
+     * Show the "Verify" control in direct chats so two people can compare device-key safety numbers. Defaults to on
+     * whenever the controller encrypts content.
+     */
+    showSafetyNumbers?: boolean;
 }
 export interface MessagingView {
     destroy(): void;
     select(conversationId: string): void;
     /** Re-renders, e.g. after the host has learnt more display names. */
     refresh(): void;
+    /** Opens the safety-number comparison for a direct chat partner. */
+    showSafetyNumbers(avatarId: string): Promise<void>;
 }
 export declare function tick(m: ChatMessage): string;
 /**
