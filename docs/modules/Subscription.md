@@ -2,7 +2,7 @@
 
 Source controller: [`SubscriptionController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/SubscriptionController.cs)
 Route prefix: `api/subscription`
-70 operation(s).
+71 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -48,8 +48,8 @@ Checkout recovery methods (`getCheckoutSessionStatus`, `reconcileCheckout`, and 
 | `getOverageStatementsAdmin` | GET | `api/subscription/overages/admin/statements` | – |
 | `getPaidOveragePrices` | GET | `api/subscription/overages/prices` | – |
 | `getPendingCheckouts` | GET | `api/subscription/checkout/pending` | – |
-| `getPlatformExposure` | GET | `api/subscription/usage/admin/platform-exposure` | – |
 | `getPlans` | GET | `api/subscription/plans` | – |
+| `getPlatformExposure` | GET | `api/subscription/usage/admin/platform-exposure` | – |
 | `getUsage` | GET | `api/subscription/usage` | – |
 | `getUsageAudit` | GET | `api/subscription/usage/audit` | – |
 | `getUsageEvents` | GET | `api/subscription/usage/events` | – |

@@ -17,6 +17,7 @@ import type { GardensModule } from './src/modules/Gardens';
 import type { GiftsModule } from './src/modules/Gifts';
 import type { HealthModule } from './src/modules/Health';
 import type { HerzIdModule } from './src/modules/HerzId';
+import type { HoloNETSandboxModule } from './src/modules/HoloNETSandbox';
 import type { HolochainModule } from './src/modules/Holochain';
 import type { HyperDriveModule } from './src/modules/HyperDrive';
 import type { HyperDriveSyncModule } from './src/modules/HyperDriveSync';
@@ -96,6 +97,7 @@ export declare class OASISClient {
   readonly gifts: GiftsModule;
   readonly health: HealthModule;
   readonly herzId: HerzIdModule;
+  readonly holoNETSandbox: HoloNETSandboxModule;
   readonly holochain: HolochainModule;
   readonly hyperDrive: HyperDriveModule;
   readonly hyperDriveSync: HyperDriveSyncModule;

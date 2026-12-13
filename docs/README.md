@@ -6,7 +6,7 @@ after running `node scripts/generate-modules.js` against an updated
 
 - [Getting Started](./getting-started.md)
 - [Auth & Sessions](./auth.md)
-- [Module Reference](#module-reference) (43 modules, 857 operations)
+- [Module Reference](#module-reference) (44 modules, 873 operations)
 
 ## Module Reference
 
@@ -27,6 +27,7 @@ after running `node scripts/generate-modules.js` against an updated
 | [`oasis.gifts`](modules/Gifts.md) | `api/gifts` | 7 |
 | [`oasis.health`](modules/Health.md) | `api/health` | 2 |
 | [`oasis.herzId`](modules/HerzId.md) | `api/herzid` | 8 |
+| [`oasis.holoNETSandbox`](modules/HoloNETSandbox.md) | `api/sandbox/holonet` | 11 |
 | [`oasis.holochain`](modules/Holochain.md) | `api/holochain` | 7 |
 | [`oasis.hyperDrive`](modules/HyperDrive.md) | `api/hyperDrive` | 80 |
 | [`oasis.hyperDriveSync`](modules/HyperDriveSync.md) | `api/hyperdrive/sync` | 1 |
@@ -34,7 +35,7 @@ after running `node scripts/generate-modules.js` against an updated
 | [`oasis.keys`](modules/Keys.md) | `api/keys` | 51 |
 | [`oasis.level`](modules/Level.md) | `api/level` | 2 |
 | [`oasis.map`](modules/Map.md) | `api/map` | 27 |
-| [`oasis.messaging`](modules/Messaging.md) | `api/messaging` | 21 |
+| [`oasis.messaging`](modules/Messaging.md) | `api/messaging` | 25 |
 | [`oasis.nativeData`](modules/NativeData.md) | `api/native-data` | 15 |
 | [`oasis.nft`](modules/Nft.md) | `api/nft` | 50 |
 | [`oasis.oLand`](modules/OLand.md) | `api/oLand` | 19 |
@@ -52,6 +53,6 @@ after running `node scripts/generate-modules.js` against an updated
 | [`oasis.social`](modules/Social.md) | `api/social` | 4 |
 | [`oasis.solana`](modules/Solana.md) | `api/solana` | 2 |
 | [`oasis.stats`](modules/Stats.md) | `api/stats` | 9 |
-| [`oasis.subscription`](modules/Subscription.md) | `api/subscription` | 70 |
+| [`oasis.subscription`](modules/Subscription.md) | `api/subscription` | 71 |
 | [`oasis.video`](modules/Video.md) | `api/video` | 3 |
 | [`oasis.wallet`](modules/Wallet.md) | `api/wallet` | 41 |
