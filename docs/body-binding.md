@@ -8,3 +8,7 @@ Local loopback wire regression:1/1 test,8 request shapes, actual HttpClient and 
 
 
 Wallet transfer uses the typed SendWeb4TokenRequest object directly: pass DTO fields as the argument object, not under request. This corrects stale primitive-object metadata; no funds/backend operation is performed by the serialization check. Map.search metadata now names its actual MapSearchBody with JSON filters. Body-bound methods remain in generated docs, and SDK warning/error/save flags live in the full raw envelope.
+
+Wallet private-key imports use the typed ImportPrivateKeyRequest body: `wallet.importWalletUsingPrivateKeyById({ avatarId, key, providerToImportTo: "EthereumOASIS" })` sends `{ "key": ..., "providerToImportTo": ... }` as JSON and puts nothing in the query string. Never pass a private key through a query or path field: the server refuses a key in the URL with HTTP 400 PRIVATE_KEY_IN_URL. Run `node --test test/wallet-key-transport.test.js` for the local loopback check (throwaway key, no backend).
+
+Wallet updates use the typed UpdateWalletRequest body (`name`, `description`, optional `walletProviderType`). A wallet's chain cannot change: leave `walletProviderType` out.

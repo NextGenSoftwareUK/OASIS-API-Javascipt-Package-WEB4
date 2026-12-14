@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+Wallet key import and wallet update (needs a WEB4 server with the matching change).
+
+- `wallet.importWalletUsingPrivateKeyById`, `...ByUsername` and `...ByEmail` take `{ key, providerToImportTo }` plus the
+  route selector and send the key only in the JSON body (`ImportPrivateKeyRequest`). The server now reads the key from
+  the body and refuses a key in the query string with HTTP 400 `PRIVATE_KEY_IN_URL`, because URLs are kept in access
+  and proxy logs. Before, the server read the key from the query string, so these SDK calls (which already sent a body)
+  imported nothing.
+- `wallet.updateWalletForAvatarById/ByUsername/ByEmailAsync`: `walletProviderType` is optional. A wallet's chain cannot
+  change; leave it out to keep the chain. A different chain is refused with HTTP 400 `WALLET_CHAIN_IMMUTABLE`, and an
+  unknown wallet returns HTTP 404 `WALLET_NOT_FOUND`. Before, leaving it out set the chain to `None`.
+- Typings: `ImportPrivateKeyRequest` and `UpdateWalletRequest` are exported from the Wallet module declarations, and
+  the six methods above have typed argument objects.
+
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
 - `scripts/extract-endpoints.js` leaves out the routes the OASIS repo's `Scripts/api_surface_allowlist.json` excludes from the SDK (internal service routes such as `POST api/subscription/usage/allowance-delegated`), so the coverage check and that file agree.
 

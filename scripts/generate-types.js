@@ -3,7 +3,8 @@
 /**
  * Generates a .d.ts declaration file per generated module plus a top-level
  * index.d.ts, by parsing src/modules/*.js the same way generate-docs.js does.
- * Every method is typed as (args?: Record<string, any>) => Promise<OASISResponse>
+ * Every method is typed as (args?: Record<string, any>) => Promise<OASISResponse>, except the
+ * operations listed in argumentTypes, whose argument object has a declared shape.
  * since route shapes vary per-operation but the calling convention is uniform
  * (see docs/getting-started.md#calling-any-endpoint).
  *
@@ -73,7 +74,44 @@ const avatarVersionPurgeDeclaration = `export interface AvatarVersionPurgeSettin
 }
 
 `;
-const additionalDeclarations = { Subscription: appOwnerSettingsDeclaration, Avatar: avatarVersionPurgeDeclaration };
+const walletRequestDeclarations = `/**
+ * Body of the private-key imports. The key is sent only in the JSON body: a key in the URL ends up in access
+ * and proxy logs, and the server refuses it with HTTP 400 PRIVATE_KEY_IN_URL.
+ */
+export interface ImportPrivateKeyRequest {
+  key: string;
+  providerToImportTo: string;
+}
+
+/**
+ * Body of the wallet updates. A wallet's chain is fixed when it is created: leave walletProviderType out (or send
+ * the wallet's own chain). A different chain is refused with HTTP 400 WALLET_CHAIN_IMMUTABLE.
+ */
+export interface UpdateWalletRequest {
+  name?: string;
+  description?: string;
+  walletProviderType?: string;
+}
+
+`;
+const additionalDeclarations = {
+  Subscription: appOwnerSettingsDeclaration,
+  Avatar: avatarVersionPurgeDeclaration,
+  Wallet: walletRequestDeclarations
+};
+
+// Operations whose argument object has a declared shape (route tokens plus the typed body fields).
+const argumentTypes = {
+  'Wallet POST avatar/{avatarId}/import/private-key': 'ImportPrivateKeyRequest & { avatarId: string }',
+  'Wallet POST avatar/username/{username}/import/private-key': 'ImportPrivateKeyRequest & { username: string }',
+  'Wallet POST avatar/email/{email}/import/private-key': 'ImportPrivateKeyRequest & { email: string }',
+  'Wallet PUT avatar/{avatarId}/wallet/{walletId}':
+    'UpdateWalletRequest & { avatarId: string; walletId: string; providerTypeToLoadSave?: string }',
+  'Wallet PUT avatar/username/{username}/wallet/{walletId}':
+    'UpdateWalletRequest & { username: string; walletId: string; providerTypeToLoadSave?: string }',
+  'Wallet PUT avatar/email/{email}/wallet/{walletId}':
+    'UpdateWalletRequest & { email: string; walletId: string; providerTypeToLoadSave?: string }'
+};
 
 const moduleDecls = [];
 
@@ -89,7 +127,9 @@ for (const file of files) {
       let resultType = moduleName === 'Subscription' && op.verb === 'GET' &&
         op.route === 'app-owner/{appId}/settings' ? '<AppOwnerSettings>' : '';
       if (moduleName === 'Avatar' && op.route === 'version-purge') resultType = '<AvatarVersionPurgeSetting>';
-      return `  /** ${op.verb} ${op.prefix}/${op.route} */\n  ${op.jsName}(args?: Record<string, any>): Promise<OASISResponse${resultType}>;`;
+      const argumentType = argumentTypes[`${moduleName} ${op.verb} ${op.route}`];
+      const parameter = argumentType ? `args: ${argumentType}` : 'args?: Record<string, any>';
+      return `  /** ${op.verb} ${op.prefix}/${op.route} */\n  ${op.jsName}(${parameter}): Promise<OASISResponse${resultType}>;`;
     })
     .join('\n\n');
 

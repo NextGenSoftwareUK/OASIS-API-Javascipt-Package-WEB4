@@ -265,6 +265,10 @@ await oasis.data.saveHolon({ /* ...holon fields */ });
 const wallets = await oasis.wallet.loadProviderWalletsForAvatarByIdAsync({ id: avatarId });
 await oasis.wallet.sendTokenAsync({ /* ...SendTransactionRequest fields */ });
 await oasis.wallet.transferBetweenWalletsAsync({ /* ...TransferRequest fields */ });
+// The private key is sent only in the JSON body, never in the URL.
+await oasis.wallet.importWalletUsingPrivateKeyById({ avatarId, key: privateKey, providerToImportTo: 'EthereumOASIS' });
+// A wallet's chain cannot change: leave walletProviderType out.
+await oasis.wallet.updateWalletForAvatarByIdAsync({ avatarId, walletId, name: 'Main wallet' });
 ```
 
 ### NFT (`oasis.nft`)

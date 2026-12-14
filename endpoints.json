@@ -12660,19 +12660,8 @@
             "type": "Guid"
           }
         ],
-        "queryParams": [
-          {
-            "name": "key",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "providerToImportTo",
-            "type": "ProviderType",
-            "optional": false
-          }
-        ],
-        "requestType": null,
+        "queryParams": [],
+        "requestType": "ImportPrivateKeyRequest",
         "responseType": {
           "wrapper": "OASISResult",
           "inner": "IProviderWallet"
@@ -12688,19 +12677,8 @@
             "type": "string"
           }
         ],
-        "queryParams": [
-          {
-            "name": "key",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "providerToImportTo",
-            "type": "ProviderType",
-            "optional": false
-          }
-        ],
-        "requestType": null,
+        "queryParams": [],
+        "requestType": "ImportPrivateKeyRequest",
         "responseType": {
           "wrapper": "OASISResult",
           "inner": "IProviderWallet"
@@ -12716,19 +12694,8 @@
             "type": "string"
           }
         ],
-        "queryParams": [
-          {
-            "name": "key",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "providerToImportTo",
-            "type": "ProviderType",
-            "optional": false
-          }
-        ],
-        "requestType": null,
+        "queryParams": [],
+        "requestType": "ImportPrivateKeyRequest",
         "responseType": {
           "wrapper": "OASISResult",
           "inner": "IProviderWallet"
