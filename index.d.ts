@@ -49,6 +49,7 @@ import type { WalletModule } from './src/modules/Wallet';
 
 export type { OASISResponse, OASISSession };
 export type { AvatarProfileRevision, AvatarProfileChanges, AvatarProfileSnapshot, AvatarProfileDocument, AvatarProfileEdit } from './src/modules/Profile';
+export type { RegisteredAvatar } from './src/modules/Avatar';
 
 export interface OASISClientOptions {
   baseUrl?: string;

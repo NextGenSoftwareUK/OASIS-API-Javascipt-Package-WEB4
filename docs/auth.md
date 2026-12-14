@@ -41,6 +41,11 @@ if (isError) throw new Error(message);
 
 Like `login`, a successful registration also stores the session and JWT.
 
+`result` is the new avatar (`RegisteredAvatar`). The avatar verifies its email through the link OASIS sends. A Wizard
+caller, or a server-side signup the WEB4 node permits to skip that email (`oasis.avatar.register({ ..., SuppressVerificationEmail: true })`
+on a development node with the operator switch on and a `.invalid` email), also gets `result.verificationToken`; pass it
+to `oasis.avatar.verifyEmail({ token })`. No other call returns the token.
+
 ## Reading the current session
 
 ```js
