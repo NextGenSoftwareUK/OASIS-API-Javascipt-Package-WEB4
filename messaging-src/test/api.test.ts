@@ -67,6 +67,14 @@ test('group paths encode conversationId and refuse traversal values', async () =
   await a.leaveGroup('grp 1');
   await a.addGroupMembers('g-2', ['x']);
   await a.groupMessages('g-3', 10, 0);
+  await a.acceptGroupInvitation('g 4');
+  await a.declineGroupInvitation('g-5');
+  await a.groupInvitations();
+  await a.conversations(20, 40);
+  assert.equal(urls[3], 'https://api.test/api/messaging/groups/g%204/accept');
+  assert.equal(urls[4], 'https://api.test/api/messaging/groups/g-5/decline');
+  assert.equal(urls[5], 'https://api.test/api/messaging/groups/invitations');
+  assert.equal(urls[6], 'https://api.test/api/messaging/conversations?limit=20&offset=40');
   assert.equal(urls[0], 'https://api.test/api/messaging/groups/grp%201/leave');
   assert.equal(urls[1], 'https://api.test/api/messaging/groups/g-2/members');
   assert.equal(urls[2], 'https://api.test/api/messaging/groups/g-3/messages?limit=10&offset=0');
@@ -77,11 +85,13 @@ test('group paths encode conversationId and refuse traversal values', async () =
     await assert.rejects(pending!, (e: MessagingApiError) => e instanceof MessagingApiError && !e.network && /conversationId/.test(e.message), JSON.stringify(bad));
     await assert.rejects(a.addGroupMembers(bad, []), MessagingApiError);
     await assert.rejects(a.groupMessages(bad), MessagingApiError);
+    await assert.rejects(a.acceptGroupInvitation(bad), MessagingApiError);
+    await assert.rejects(a.declineGroupInvitation(bad), MessagingApiError);
     await assert.rejects(a.deviceKeys(bad), (e: MessagingApiError) => e instanceof MessagingApiError && /avatarId/.test(e.message));
     await assert.rejects(a.revokeDeviceKey(bad), (e: MessagingApiError) => e instanceof MessagingApiError && /deviceId/.test(e.message));
     await assert.rejects(a.deletePushSubscription(bad), (e: MessagingApiError) => e instanceof MessagingApiError && /subscriptionId/.test(e.message));
   }
-  assert.equal(urls.length, 3);
+  assert.equal(urls.length, 7);
 });
 
 test('query numbers are encoded, so a string limit cannot add query fields', async () => {

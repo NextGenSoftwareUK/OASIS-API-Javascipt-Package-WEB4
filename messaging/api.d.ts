@@ -1,4 +1,4 @@
-import type { PushSubscriptionRecord, PushSubscriptionRequest, PushVapidKey, ServerConversation, ServerGroup, ServerMessage, SendRequest, SyncPage } from './types';
+import type { PushSubscriptionRecord, PushSubscriptionRequest, PushVapidKey, GroupInvitation, ServerConversation, ServerGroup, ServerMessage, SendRequest, SyncPage } from './types';
 export declare class MessagingApiError extends Error {
     /** True when the request never reached the server (offline, DNS, timeout). Retry later. */
     readonly network: boolean;
@@ -35,13 +35,16 @@ export declare class MessagingApi {
     /** Idempotent: re-sending the same `id` never creates a duplicate. */
     send(request: SendRequest): Promise<ServerMessage>;
     sync(since: string | null | undefined, limit?: number): Promise<SyncPage>;
-    conversations(): Promise<ServerConversation[]>;
+    conversations(limit?: number, offset?: number): Promise<ServerConversation[]>;
     markDelivered(ids: string[]): Promise<boolean>;
     markRead(ids: string[]): Promise<boolean>;
     realtimeTicket(): Promise<string>;
     createGroup(title: string, participantIds: string[]): Promise<ServerGroup>;
     groups(): Promise<ServerGroup[]>;
     addGroupMembers(conversationId: string, avatarIds: string[]): Promise<ServerGroup>;
+    groupInvitations(): Promise<GroupInvitation[]>;
+    acceptGroupInvitation(conversationId: string): Promise<ServerGroup>;
+    declineGroupInvitation(conversationId: string): Promise<boolean>;
     leaveGroup(conversationId: string): Promise<boolean>;
     groupMessages(conversationId: string, limit?: number, offset?: number): Promise<ServerMessage[]>;
     presence(avatarIds: string[]): Promise<Record<string, boolean>>;

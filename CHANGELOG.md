@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Group consent and send limits (`api/messaging`): new `groupInvitations`, `acceptGroupInvitation` and `declineGroupInvitation`
+  (`MessagingApi` has the same three). A group you are added to is an invitation until you accept it: `createGroup` and
+  `addGroupMembers` now return the invited people in `pendingParticipantIds` (visible to the creator only) and
+  `participantIds` lists accepted members. `conversations` takes `limit` and `offset`. A send, a group create or a group
+  add can be refused with HTTP 429 (`MESSAGE_RATE_LIMITED`) and a `Retry-After` header.
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
 - `scripts/extract-endpoints.js` leaves out the routes the OASIS repo's `Scripts/api_surface_allowlist.json` excludes from the SDK (internal service routes such as `POST api/subscription/usage/allowance-delegated`), so the coverage check and that file agree.
 

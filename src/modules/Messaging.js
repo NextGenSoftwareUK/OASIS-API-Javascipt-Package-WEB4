@@ -15,12 +15,16 @@ class MessagingModule {
   constructor(http) {
     this._http = http;
 
+    // POST api/messaging/groups/{conversationId}/accept
+    this.acceptGroupInvitation = makeOperation(http, "api/messaging", "POST", "groups/{conversationId}/accept");
     // POST api/messaging/groups/{conversationId}/members
     this.addGroupMembers = makeOperation(http, "api/messaging", "POST", "groups/{conversationId}/members");
     // GET api/messaging/conversations
     this.conversations = makeOperation(http, "api/messaging", "GET", "conversations");
     // POST api/messaging/groups
     this.createGroup = makeOperation(http, "api/messaging", "POST", "groups");
+    // POST api/messaging/groups/{conversationId}/decline
+    this.declineGroupInvitation = makeOperation(http, "api/messaging", "POST", "groups/{conversationId}/decline");
     // DELETE api/messaging/push-subscriptions/{subscriptionId}
     this.deletePushSubscription = makeOperation(http, "api/messaging", "DELETE", "push-subscriptions/{subscriptionId}");
     // GET api/messaging/conversation/{otherAvatarId}
@@ -37,6 +41,8 @@ class MessagingModule {
     this.getPushSubscriptions = makeOperation(http, "api/messaging", "GET", "push-subscriptions");
     // GET api/messaging/push-subscriptions/vapid-public-key
     this.getPushVapidPublicKey = makeOperation(http, "api/messaging", "GET", "push-subscriptions/vapid-public-key");
+    // GET api/messaging/groups/invitations
+    this.groupInvitations = makeOperation(http, "api/messaging", "GET", "groups/invitations");
     // GET api/messaging/groups/{conversationId}/messages
     this.groupMessages = makeOperation(http, "api/messaging", "GET", "groups/{conversationId}/messages");
     // GET api/messaging/groups

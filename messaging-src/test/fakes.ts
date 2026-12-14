@@ -59,6 +59,9 @@ export class FakeApi {
   }
   async groups() { return []; }
   async addGroupMembers() { return {} as any; }
+  async groupInvitations() { return []; }
+  async acceptGroupInvitation() { return {} as any; }
+  async declineGroupInvitation() { return true; }
   async leaveGroup() { return true; }
 }
 export const asApi = (f: FakeApi) => f as unknown as MessagingApi;

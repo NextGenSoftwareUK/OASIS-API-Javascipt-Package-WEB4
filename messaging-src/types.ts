@@ -77,7 +77,17 @@ export interface ServerGroup {
   title: string;
   createdByAvatarId: string;
   createdAt: string;
+  /** Accepted members only. A person you invite is listed in pendingParticipantIds until they accept. */
   participantIds: string[];
+  /** Invited and not yet answered. Only the group creator sees this list. */
+  pendingParticipantIds?: string[];
+}
+
+/** A group you have been invited to and have not answered. */
+export interface GroupInvitation {
+  conversationId: string;
+  title: string;
+  invitedByAvatarId: string;
 }
 
 export interface SyncPage {

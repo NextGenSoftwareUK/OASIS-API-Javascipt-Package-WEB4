@@ -8,7 +8,7 @@ const messaging = require('../messaging');
 test('messaging module exposes the full api/messaging surface', () => {
   const oasis = new OASISClient({ baseUrl: 'https://api.test' });
   for (const op of ['send', 'sync', 'conversations', 'markMessagesDelivered', 'markMessagesAsRead',
-    'realtimeTicket', 'presence', 'createGroup', 'groups', 'addGroupMembers', 'leaveGroup', 'groupMessages', 'sendMessageToAvatar']) {
+    'realtimeTicket', 'presence', 'createGroup', 'groups', 'addGroupMembers', 'leaveGroup', 'groupMessages', 'groupInvitations', 'acceptGroupInvitation', 'declineGroupInvitation', 'sendMessageToAvatar']) {
     assert.equal(typeof oasis.messaging[op], 'function', op);
   }
 });

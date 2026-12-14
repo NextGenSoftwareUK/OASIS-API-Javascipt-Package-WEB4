@@ -1,4 +1,4 @@
-import type { PushSubscriptionRecord, PushSubscriptionRequest, PushVapidKey, ServerConversation, ServerGroup, ServerMessage, SendRequest, SyncPage } from './types';
+import type { PushSubscriptionRecord, PushSubscriptionRequest, PushVapidKey, GroupInvitation, ServerConversation, ServerGroup, ServerMessage, SendRequest, SyncPage } from './types';
 
 export class MessagingApiError extends Error {
   /** True when the request never reached the server (offline, DNS, timeout). Retry later. */
@@ -96,13 +96,18 @@ export class MessagingApi {
     return this.call('GET', `sync?${q}`);
   }
 
-  conversations(): Promise<ServerConversation[]> { return this.call('GET', 'conversations'); }
+  conversations(limit = 100, offset = 0): Promise<ServerConversation[]> {
+    return this.call('GET', `conversations?limit=${encodeURIComponent(limit)}&offset=${encodeURIComponent(offset)}`);
+  }
   markDelivered(ids: string[]): Promise<boolean> { return this.call('POST', 'mark-messages-delivered', ids); }
   markRead(ids: string[]): Promise<boolean> { return this.call('POST', 'mark-messages-read', ids); }
   realtimeTicket(): Promise<string> { return this.call('POST', 'realtime-ticket'); }
   createGroup(title: string, participantIds: string[]): Promise<ServerGroup> { return this.call('POST', 'groups', { title, participantIds }); }
   groups(): Promise<ServerGroup[]> { return this.call('GET', 'groups'); }
   async addGroupMembers(conversationId: string, avatarIds: string[]): Promise<ServerGroup> { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/members`, avatarIds); }
+  groupInvitations(): Promise<GroupInvitation[]> { return this.call('GET', 'groups/invitations'); }
+  async acceptGroupInvitation(conversationId: string): Promise<ServerGroup> { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/accept`); }
+  async declineGroupInvitation(conversationId: string): Promise<boolean> { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/decline`); }
   async leaveGroup(conversationId: string): Promise<boolean> { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/leave`); }
   async groupMessages(conversationId: string, limit = 50, offset = 0): Promise<ServerMessage[]> {
     return this.call('GET', `groups/${pathSegment('conversationId', conversationId)}/messages?limit=${encodeURIComponent(limit)}&offset=${encodeURIComponent(offset)}`);

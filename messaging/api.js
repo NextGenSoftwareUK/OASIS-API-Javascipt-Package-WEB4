@@ -85,13 +85,18 @@ class MessagingApi {
         const q = `limit=${encodeURIComponent(limit)}` + (since ? `&since=${encodeURIComponent(since)}` : '');
         return this.call('GET', `sync?${q}`);
     }
-    conversations() { return this.call('GET', 'conversations'); }
+    conversations(limit = 100, offset = 0) {
+        return this.call('GET', `conversations?limit=${encodeURIComponent(limit)}&offset=${encodeURIComponent(offset)}`);
+    }
     markDelivered(ids) { return this.call('POST', 'mark-messages-delivered', ids); }
     markRead(ids) { return this.call('POST', 'mark-messages-read', ids); }
     realtimeTicket() { return this.call('POST', 'realtime-ticket'); }
     createGroup(title, participantIds) { return this.call('POST', 'groups', { title, participantIds }); }
     groups() { return this.call('GET', 'groups'); }
     async addGroupMembers(conversationId, avatarIds) { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/members`, avatarIds); }
+    groupInvitations() { return this.call('GET', 'groups/invitations'); }
+    async acceptGroupInvitation(conversationId) { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/accept`); }
+    async declineGroupInvitation(conversationId) { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/decline`); }
     async leaveGroup(conversationId) { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/leave`); }
     async groupMessages(conversationId, limit = 50, offset = 0) {
         return this.call('GET', `groups/${pathSegment('conversationId', conversationId)}/messages?limit=${encodeURIComponent(limit)}&offset=${encodeURIComponent(offset)}`);
