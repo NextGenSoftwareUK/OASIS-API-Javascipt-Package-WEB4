@@ -8,6 +8,7 @@ const path = require('node:path');
 const { once } = require('node:events');
 const { HttpClient } = require('../src/core/httpClient');
 const { WalletModule } = require('../src/modules/Wallet');
+const { KeysModule } = require('../src/modules/Keys');
 
 const endpoints = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'endpoints.json'), 'utf8'));
 const SECRET_NAME = /^(key|privatekey|private_key|secret\w*|mnemonic\w*|seed\w*|phrase\w*|recovery\w*|wif)$/i;
@@ -24,6 +25,60 @@ test('no operation that carries key material declares it as a query parameter', 
     }
   }
   assert.deepEqual(offenders, []);
+});
+
+test('no operation that carries key material takes it as a path token', () => {
+  const KEY_OPERATION = /private-key|private-wif|base58-check-decode|secret-phrase|mnemonic|seed-phrase/i;
+  // Path tokens that only select the avatar, wallet or chain. A bare "key" path token is a data key (save-data/{key}).
+  const SELECTORS = new Set(['id', 'avatarid', 'username', 'email', 'walletid', 'providertype']);
+  const KEY_MATERIAL_NAME = /^(private_?key\w*|wif|seed\w*|mnemonic\w*|secret_?(phrase|recovery)\w*|recovery\w*)$/i;
+  const offenders = [];
+  for (const [file, ctrl] of Object.entries(endpoints)) {
+    for (const [name, op] of Object.entries(ctrl.ops)) {
+      for (const p of op.routeParams || []) {
+        if (KEY_MATERIAL_NAME.test(p.name) || (KEY_OPERATION.test(op.route) && !SELECTORS.has(p.name.toLowerCase()))) {
+          offenders.push(`${file} ${name} {${p.name}}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(offenders, []);
+});
+
+test('the WIF and Base58Check key operations send the key in the body and never in the URL', { timeout: 15000 }, async () => {
+  const wif = '5' + crypto.randomBytes(25).toString('base64').replace(/[^1-9A-HJ-NP-Za-km-z]/g, 'x');
+  const source = crypto.randomBytes(32).toString('base64');
+  const received = [];
+  const server = http.createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    received.push({ url: new URL(req.url, 'http://127.0.0.1'), body });
+    res.writeHead(200, { 'Content-Type': 'application/json', Connection: 'close' });
+    res.end('{"isError":false,"result":null}');
+  });
+  try {
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const keys = new KeysModule(new HttpClient({ baseUrl: 'http://127.0.0.1:' + server.address().port }));
+    const calls = [
+      ['decodePrivateWif', { data: wif }, '/api/keys/decode-private-wif', wif],
+      ['base58CheckDecode', { data: wif }, '/api/keys/base58-check-decode', wif],
+      ['getPrivateWif', { source }, '/api/keys/get-private-wifi', source]
+    ];
+    for (const [method, args, pathname, secret] of calls) {
+      assert.equal(typeof keys[method], 'function', `${method} is missing`);
+      const result = await keys[method](args);
+      assert.equal(result.isError, false);
+      const observed = received.at(-1);
+      assert.equal(observed.url.pathname, pathname);
+      assert.equal(observed.url.search, '', `${method} must not put anything in the query string`);
+      assert.ok(!decodeURIComponent(observed.url.href).includes(secret), `${method} put the key in the URL`);
+      assert.deepEqual(JSON.parse(observed.body), args);
+    }
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
 
 test('the private-key imports take a JSON request body', () => {
@@ -73,6 +128,16 @@ test('importWalletUsingPrivateKey* send the key in the body and never in the URL
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test('the keys typings name the WIF request bodies', () => {
+  const dts = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'Keys.d.ts'), 'utf8');
+  assert.match(dts, /export interface PrivateWifRequest \{\s*source: string;\s*\}/);
+  assert.match(dts, /export interface DecodePrivateWifRequest \{\s*data: string;\s*\}/);
+  assert.match(dts, /export interface Base58CheckDecodeRequest \{\s*data: string;\s*\}/);
+  assert.match(dts, /getPrivateWif\(args: PrivateWifRequest\)/);
+  assert.match(dts, /decodePrivateWif\(args: DecodePrivateWifRequest\)/);
+  assert.match(dts, /base58CheckDecode\(args: Base58CheckDecodeRequest\)/);
 });
 
 test('the wallet typings name the key-import and update bodies', () => {

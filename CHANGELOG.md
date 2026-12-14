@@ -5,6 +5,7 @@
 - `keys.getPrivateWif({ source })` and `keys.decodePrivateWif({ data })` send the key in the JSON request body
   (`POST api/keys/get-private-wifi` and `POST api/keys/decode-private-wif`), matching the WEB4 controller, so a private
   key never appears in a URL, an access log or a proxy. The call is the same; it needs a WEB4 server with this change.
+
 Wallet key import and wallet update (needs a WEB4 server with the matching change).
 
 - `wallet.importWalletUsingPrivateKeyById`, `...ByUsername` and `...ByEmail` take `{ key, providerToImportTo }` plus the
@@ -17,6 +18,16 @@ Wallet key import and wallet update (needs a WEB4 server with the matching chang
   unknown wallet returns HTTP 404 `WALLET_NOT_FOUND`. Before, leaving it out set the chain to `None`.
 - Typings: `ImportPrivateKeyRequest` and `UpdateWalletRequest` are exported from the Wallet module declarations, and
   the six methods above have typed argument objects.
+- `keys.base58CheckDecode({ data })` sends the string in the JSON body (`POST api/keys/base58-check-decode`); the old
+  route that carried it in the URL path (`base58-check-decode/{data}`) is gone. The Keys module declarations export
+  `PrivateWifRequest`, `DecodePrivateWifRequest` and `Base58CheckDecodeRequest`, and the three key helpers have typed
+  argument objects. The server refuses any of them with HTTP 400 `PRIVATE_KEY_IN_URL` if a key is also in the query string.
+- `wallet.createWalletForAvatar*Async` with `generateKeyPair: false` and `isDefaultWallet: true`, and the wallet-list saves
+  (`wallet.saveProviderWalletsForAvatar*Async`) that would make a watch-only wallet a chain's new default, now return
+  `isError` with error code `WALLET_NOT_PROVEN`: only a wallet OASIS holds the private key for can be a default.
+  The wallet-list saves also bind their wallets again (the server could not read them before).
+- `scripts/extract-endpoints.js` keeps summary text written on the `<summary>` and `</summary>` lines of a multi-line
+  summary; before, a newly added route documented that way got no summary.
 
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
 - `scripts/extract-endpoints.js` leaves out the routes the OASIS repo's `Scripts/api_surface_allowlist.json` excludes from the SDK (internal service routes such as `POST api/subscription/usage/allowance-delegated`), so the coverage check and that file agree.

@@ -94,10 +94,33 @@ export interface UpdateWalletRequest {
 }
 
 `;
+const keyRequestDeclarations = `/**
+ * Body of keys.getPrivateWif: the raw private key bytes, Base64-encoded. The key goes only in the JSON body, never
+ * in the URL.
+ */
+export interface PrivateWifRequest {
+  source: string;
+}
+
+/** Body of keys.decodePrivateWif: the private key in WIF. It goes only in the JSON body, never in the URL. */
+export interface DecodePrivateWifRequest {
+  data: string;
+}
+
+/**
+ * Body of keys.base58CheckDecode: the Base58Check string, often a WIF private key. It goes only in the JSON body,
+ * never in the URL.
+ */
+export interface Base58CheckDecodeRequest {
+  data: string;
+}
+
+`;
 const additionalDeclarations = {
   Subscription: appOwnerSettingsDeclaration,
   Avatar: avatarVersionPurgeDeclaration,
-  Wallet: walletRequestDeclarations
+  Wallet: walletRequestDeclarations,
+  Keys: keyRequestDeclarations
 };
 
 // Operations whose argument object has a declared shape (route tokens plus the typed body fields).
@@ -110,7 +133,10 @@ const argumentTypes = {
   'Wallet PUT avatar/username/{username}/wallet/{walletId}':
     'UpdateWalletRequest & { username: string; walletId: string; providerTypeToLoadSave?: string }',
   'Wallet PUT avatar/email/{email}/wallet/{walletId}':
-    'UpdateWalletRequest & { email: string; walletId: string; providerTypeToLoadSave?: string }'
+    'UpdateWalletRequest & { email: string; walletId: string; providerTypeToLoadSave?: string }',
+  'Keys POST get-private-wifi': 'PrivateWifRequest',
+  'Keys POST decode-private-wif': 'DecodePrivateWifRequest',
+  'Keys POST base58-check-decode': 'Base58CheckDecodeRequest'
 };
 
 const moduleDecls = [];

@@ -7507,23 +7507,6 @@
         },
         "summary": "Decode's the private WIF."
       },
-      "Base58CheckDecode": {
-        "verb": "POST",
-        "route": "base58-check-decode/{data}",
-        "routeParams": [
-          {
-            "name": "data",
-            "type": "string"
-          }
-        ],
-        "queryParams": [],
-        "requestType": null,
-        "responseType": {
-          "wrapper": "OASISResult",
-          "inner": "byte[]"
-        },
-        "summary": "Decodes."
-      },
       "EncodeSignature": {
         "verb": "POST",
         "route": "encode-signature/{source}",
@@ -7699,6 +7682,18 @@
           "inner": "IKeyPairAndWallet"
         },
         "summary": "Generate's a new unique private/public keypair with wallet address for a given provider type."
+      },
+      "Base58CheckDecode": {
+        "verb": "POST",
+        "route": "base58-check-decode",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "Base58CheckDecodeRequest",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "byte[]"
+        },
+        "summary": "Decodes a Base58Check string, such as a WIF private key. The string is sent in the request body, never in the URL."
       }
     }
   },

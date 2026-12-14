@@ -12,3 +12,5 @@ Wallet transfer uses the typed SendWeb4TokenRequest object directly: pass DTO fi
 Wallet private-key imports use the typed ImportPrivateKeyRequest body: `wallet.importWalletUsingPrivateKeyById({ avatarId, key, providerToImportTo: "EthereumOASIS" })` sends `{ "key": ..., "providerToImportTo": ... }` as JSON and puts nothing in the query string. Never pass a private key through a query or path field: the server refuses a key in the URL with HTTP 400 PRIVATE_KEY_IN_URL. Run `node --test test/wallet-key-transport.test.js` for the local loopback check (throwaway key, no backend).
 
 Wallet updates use the typed UpdateWalletRequest body (`name`, `description`, optional `walletProviderType`). A wallet's chain cannot change: leave `walletProviderType` out.
+
+The Base58Check helper also takes its string in the JSON body: `keys.base58CheckDecode({ data })` (Base58CheckDecodeRequest), like `keys.getPrivateWif({ source })` and `keys.decodePrivateWif({ data })`. A key in the query string is refused with HTTP 400 PRIVATE_KEY_IN_URL. Run `node --test test/wallet-key-transport.test.js` for the loopback check of all three.
