@@ -7473,15 +7473,10 @@
       },
       "GetPrivateWif": {
         "verb": "POST",
-        "route": "get-private-wifi/{source}",
-        "routeParams": [
-          {
-            "name": "source",
-            "type": "byte[]"
-          }
-        ],
+        "route": "get-private-wifi",
+        "routeParams": [],
         "queryParams": [],
-        "requestType": null,
+        "requestType": "PrivateWifRequest",
         "responseType": {
           "wrapper": "OASISResult",
           "inner": "string"
@@ -7502,15 +7497,10 @@
       },
       "DecodePrivateWif": {
         "verb": "POST",
-        "route": "decode-private-wif/{data}",
-        "routeParams": [
-          {
-            "name": "data",
-            "type": "string"
-          }
-        ],
+        "route": "decode-private-wif",
+        "routeParams": [],
         "queryParams": [],
-        "requestType": null,
+        "requestType": "DecodePrivateWifRequest",
         "responseType": {
           "wrapper": "OASISResult",
           "inner": "byte[]"

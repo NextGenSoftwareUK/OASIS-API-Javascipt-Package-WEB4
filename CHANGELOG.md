@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `keys.getPrivateWif({ source })` and `keys.decodePrivateWif({ data })` send the key in the JSON request body
+  (`POST api/keys/get-private-wifi` and `POST api/keys/decode-private-wif`), matching the WEB4 controller, so a private
+  key never appears in a URL, an access log or a proxy. The call is the same; it needs a WEB4 server with this change.
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
 - `scripts/extract-endpoints.js` leaves out the routes the OASIS repo's `Scripts/api_surface_allowlist.json` excludes from the SDK (internal service routes such as `POST api/subscription/usage/allowance-delegated`), so the coverage check and that file agree.
 

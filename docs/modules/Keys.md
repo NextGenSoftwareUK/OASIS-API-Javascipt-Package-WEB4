@@ -19,7 +19,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `base58CheckDecode` | POST | `api/keys/base58-check-decode/{data}` | `data` |
 | `clearCache` | POST | `api/keys/clear-cache` | – |
 | `createKey` | POST | `api/keys/create` | – |
-| `decodePrivateWif` | POST | `api/keys/decode-private-wif/{data}` | `data` |
+| `decodePrivateWif` | POST | `api/keys/decode-private-wif` | – |
 | `deleteKey` | DELETE | `api/keys/{keyId}` | `keyId` |
 | `encodeSignature` | POST | `api/keys/encode-signature/{source}` | `source` |
 | `generateKeyPairAndLinkProviderKeysToAvatarByAvatarEmail` | POST | `api/keys/generate-keypair-and-link-provider-keys-to-avatar-by-email` | – |
@@ -48,7 +48,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `getAvatarUsernameForProviderPublicKey` | GET | `api/keys/get-avatar-username-for-provider-public-key/{providerKey}` | `providerKey` |
 | `getAvatarUsernameForProviderUniqueStorageKey` | GET | `api/keys/get-avatar-username-for-provider-unique-storage-key/{providerKey}` | `providerKey` |
 | `getKeyStats` | GET | `api/keys/stats` | – |
-| `getPrivateWif` | POST | `api/keys/get-private-wifi/{source}` | `source` |
+| `getPrivateWif` | POST | `api/keys/get-private-wifi` | – |
 | `getProviderPrivateKeyForAvatarById` | GET | `api/keys/get-provider-private-key-for-avatar-by-id` | – |
 | `getProviderPrivateKeyForAvatarByUsername` | GET | `api/keys/get-provider-private-key-for-avatar-by-username` | – |
 | `getProviderPublicKeysForAvatarByEmail` | GET | `api/keys/get-provider-public-keys-for-avatar-by-email` | – |
