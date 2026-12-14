@@ -72,12 +72,15 @@ function getAvatarTypeName(avatarType) {
 `oasis.nft.mintNftAsync` (and the geo and collection mints) check the recipient before anything is sent to the chain:
 
 - `SendToAvatarAfterMintingId`, `SendToAvatarAfterMintingUsername` and `SendToAvatarAfterMintingEmail` must name the same avatar.
-- With a recipient avatar and an explicit `SendToAddressAfterMinting`, the address must be any wallet linked to that avatar for the `OnChainProvider` (not necessarily the default wallet). An unlinked address, including for an avatar with no wallets, is refused.
-- With a recipient avatar and no address, the avatar's default wallet for the provider is used; no default wallet means the mint is refused.
+- With a recipient avatar and an explicit `SendToAddressAfterMinting`, the address must be any wallet linked to that avatar for the `OnChainProvider` (not necessarily the default wallet). It is compared exactly (case-sensitive, not trimmed). An unlinked address, including for an avatar with no wallets, is refused, and an address linked only to another avatar does not count.
+- With a recipient avatar and no address, the avatar's default wallet for the provider is used; no default wallet (or more than one) means the mint is refused.
 - Every refusal is an `OASISResponse` with `isError: true` and a message ("... is not linked to avatar ..."), not an HTTP 500.
 
 Link an address first with `oasis.keys.linkProviderWalletAddressToAvatarById` (also `...ByUsername`, `...ByEmail`) using
 `{ WalletId: '00000000-0000-0000-0000-000000000000', AvatarId, ProviderType: 'SolanaOASIS', WalletAddress }`. Only the avatar's owner
 or a Wizard may link. Linking is idempotent for the same avatar (an already linked address returns the existing wallet). A linked
-address becomes the default wallet only if the avatar had none, and never replaces an existing default. A wallet linked by address
-holds no keys: it can receive but cannot sign (sends from it are refused with `WALLET_ADDRESS_ONLY_CANNOT_SIGN`).
+address becomes the default wallet only if the avatar had none, and never replaces an existing default. A Solana address must be
+plain base58 with no whitespace. The same address may be linked to more than one avatar, because a link by address proves no
+ownership. A wallet linked by address holds no keys: it can receive but cannot sign. Sends from it without explicit keys are
+refused with `isError: true` (error code `WALLET_ADDRESS_ONLY_CANNOT_SIGN` for NFT sends; token sends sign only with a wallet
+that OASIS holds the private key for).
