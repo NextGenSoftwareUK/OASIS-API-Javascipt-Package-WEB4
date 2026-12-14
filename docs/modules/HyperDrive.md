@@ -13,6 +13,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 
 ## Explicit JSON body parameters
 
+- initiatePreventiveFailover: args.highRiskProviders is the JSON body value; other non-route fields are query parameters.
 - setHyperDriveMode: args.mode is the JSON body value; other non-route fields are query parameters.
 
 ## Methods

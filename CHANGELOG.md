@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Generated client: the ten operations whose body is a JSON array (`List<T>` or `T[]`) now send the named argument as
+  that array, for example `messaging.addGroupMembers({ conversationId, avatarIds: [...] })`,
+  `messaging.markMessagesAsRead({ messageIds })` and `chat.startNewChatSession({ sessionName, participantIds })`
+  (`sessionName` stays a query parameter). Before, they sent an object of the remaining arguments, which the server
+  cannot bind to a list. `scripts/extract-endpoints.js` records these as `bodyParam` for new routes. The full list is in
+  [body binding](docs/body-binding.md).
+- Type declarations: `scripts/generate-types.js` dropped every operation with a declared body parameter, so
+  `messaging.sendMessageToAvatar`, `chat.sendMessage`, `map.visitLocation` and the rest were missing from the `.d.ts`
+  files. They are declared now, and the generator fails if it misses an operation. `tsconfig.typecheck.json` uses
+  `module: ESNext` (TypeScript 5 refuses `moduleResolution: Bundler` with CommonJS).
 - Group consent and send limits (`api/messaging`): new `groupInvitations`, `acceptGroupInvitation` and `declineGroupInvitation`
   (`MessagingApi` has the same three). A group you are added to is an invitation until you accept it: `createGroup` and
   `addGroupMembers` now return the invited people in `pendingParticipantIds` (visible to the creator only) and

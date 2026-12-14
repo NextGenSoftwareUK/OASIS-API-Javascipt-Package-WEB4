@@ -13,13 +13,17 @@ other fields become query parameters. See [body binding](../body-binding.md).
 
 ## Explicit JSON body parameters
 
+- addGroupMembers: args.avatarIds is the JSON body value; other non-route fields are query parameters.
+- markMessagesAsRead: args.messageIds is the JSON body value; other non-route fields are query parameters.
+- markMessagesDelivered: args.messageIds is the JSON body value; other non-route fields are query parameters.
+- markNotificationsAsRead: args.notificationIds is the JSON body value; other non-route fields are query parameters.
 - sendMessageToAvatar: args.content is the JSON body value; other non-route fields are query parameters.
 
 ## Group invitations and send limits
 
 A group is joined by consent. `createGroup({ title, participantIds })` makes the caller the group's only member and
 invites everyone else: the result lists accepted members in `participantIds` and, for the creator only, the invited
-people in `pendingParticipantIds`. `addGroupMembers` (a JSON array of avatar ids) invites in the same way.
+people in `pendingParticipantIds`. `addGroupMembers({ conversationId, avatarIds })` invites in the same way.
 An invited avatar sees nothing of the group (no listing, no messages, no real-time events) until it accepts.
 
 - `groupInvitations()` returns the waiting invitations (newest 200), each `{ conversationId, title, invitedByAvatarId }`.

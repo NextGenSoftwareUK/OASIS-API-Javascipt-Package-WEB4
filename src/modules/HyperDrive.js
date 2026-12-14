@@ -112,7 +112,7 @@ class HyperDriveModule {
     // GET api/hyperDrive/subscription/usage-alerts
     this.getUsageAlerts = makeOperation(http, "api/hyperDrive", "GET", "subscription/usage-alerts");
     // POST api/hyperDrive/failover/preventive
-    this.initiatePreventiveFailover = makeOperation(http, "api/hyperDrive", "POST", "failover/preventive");
+    this.initiatePreventiveFailover = makeOperation(http, "api/hyperDrive", "POST", "failover/preventive", "highRiskProviders");
     // POST api/hyperDrive/sync/offline-session-grant
     this.issueOfflineSessionGrant = makeOperation(http, "api/hyperDrive", "POST", "sync/offline-session-grant");
     // GET api/hyperDrive/sync/deliveries

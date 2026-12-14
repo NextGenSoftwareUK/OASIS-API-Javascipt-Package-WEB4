@@ -14,6 +14,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 ## Explicit JSON body parameters
 
 - joinVideoCall: args.connectionDetails is the JSON body value; other non-route fields are query parameters.
+- startVideoCall: args.participantIds is the JSON body value; other non-route fields are query parameters.
 
 ## Methods
 

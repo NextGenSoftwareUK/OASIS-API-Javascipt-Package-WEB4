@@ -22,7 +22,7 @@ class SocialModule {
     // POST api/social/register-social-provider
     this.registerSocialProvider = makeOperation(http, "api/social", "POST", "register-social-provider");
     // POST api/social/share-holon
-    this.shareHolon = makeOperation(http, "api/social", "POST", "share-holon");
+    this.shareHolon = makeOperation(http, "api/social", "POST", "share-holon", "providerIds");
   }
 }
 

@@ -30,7 +30,7 @@ class NftModule {
     // POST api/nft/export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo}
     this.exportWeb4NFTToFileAsync = makeOperation(http, "api/nft", "POST", "export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo}");
     // POST api/nft/geo-nft-collection-status
-    this.geoNFTCollectionStatus = makeOperation(http, "api/nft", "POST", "geo-nft-collection-status");
+    this.geoNFTCollectionStatus = makeOperation(http, "api/nft", "POST", "geo-nft-collection-status", "ids");
     // GET api/nft/load-geo-nft-by-id/{id}/{providerType}/{setGlobally}
     this.getLoadGeoNftByIdByIdProviderType = makeOperation(http, "api/nft", "GET", "load-geo-nft-by-id/{id}/{providerType}/{setGlobally}");
     // GET api/nft/get-nft-provider-from-provider-type/{providerType}

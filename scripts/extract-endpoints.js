@@ -265,6 +265,10 @@ function parseController(filePath) {
     const queryParams = [];
     const forcedQueryNames = [];
     const isComplex = (type) => !SIMPLE_TYPES.has(type) && !/^(ProviderType|HolonType|\w+Type)$/.test(type);
+    // A collection body (List<Guid>, string[] ...) is a JSON array: it can only be sent as the named argument's
+    // value, never as an object built from the remaining arguments. byte[] binds from a base64 string body.
+    const isArrayBody = (type) => type !== 'byte[]' &&
+      (/^(List|IList|IEnumerable|ICollection|IReadOnlyList|IReadOnlyCollection|HashSet|ISet)<.+>$/.test(type) || /\[\]$/.test(type));
 
     for (const p of params) {
       if (routeTokens.some((t) => t.toLowerCase() === p.name.toLowerCase())) {
@@ -274,6 +278,9 @@ function parseController(filePath) {
         forcedQueryNames.push(p.name);
       } else if (p.attr === 'FromServices') {
         // Injected by the server; never part of the request.
+      } else if ((p.attr === 'FromBody' || (!p.attr && !requestType)) && isArrayBody(p.type) && !bodyParam) {
+        requestType = p.type;
+        bodyParam = p.name;
       } else if (p.attr === 'FromBody') {
         if (isComplex(p.type)) {
           requestType = p.type;

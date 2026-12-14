@@ -184,7 +184,7 @@ class AvatarModule {
     // POST api/avatar/{avatarId}/sessions/logout-all
     this.logoutAllAvatarSessions = makeOperation(http, "api/avatar", "POST", "{avatarId}/sessions/logout-all");
     // POST api/avatar/{avatarId}/sessions/logout
-    this.logoutAvatarSessions = makeOperation(http, "api/avatar", "POST", "{avatarId}/sessions/logout");
+    this.logoutAvatarSessions = makeOperation(http, "api/avatar", "POST", "{avatarId}/sessions/logout", "sessionIds");
     // POST api/avatar/refresh-token
     this.refreshToken = makeOperation(http, "api/avatar", "POST", "refresh-token");
     // POST api/avatar/refresh-token/{providerType}/{setGlobally}

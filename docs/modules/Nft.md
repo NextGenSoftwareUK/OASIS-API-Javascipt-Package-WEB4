@@ -11,6 +11,9 @@ URL. GET sends remaining fields as query parameters; other methods send a JSON b
 For a declared body parameter, that named argument becomes the JSON body value and
 other fields become query parameters. See [body binding](../body-binding.md).
 
+## Explicit JSON body parameters
+
+- geoNFTCollectionStatus: args.ids is the JSON body value; other non-route fields are query parameters.
 
 ## Methods
 

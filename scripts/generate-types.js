@@ -20,13 +20,16 @@ function toCamel(name) {
 }
 
 function parseOps(src) {
-  const opPattern = /this\.(\w+) = makeOperation\(http, "([^"]*)", "([A-Z]+)", "([^"]*)"\);/g;
+  // The optional fifth argument is a declared body parameter (see routeHelper.makeOperation).
+  const opPattern = /this\.(\w+) = makeOperation\(http, "([^"]*)", "([A-Z]+)", "([^"]*)"(?:, "[^"]*")?\);/g;
   const ops = [];
   let m;
   while ((m = opPattern.exec(src))) {
     const [, jsName, prefix, verb, route] = m;
     ops.push({ jsName, prefix, verb, route });
   }
+  const declared = [...src.matchAll(/this\.\w+\s*=\s*makeOperation\(/g)].length;
+  if (ops.length !== declared) throw new Error(`The type generator must cover every generated operation (${ops.length} of ${declared}).`);
   return ops.sort((a, b) => a.jsName.localeCompare(b.jsName));
 }
 

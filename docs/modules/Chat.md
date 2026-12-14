@@ -14,6 +14,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 ## Explicit JSON body parameters
 
 - sendMessage: args.message is the JSON body value; other non-route fields are query parameters.
+- startNewChatSession: args.participantIds is the JSON body value; other non-route fields are query parameters.
 
 ## Methods
 

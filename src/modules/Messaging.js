@@ -18,7 +18,7 @@ class MessagingModule {
     // POST api/messaging/groups/{conversationId}/accept
     this.acceptGroupInvitation = makeOperation(http, "api/messaging", "POST", "groups/{conversationId}/accept");
     // POST api/messaging/groups/{conversationId}/members
-    this.addGroupMembers = makeOperation(http, "api/messaging", "POST", "groups/{conversationId}/members");
+    this.addGroupMembers = makeOperation(http, "api/messaging", "POST", "groups/{conversationId}/members", "avatarIds");
     // GET api/messaging/conversations
     this.conversations = makeOperation(http, "api/messaging", "GET", "conversations");
     // POST api/messaging/groups
@@ -50,11 +50,11 @@ class MessagingModule {
     // POST api/messaging/groups/{conversationId}/leave
     this.leaveGroup = makeOperation(http, "api/messaging", "POST", "groups/{conversationId}/leave");
     // POST api/messaging/mark-messages-read
-    this.markMessagesAsRead = makeOperation(http, "api/messaging", "POST", "mark-messages-read");
+    this.markMessagesAsRead = makeOperation(http, "api/messaging", "POST", "mark-messages-read", "messageIds");
     // POST api/messaging/mark-messages-delivered
-    this.markMessagesDelivered = makeOperation(http, "api/messaging", "POST", "mark-messages-delivered");
+    this.markMessagesDelivered = makeOperation(http, "api/messaging", "POST", "mark-messages-delivered", "messageIds");
     // POST api/messaging/mark-notifications-read
-    this.markNotificationsAsRead = makeOperation(http, "api/messaging", "POST", "mark-notifications-read");
+    this.markNotificationsAsRead = makeOperation(http, "api/messaging", "POST", "mark-notifications-read", "notificationIds");
     // GET api/messaging/presence
     this.presence = makeOperation(http, "api/messaging", "GET", "presence");
     // POST api/messaging/device-keys
