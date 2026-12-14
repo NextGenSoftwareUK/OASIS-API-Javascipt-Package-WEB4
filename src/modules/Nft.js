@@ -27,8 +27,8 @@ class NftModule {
     this.createWeb4NFTCollectionAsync = makeOperation(http, "api/nft", "POST", "create-web4-nft-collection");
     // POST api/nft/export-web4-nft
     this.exportWeb4NFTAsync = makeOperation(http, "api/nft", "POST", "export-web4-nft");
-    // POST api/nft/export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo}
-    this.exportWeb4NFTToFileAsync = makeOperation(http, "api/nft", "POST", "export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo}");
+    // POST api/nft/export-web4-nft-to-file/{oasisNFTId}
+    this.exportWeb4NFTToFileAsync = makeOperation(http, "api/nft", "POST", "export-web4-nft-to-file/{oasisNFTId}");
     // POST api/nft/geo-nft-collection-status
     this.geoNFTCollectionStatus = makeOperation(http, "api/nft", "POST", "geo-nft-collection-status");
     // GET api/nft/load-geo-nft-by-id/{id}/{providerType}/{setGlobally}

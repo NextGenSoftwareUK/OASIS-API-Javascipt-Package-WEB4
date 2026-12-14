@@ -22,7 +22,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `collectNFTAsync` | POST | `api/nft/collect-nft` | – |
 | `createWeb4NFTCollectionAsync` | POST | `api/nft/create-web4-nft-collection` | – |
 | `exportWeb4NFTAsync` | POST | `api/nft/export-web4-nft` | – |
-| `exportWeb4NFTToFileAsync` | POST | `api/nft/export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo}` | `oasisNFTId`, `fullPathToExportTo` |
+| `exportWeb4NFTToFileAsync` | POST | `api/nft/export-web4-nft-to-file/{oasisNFTId}` | `oasisNFTId` |
 | `geoNFTCollectionStatus` | POST | `api/nft/geo-nft-collection-status` | – |
 | `getLoadGeoNftByIdByIdProviderType` | GET | `api/nft/load-geo-nft-by-id/{id}/{providerType}/{setGlobally}` | `id`, `providerType`, `setGlobally` |
 | `getNFTProviderFromProviderType` | GET | `api/nft/get-nft-provider-from-provider-type/{providerType}` | `providerType` |

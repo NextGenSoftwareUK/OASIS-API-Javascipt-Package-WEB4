@@ -15,7 +15,9 @@ const cases = [
  ['Map','visitLocation',{locationId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38'},'/api/map/visit/6bf56398-6aa1-4f22-b01b-42cf941b8d38',undefined,{}],
  // Key material goes in the body, never in the URL.
  ['Keys','getPrivateWif',{source:'AQID'},'/api/keys/get-private-wifi',{source:'AQID'},{}],
- ['Keys','decodePrivateWif',{data:'test-wif-value'},'/api/keys/decode-private-wif',{data:'test-wif-value'},{}]
+ ['Keys','decodePrivateWif',{data:'test-wif-value'},'/api/keys/decode-private-wif',{data:'test-wif-value'},{}],
+ // The export returns the NFT; there is no server path to send.
+ ['Nft','exportWeb4NFTToFileAsync',{oasisNFTId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38'},'/api/nft/export-web4-nft-to-file/6bf56398-6aa1-4f22-b01b-42cf941b8d38',undefined,{}]
 ];
 
 test('declared body parameters preserve JSON values and separate query/path arguments', {timeout:15000}, async () => {
@@ -38,5 +40,19 @@ test('declared body parameters preserve JSON values and separate query/path argu
    assert.equal(observed.headers['x-cosmic-operation-id'],observed.headers['idempotency-key']);
   }
   assert.equal(received.length,cases.length);
+ } finally { server.closeAllConnections();await new Promise(resolve=>server.close(resolve)); }
+});
+
+test('oidc.authorize sends the PKCE challenge in the query string', {timeout:15000}, async () => {
+ let seen;
+ const server=http.createServer((req,res)=>{seen=new URL(req.url,'http://127.0.0.1');res.writeHead(200,{'Content-Type':'application/json','Connection':'close'});res.end('{"isError":false}');});
+ try {
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  const client=new HttpClient({baseUrl:'http://127.0.0.1:'+server.address().port});
+  const args={response_type:'code',client_id:'mobile-app',redirect_uri:'https://mobile.example/cb',state:'s',code_challenge:'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',code_challenge_method:'S256'};
+  const { OidcModule } = require('../src/modules/Oidc');
+  await new OidcModule(client).authorize(args);
+  assert.equal(seen.pathname,'/oauth/authorize');
+  assert.deepEqual(Object.fromEntries(seen.searchParams),args);
  } finally { server.closeAllConnections();await new Promise(resolve=>server.close(resolve)); }
 });

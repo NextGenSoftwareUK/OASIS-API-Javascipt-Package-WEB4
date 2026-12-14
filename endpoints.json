@@ -8949,43 +8949,11 @@
         },
         "summary": "Imports a Web4 NFT object."
       },
-      "ExportWeb4NFTToFileAsync": {
-        "verb": "POST",
-        "route": "export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo}",
-        "routeParams": [
-          {
-            "name": "oasisNFTId",
-            "type": "Guid"
-          },
-          {
-            "name": "fullPathToExportTo",
-            "type": "string"
-          }
-        ],
-        "queryParams": [
-          {
-            "name": "providerType",
-            "type": "ProviderType",
-            "optional": true
-          }
-        ],
-        "requestType": null,
-        "responseType": {
-          "wrapper": "OASISResult",
-          "inner": "IWeb4NFT"
-        },
-        "summary": "Exports a Web4 NFT to a JSON file."
-      },
       "ExportWeb4NFTAsync": {
         "verb": "POST",
         "route": "export-web4-nft",
         "routeParams": [],
         "queryParams": [
-          {
-            "name": "fullPathToExportTo",
-            "type": "string",
-            "optional": false
-          },
           {
             "name": "providerType",
             "type": "ProviderType",
@@ -8997,7 +8965,7 @@
           "wrapper": "OASISResult",
           "inner": "IWeb4NFT"
         },
-        "summary": "Exports a Web4 NFT object."
+        "summary": "Exports a Web4 NFT object as JSON returned in the result; the server writes no file."
       },
       "LoadWeb3NftByIdAsync": {
         "verb": "GET",
@@ -9561,6 +9529,29 @@
         "requestType": null,
         "responseType": null,
         "summary": "POST /api/Nft/update-web4-nft/{providerType}/{setGlobally}"
+      },
+      "ExportWeb4NFTToFileAsync": {
+        "verb": "POST",
+        "route": "export-web4-nft-to-file/{oasisNFTId}",
+        "routeParams": [
+          {
+            "name": "oasisNFTId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [
+          {
+            "name": "providerType",
+            "type": "ProviderType",
+            "optional": true
+          }
+        ],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "IWeb4NFT"
+        },
+        "summary": "Exports a Web4 NFT as JSON returned in the result; the server writes no file."
       }
     }
   },

@@ -22,7 +22,7 @@ export declare class NftModule {
   /** POST api/nft/export-web4-nft */
   exportWeb4NFTAsync(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/nft/export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo} */
+  /** POST api/nft/export-web4-nft-to-file/{oasisNFTId} */
   exportWeb4NFTToFileAsync(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/nft/geo-nft-collection-status */

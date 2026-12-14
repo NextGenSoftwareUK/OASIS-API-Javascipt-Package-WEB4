@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `nft.exportWeb4NFTToFileAsync({ oasisNFTId })` and `nft.exportWeb4NFTAsync(body)`: the export routes no longer take a
+  server file path (`POST api/nft/export-web4-nft-to-file/{oasisNFTId}` and `POST api/nft/export-web4-nft`). The NFT comes
+  back in the result and the server writes no file; save it on your side. Method names are unchanged; drop the
+  `fullPathToExportTo` argument. Needs a WEB4 server with this change.
+- `oidc.authorize` and `oidc.token`: the WEB4 OAuth endpoints now serve only registered clients (`OASIS.Security.Oidc.Clients`)
+  and only redirect to a redirect URI registered for the client, matched exactly; any other request gets a 400 JSON error and
+  is never redirected. A public client must send `code_challenge` with `code_challenge_method=S256` to `oidc.authorize` and
+  `code_verifier` to `oidc.token`. A code works once for 60 seconds, for the client and redirect URI it was issued to, and
+  the token response carries a new refresh token. A confidential client authenticates at `oidc.token` with `client_secret`
+  (form or HTTP Basic), also for the `refresh_token` grant.
 - `keys.getPrivateWif({ source })` and `keys.decodePrivateWif({ data })` send the key in the JSON request body
   (`POST api/keys/get-private-wifi` and `POST api/keys/decode-private-wif`), matching the WEB4 controller, so a private
   key never appears in a URL, an access log or a proxy. The call is the same; it needs a WEB4 server with this change.
