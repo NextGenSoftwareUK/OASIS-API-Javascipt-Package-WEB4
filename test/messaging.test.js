@@ -30,7 +30,21 @@ test('the messaging subpath builds a controller from an OASISClient session', ()
   const chat = messaging.messagingFromClient(oasis, 'avatar-1', { realtime: false });
   assert.equal(chat.getState().connection, 'offline');
   assert.equal(typeof messaging.createMessagingView, 'function');
+  for (const method of ['refreshInvitations', 'acceptInvitation', 'declineInvitation', 'createGroup', 'addGroupMembers']) {
+    assert.equal(typeof chat[method], 'function', method);
+  }
+  assert.deepEqual(chat.getState().invitations, []);
+  assert.equal(messaging.MESSAGE_RATE_LIMITED, 'MESSAGE_RATE_LIMITED');
+  assert.equal(messaging.GROUP_INVITATION_NOT_FOUND, 'GROUP_INVITATION_NOT_FOUND');
   chat.dispose();
+});
+
+test('the ESM build carries the invitation flow and the error codes', async () => {
+  const esm = await import('../messaging/index.mjs');
+  assert.equal(typeof esm.MessagingController.prototype.acceptInvitation, 'function');
+  assert.equal(typeof esm.MessagingController.prototype.refreshInvitations, 'function');
+  assert.equal(esm.waitingToAccept({ id: 'g', isGroup: true, pendingParticipantIds: ['a', 'b'], unreadCount: 0, lastActivity: '' }), 'Waiting for 2 to accept');
+  assert.equal(new esm.MessagingApiError('x', { network: false, status: 429 }).rateLimited, true);
 });
 
 test('an expired JWT is refreshed with the stored refresh token and queued messages go out', async () => {
@@ -43,6 +57,7 @@ test('an expired JWT is refreshed with the stored refresh token and queued messa
     if (auth === 'Bearer old-jwt') return json(401, { isError: true, message: 'expired' });
     if (url.includes('api/messaging/sync')) return json(200, { isError: false, result: { messages: [], hasMore: false } });
     if (url.includes('api/messaging/conversations')) return json(200, { isError: false, result: [] });
+    if (url.includes('api/messaging/groups/invitations')) return json(200, { isError: false, result: [] });
     return json(200, { isError: false, result: { id: 'm', fromAvatarId: 'me', content: 'hi', receivedAt: '2026-01-01T00:00:00Z' } });
   };
   const oasis = new OASISClient({ baseUrl: 'https://api.test', fetchImpl, persistSession: false });

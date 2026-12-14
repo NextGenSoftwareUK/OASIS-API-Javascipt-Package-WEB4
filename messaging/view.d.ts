@@ -1,5 +1,5 @@
 import type { MessagingController } from './controller';
-import type { ChatMessage } from './types';
+import type { ChatMessage, Conversation } from './types';
 export interface MessagingViewOptions {
     theme?: 'light' | 'dark' | 'oasis';
     /** Display name for an avatar id. Defaults to a shortened id. */
@@ -30,9 +30,11 @@ export interface MessagingView {
     showSafetyNumbers(avatarId: string): Promise<void>;
 }
 export declare function tick(m: ChatMessage): string;
+/** "Waiting for 2 to accept" for a group you created with open invitations; '' when there are none. */
+export declare function waitingToAccept(c: Conversation | undefined): string;
 /**
- * Mounts a complete chat UI (conversation list, thread, composer, offline banner, receipts, typing, groups) into
- * `container`. Plain DOM with no framework: every OASIS UI kit wraps this, and all user text is set via
+ * Mounts a complete chat UI (conversation list, group invitations, thread, composer, offline banner, receipts,
+ * typing, groups) into `container`. Plain DOM with no framework: every OASIS UI kit wraps this, and all user text is set via
  * textContent, never innerHTML.
  */
 export declare function createMessagingView(container: HTMLElement, controller: MessagingController, options?: MessagingViewOptions): MessagingView;

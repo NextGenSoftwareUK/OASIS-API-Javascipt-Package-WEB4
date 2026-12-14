@@ -124,3 +124,84 @@ test('starts a chat from a username and reports an unknown one', async () => {
   assert.equal(doc.querySelector('.oasis-chat')!.getAttribute('data-view'), 'thread');
   assert.match(doc.querySelector('.oasis-chat__main .oasis-chat__name')!.textContent!, /bob-id/);
 });
+
+test('lists group invitations with the inviter\'s name; Accept joins and opens the group', async () => {
+  const { api, c, doc } = mount();
+  api.invitations = [{ conversationId: 'g9', title: 'Crew', invitedByAvatarId: 'bob' }];
+  api.groupHistory.set('g9', [{ id: 'h1', conversationId: 'g9', messageType: 1, fromAvatarId: 'bob', content: 'welcome', receivedAt: '2026-01-03T00:00:01Z' }]);
+  await c.start();
+  await settle();
+  const region = doc.querySelector('.oasis-chat__invites') as HTMLElement;
+  assert.equal(region.hidden, false);
+  const rows = doc.querySelectorAll('.oasis-chat__invite');
+  assert.equal(rows.length, 1);
+  assert.match(rows[0].textContent!, /Crew/);
+  assert.match(rows[0].textContent!, /Invited by BOB/);
+  assert.ok(region.compareDocumentPosition(doc.querySelector('.oasis-chat__list')!) & 4, 'invitations come before the conversation list');
+
+  (doc.querySelector('.oasis-chat__accept') as HTMLButtonElement).click();
+  await settle(12);
+  assert.deepEqual(api.answered, [{ conversationId: 'g9', accepted: true }]);
+  assert.equal(doc.querySelectorAll('.oasis-chat__invite').length, 0);
+  assert.equal(region.hidden, true);
+  assert.equal(doc.querySelector('.oasis-chat')!.getAttribute('data-view'), 'thread');
+  assert.equal(doc.querySelector('.oasis-chat__main .oasis-chat__name')!.textContent, 'Crew');
+  assert.match(doc.querySelector('.oasis-chat__msg')!.textContent!, /welcome/);
+});
+
+test('Decline removes the invitation; a refused answer is shown as an alert', async () => {
+  const { api, c, doc } = mount();
+  api.invitations = [{ conversationId: 'g9', title: 'Crew', invitedByAvatarId: 'bob' }, { conversationId: 'g10', title: 'Old', invitedByAvatarId: 'carol' }];
+  await c.start();
+  await settle();
+  (doc.querySelector('.oasis-chat__invite[data-conversation-id="g9"] .oasis-chat__decline') as HTMLButtonElement).click();
+  await settle();
+  assert.deepEqual(api.answered, [{ conversationId: 'g9', accepted: false }]);
+  assert.equal(doc.querySelectorAll('.oasis-chat__invite').length, 1);
+  assert.equal(c.getState().conversations.some(x => x.id === 'g9'), false);
+
+  api.invitations = []; // the other one was withdrawn on the server
+  (doc.querySelector('.oasis-chat__invite[data-conversation-id="g10"] .oasis-chat__accept') as HTMLButtonElement).click();
+  await settle();
+  const alert = doc.querySelector('.oasis-chat__invites [role=alert]') as HTMLElement;
+  assert.match(alert.textContent!, /no waiting invitation/);
+  assert.equal(doc.querySelectorAll('.oasis-chat__invite').length, 0);
+});
+
+test('a group you created says who has not accepted yet', async () => {
+  const { c, view, doc } = mount();
+  await c.start();
+  await c.createGroup('Crew', ['bob', 'carol']);
+  await settle();
+  const item = Array.from(doc.querySelectorAll('li.oasis-chat__item')).find(li => /Crew/.test(li.textContent!))!;
+  assert.match(item.querySelector('.oasis-chat__preview')!.textContent!, /^Waiting for 2 to accept$/);
+  view.select('g1');
+  await settle();
+  const note = doc.querySelector('.oasis-chat__pending') as HTMLElement;
+  assert.equal(note.hidden, false);
+  assert.match(note.textContent!, /Waiting for 2 to accept: BOB, CAROL\. Invited people join the group when they accept\./);
+
+  view.select('direct:bob');
+  await settle();
+  assert.equal(note.hidden, true);
+});
+
+test('opening the conversation list, or mounting on a running controller, reads the invitations again', async () => {
+  const { api, c, view, doc, dom } = mount();
+  await c.start();
+  await settle();
+  const before = api.invitationCalls;
+  view.select('direct:bob');
+  (doc.querySelector('.oasis-chat__back') as HTMLButtonElement).click();
+  await settle();
+  assert.equal(api.invitationCalls, before + 1);
+
+  c['setConnection']('online');
+  const second = dom.window.document.createElement('div');
+  dom.window.document.body.appendChild(second);
+  api.invitations = [{ conversationId: 'g9', title: 'Crew', invitedByAvatarId: 'bob' }];
+  createMessagingView(second, c, {});
+  await settle();
+  assert.equal(api.invitationCalls, before + 2);
+  assert.equal(second.querySelectorAll('.oasis-chat__invite').length, 1);
+});

@@ -1,4 +1,6 @@
 // messaging-src/api.ts
+var MESSAGE_RATE_LIMITED = "MESSAGE_RATE_LIMITED";
+var GROUP_INVITATION_NOT_FOUND = "GROUP_INVITATION_NOT_FOUND";
 var MessagingApiError = class extends Error {
   constructor(message, opts) {
     super(message);
@@ -6,8 +8,21 @@ var MessagingApiError = class extends Error {
     this.network = opts.network;
     this.status = opts.status;
     this.auth = opts.auth === true;
+    this.code = opts.code;
+    this.retryAfterMs = opts.retryAfterMs;
+  }
+  /** HTTP 429: a send or invitation limit was reached. Not a rejection of the content; try again after `retryAfterMs`. */
+  get rateLimited() {
+    return this.status === 429 || this.code === MESSAGE_RATE_LIMITED;
   }
 };
+function readRetryAfter(response) {
+  const raw = response.headers?.get?.("Retry-After")?.trim();
+  if (!raw) return void 0;
+  if (/^\d+$/.test(raw)) return Number(raw) * 1e3;
+  const at = Date.parse(raw);
+  return Number.isNaN(at) ? void 0 : Math.max(0, at - Date.now());
+}
 function pathSegment(name, value) {
   const raw = String(value);
   let decoded = raw;
@@ -63,7 +78,12 @@ var MessagingApi = class {
     } catch {
     }
     if (!response.ok || !envelope || envelope.isError) {
-      throw new MessagingApiError(envelope?.message || `Request failed (${response.status})`, { network: false, status: response.status });
+      throw new MessagingApiError(envelope?.message || `Request failed (${response.status})`, {
+        network: false,
+        status: response.status,
+        code: envelope?.errorCode || void 0,
+        retryAfterMs: readRetryAfter(response)
+      });
     }
     return envelope.result;
   }
@@ -96,12 +116,15 @@ var MessagingApi = class {
   async addGroupMembers(conversationId, avatarIds) {
     return this.call("POST", `groups/${pathSegment("conversationId", conversationId)}/members`, avatarIds);
   }
+  /** Groups this avatar is invited to and has not answered (newest 200): title and inviter only. */
   groupInvitations() {
     return this.call("GET", "groups/invitations");
   }
+  /** Joins the group. Fails with `GROUP_INVITATION_NOT_FOUND` when there is no waiting invitation. */
   async acceptGroupInvitation(conversationId) {
     return this.call("POST", `groups/${pathSegment("conversationId", conversationId)}/accept`);
   }
+  /** Refuses the invitation; the group stays closed to this avatar. Fails with `GROUP_INVITATION_NOT_FOUND` when there is none. */
   async declineGroupInvitation(conversationId) {
     return this.call("POST", `groups/${pathSegment("conversationId", conversationId)}/decline`);
   }
@@ -299,6 +322,8 @@ var RANK = { sending: 0, queued: 1, sent: 2, delivered: 3, received: 3, read: 4,
 var TYPING_TTL_MS = 4e3;
 var TYPING_SEND_INTERVAL_MS = 1500;
 var MAX_STORED_MESSAGES_PER_CONVERSATION = 500;
+var GROUP_HISTORY_PAGE = 100;
+var DEFAULT_RATE_LIMIT_WAIT_MS = 6e4;
 var MessagingController = class {
   constructor(options) {
     this.listeners = /* @__PURE__ */ new Set();
@@ -316,11 +341,21 @@ var MessagingController = class {
     this.reconnectAttempt = 0;
     this.reconnectHandle = null;
     this.started = false;
+    /** Set once the stored snapshot has been read; saving before then would overwrite it. */
+    this.loaded = false;
     this.stopped = false;
     this.flushing = null;
     this.persistChain = Promise.resolve();
     this.cached = null;
     this.identity = null;
+    this.invitations = [];
+    /** True once this session has read the invitations from the server, so a stored copy no longer applies. */
+    this.invitationsFetched = false;
+    this.invitationsLoading = null;
+    /** Counts local answers to invitations, so a list fetched before an answer does not bring the answered one back. */
+    this.invitationAnswers = 0;
+    this.answeredAt = /* @__PURE__ */ new Map();
+    this.outboxRetryHandle = null;
     this.options = options;
     this.api = options.api;
     this.avatarId = options.avatarId;
@@ -365,6 +400,7 @@ var MessagingController = class {
       messages,
       typing,
       pendingCount: pending,
+      invitations: this.invitations.slice(),
       lastError: this.lastError,
       authRequired: this.authRequired
     };
@@ -382,6 +418,7 @@ var MessagingController = class {
     this.started = true;
     this.stopped = false;
     await this.load();
+    this.loaded = true;
     this.emit();
     await this.syncNow();
     if (this.options.realtime !== false) this.connectRealtime();
@@ -391,6 +428,8 @@ var MessagingController = class {
     this.started = false;
     if (this.reconnectHandle !== null) this.timers.clearTimeout(this.reconnectHandle);
     this.reconnectHandle = null;
+    if (this.outboxRetryHandle !== null) this.timers.clearTimeout(this.outboxRetryHandle);
+    this.outboxRetryHandle = null;
     if (this.socket) {
       const s = this.socket;
       this.socket = null;
@@ -496,6 +535,13 @@ var MessagingController = class {
               this.setConnection("offline");
               break;
             }
+            if (err instanceof MessagingApiError && err.rateLimited) {
+              m.state = "queued";
+              this.lastError = err.message;
+              this.scheduleOutboxRetry(err.retryAfterMs);
+              this.emit();
+              break;
+            }
             m.state = "failed";
             this.lastError = err.message;
           }
@@ -510,8 +556,18 @@ var MessagingController = class {
     })();
     return this.flushing;
   }
+  scheduleOutboxRetry(waitMs) {
+    if (this.stopped || this.outboxRetryHandle !== null) return;
+    this.outboxRetryHandle = this.timers.setTimeout(() => {
+      this.outboxRetryHandle = null;
+      void this.flushOutbox();
+    }, Math.max(1e3, waitMs ?? DEFAULT_RATE_LIMIT_WAIT_MS));
+  }
   // ---- receiving / sync ------------------------------------------------------
-  /** Pulls everything after the stored cursor, merges it idempotently, then sends pending outbox and receipts. */
+  /**
+   * Pulls everything after the stored cursor, merges it idempotently, refreshes the group invitations, then sends
+   * pending outbox and receipts.
+   */
   async syncNow() {
     try {
       if (this.encryptionMode !== "off") await this.deviceIdentity();
@@ -531,6 +587,8 @@ var MessagingController = class {
       await this.persist();
       return;
     }
+    await this.loadInvitations();
+    await this.refreshPendingMembers();
     this.emit();
     await this.persist();
     await this.flushOutbox();
@@ -567,16 +625,34 @@ var MessagingController = class {
     for (const sc of list) {
       const id = sc.isGroup ? sc.conversationId : this.directKey(sc.otherAvatarId);
       const existing = this.conversations.get(id);
+      const pending = existing?.pendingParticipantIds?.filter((p) => !(sc.participantIds ?? []).includes(p));
       this.conversations.set(id, {
         id,
         isGroup: !!sc.isGroup,
         title: sc.title,
         otherAvatarId: sc.otherAvatarId || void 0,
         participantIds: sc.participantIds,
+        pendingParticipantIds: pending,
         unreadCount: sc.unreadCount,
         lastActivity: sc.lastActivity,
         lastMessage: this.byConversation.get(id)?.slice(-1)[0] ?? existing?.lastMessage
       });
+    }
+  }
+  /**
+   * While a group you created has people who have not answered, reads the groups again: that is the only place a
+   * decline shows up. A failure keeps the previous lists and sets `lastError`.
+   */
+  async refreshPendingMembers() {
+    if (!Array.from(this.conversations.values()).some((c) => c.pendingParticipantIds?.length)) return;
+    try {
+      const groups = await this.withAuth(() => this.api.groups());
+      for (const g of groups) {
+        const c = this.conversations.get(g.id);
+        if (c) this.conversations.set(g.id, { ...c, participantIds: g.participantIds, pendingParticipantIds: g.pendingParticipantIds ?? [] });
+      }
+    } catch (e) {
+      this.lastError = `Group members could not be refreshed: ${e.message}`;
     }
   }
   mergeServerMessage(sm) {
@@ -749,29 +825,129 @@ var MessagingController = class {
     await this.persist();
   }
   // ---- groups ------------------------------------------------------------------
+  /**
+   * Creates a group. You are its only member at first: everyone in `participantIds` is invited, and the returned
+   * conversation lists them in `pendingParticipantIds` until each accepts (only then do they receive the group).
+   * Can be refused with HTTP 429 (`MESSAGE_RATE_LIMITED`) when the daily invitation limit is reached.
+   */
   async createGroup(title, participantIds) {
-    const group = await this.api.createGroup(title, participantIds);
+    const group = await this.withAuth(() => this.api.createGroup(title, participantIds));
+    const convo = this.storeGroup(group);
+    this.emit();
+    await this.persist();
+    return convo;
+  }
+  /** Invites more people to a group you created. They are in `pendingParticipantIds` until they accept. */
+  async addGroupMembers(conversationId, avatarIds) {
+    const group = await this.withAuth(() => this.api.addGroupMembers(conversationId, avatarIds));
+    const convo = this.storeGroup({ ...group, id: group.id || conversationId });
+    this.emit();
+    await this.persist();
+    return convo;
+  }
+  /**
+   * Reads the group invitations waiting for this avatar. There is no push event for a new invitation, so this runs on
+   * start and on every sync (including after a reconnect); call it too when the person opens the conversation list.
+   * A failure keeps the previous list and sets `lastError`; it never empties the list.
+   */
+  refreshInvitations() {
+    if (this.invitationsLoading) return this.invitationsLoading;
+    this.invitationsLoading = (async () => {
+      try {
+        await this.loadInvitations();
+        this.emit();
+        if (this.loaded) await this.persist();
+      } finally {
+        this.invitationsLoading = null;
+      }
+    })();
+    return this.invitationsLoading;
+  }
+  async loadInvitations() {
+    const answersBefore = this.invitationAnswers;
+    try {
+      const list = await this.withAuth(() => this.api.groupInvitations());
+      if (!Array.isArray(list)) throw new Error("The server did not return a list of invitations.");
+      this.invitations = list.filter((i) => (this.answeredAt.get(i.conversationId) ?? -1) <= answersBefore).map((i) => ({ conversationId: i.conversationId, title: i.title, invitedByAvatarId: i.invitedByAvatarId }));
+      this.invitationsFetched = true;
+    } catch (e) {
+      if (e instanceof MessagingApiError && e.network) this.setConnection("offline");
+      this.lastError = `Group invitations could not be loaded: ${e.message}`;
+    }
+  }
+  /**
+   * Accepts a group invitation: you become a member, the group joins the conversation list with the messages sent to
+   * it so far, and the invitation is removed. Rejects (and sets `lastError`) when the server refuses; an invitation
+   * the server no longer has (`GROUP_INVITATION_NOT_FOUND`) is removed from the list too.
+   */
+  async acceptInvitation(conversationId) {
+    let group;
+    try {
+      group = await this.withAuth(() => this.api.acceptGroupInvitation(conversationId));
+    } catch (e) {
+      await this.invitationAnswerFailed(conversationId, e);
+      throw e;
+    }
+    this.removeInvitation(conversationId);
+    const id = this.storeGroup({ ...group, id: group.id || conversationId }).id;
+    await this.loadGroupHistory(id);
+    this.emit();
+    await this.persist();
+    await this.flushReceipts();
+    return this.conversations.get(id);
+  }
+  /** Declines a group invitation and removes it. Rejects (and sets `lastError`) like `acceptInvitation`. */
+  async declineInvitation(conversationId) {
+    try {
+      await this.withAuth(() => this.api.declineGroupInvitation(conversationId));
+    } catch (e) {
+      await this.invitationAnswerFailed(conversationId, e);
+      throw e;
+    }
+    this.removeInvitation(conversationId);
+    this.emit();
+    await this.persist();
+  }
+  async invitationAnswerFailed(conversationId, e) {
+    this.lastError = e.message;
+    if (e instanceof MessagingApiError && e.code === GROUP_INVITATION_NOT_FOUND) {
+      this.removeInvitation(conversationId);
+      await this.persist();
+    }
+    this.emit();
+  }
+  removeInvitation(conversationId) {
+    this.answeredAt.set(conversationId, ++this.invitationAnswers);
+    this.invitations = this.invitations.filter((i) => i.conversationId !== conversationId);
+  }
+  /** Messages sent before this avatar joined are not in its sync feed: read them from the group's history. */
+  async loadGroupHistory(conversationId) {
+    try {
+      for (let offset = 0; offset < MAX_STORED_MESSAGES_PER_CONVERSATION; offset += GROUP_HISTORY_PAGE) {
+        const page = await this.withAuth(() => this.api.groupMessages(conversationId, GROUP_HISTORY_PAGE, offset));
+        for (const sm of page) {
+          this.mergeServerMessage(await this.unseal({ ...sm, conversationId: sm.conversationId || conversationId, messageType: sm.messageType ?? "Group" }));
+        }
+        if (page.length < GROUP_HISTORY_PAGE) break;
+      }
+    } catch (e) {
+      this.lastError = `You joined the group, but its earlier messages could not be loaded: ${e.message}`;
+    }
+  }
+  storeGroup(group) {
+    const existing = this.conversations.get(group.id);
     const convo = {
       id: group.id,
       isGroup: true,
       title: group.title,
       participantIds: group.participantIds,
-      unreadCount: 0,
-      lastActivity: group.createdAt
+      pendingParticipantIds: group.pendingParticipantIds ?? [],
+      unreadCount: existing?.unreadCount ?? 0,
+      lastActivity: existing?.lastActivity ?? group.lastActivity ?? group.createdAt,
+      lastMessage: existing?.lastMessage
     };
     this.conversations.set(convo.id, convo);
-    this.emit();
-    await this.persist();
     return convo;
-  }
-  async addGroupMembers(conversationId, avatarIds) {
-    const group = await this.api.addGroupMembers(conversationId, avatarIds);
-    const c = this.conversations.get(conversationId);
-    if (c) {
-      c.participantIds = group.participantIds;
-      this.emit();
-      await this.persist();
-    }
   }
   async leaveGroup(conversationId) {
     await this.api.leaveGroup(conversationId);
@@ -943,6 +1119,7 @@ var MessagingController = class {
     this.cursor = data.cursor;
     data.messages.forEach((m) => this.upsert(m));
     data.conversations.forEach((c) => this.conversations.set(c.id, c));
+    if (Array.isArray(data.invitations) && !this.invitationsFetched) this.invitations = data.invitations;
     this.pendingDelivered = new Set(data.pendingDelivered);
     this.pendingRead = new Set(data.pendingRead);
     this.messageIndex.forEach((m) => {
@@ -956,7 +1133,8 @@ var MessagingController = class {
       messages: Array.from(this.messageIndex.values()),
       conversations: Array.from(this.conversations.values()),
       pendingDelivered: Array.from(this.pendingDelivered),
-      pendingRead: Array.from(this.pendingRead)
+      pendingRead: Array.from(this.pendingRead),
+      invitations: this.invitations
     };
     const json = JSON.stringify(snapshot);
     this.persistChain = this.persistChain.then(() => this.storage.set(this.storageKey, json)).catch((e) => {
@@ -990,6 +1168,12 @@ display:flex;height:100%;min-height:320px;background:var(--oasis-chat-bg);color:
 .oasis-chat__item:hover,.oasis-chat__item[aria-selected=true]{background:var(--oasis-chat-bubble-other)}
 .oasis-chat__name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .oasis-chat__preview{color:var(--oasis-chat-muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oasis-chat__invites{border-bottom:1px solid var(--oasis-chat-border);padding:4px 0}
+.oasis-chat__invites-title{padding:4px 12px;font-size:12px;font-weight:600;color:var(--oasis-chat-muted)}
+.oasis-chat__invite{padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.oasis-chat__invite-actions{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+.oasis-chat__invite-actions button{padding:4px 10px}
+.oasis-chat__pending{padding:6px 12px;font-size:12px;color:var(--oasis-chat-muted);border-bottom:1px solid var(--oasis-chat-border)}
 .oasis-chat__badge{background:var(--oasis-chat-accent);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;align-self:center}
 .oasis-chat__new{padding:8px;display:flex;gap:6px;border-top:1px solid var(--oasis-chat-border)}
 .oasis-chat__thread{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
@@ -1046,6 +1230,10 @@ function tick(m) {
       return "";
   }
 }
+function waitingToAccept(c) {
+  const n = c?.isGroup ? (c.pendingParticipantIds ?? []).length : 0;
+  return n ? `Waiting for ${n} to accept` : "";
+}
 function createMessagingView(container, controller, options = {}) {
   const doc = container.ownerDocument;
   if (!doc.getElementById(STYLE_ID)) {
@@ -1063,9 +1251,14 @@ function createMessagingView(container, controller, options = {}) {
   const side = el(doc, "div", "oasis-chat__side");
   const banner = el(doc, "div", "oasis-chat__banner");
   banner.setAttribute("role", "status");
+  const invites = el(doc, "div", "oasis-chat__invites");
+  invites.setAttribute("role", "region");
+  invites.setAttribute("aria-label", "Group invitations");
   const list = el(doc, "ul", "oasis-chat__list");
   list.setAttribute("role", "listbox");
-  side.append(banner, list);
+  side.append(banner, invites, list);
+  const answering = /* @__PURE__ */ new Set();
+  let inviteProblem = "";
   if (options.allowNewConversations !== false) {
     const form = el(doc, "form", "oasis-chat__new");
     const idInput = el(doc, "input");
@@ -1106,6 +1299,7 @@ function createMessagingView(container, controller, options = {}) {
     selected = null;
     root.setAttribute("data-view", "list");
     render();
+    void controller.refreshInvitations();
   });
   const title = el(doc, "div", "oasis-chat__name");
   const verify = el(doc, "button", "oasis-chat__link oasis-chat__verify", "Verify");
@@ -1113,6 +1307,9 @@ function createMessagingView(container, controller, options = {}) {
   verify.setAttribute("aria-label", "Compare safety numbers");
   verify.hidden = true;
   header.append(back, title, verify);
+  const pendingNote = el(doc, "div", "oasis-chat__pending");
+  pendingNote.setAttribute("role", "status");
+  pendingNote.hidden = true;
   const safety = el(doc, "div", "oasis-chat__safety");
   safety.setAttribute("role", "dialog");
   safety.setAttribute("aria-label", "Safety numbers");
@@ -1131,7 +1328,7 @@ function createMessagingView(container, controller, options = {}) {
   const send = el(doc, "button", void 0, "Send");
   send.type = "submit";
   composer.append(input, send);
-  main.append(header, safety, thread, typing, composer);
+  main.append(header, pendingNote, safety, thread, typing, composer);
   root.append(side, main);
   container.appendChild(root);
   function convoOf(id) {
@@ -1258,9 +1455,62 @@ function createMessagingView(container, controller, options = {}) {
     const other = selected ? otherOf(selected) : null;
     if (other) void openSafety(other);
   });
+  async function answer(invitation, accept) {
+    const id = invitation.conversationId;
+    if (answering.has(id)) return;
+    answering.add(id);
+    inviteProblem = "";
+    render();
+    try {
+      if (accept) {
+        const joined = await controller.acceptInvitation(id);
+        answering.delete(id);
+        select(joined.id);
+      } else {
+        await controller.declineInvitation(id);
+      }
+    } catch (error) {
+      inviteProblem = error.message || "The invitation could not be answered.";
+    } finally {
+      answering.delete(id);
+      render();
+    }
+  }
+  function renderInvitations() {
+    invites.textContent = "";
+    invites.hidden = !state.invitations.length && !inviteProblem;
+    if (state.invitations.length) invites.appendChild(el(doc, "div", "oasis-chat__invites-title", "Invitations"));
+    for (const inv of state.invitations) {
+      const row = el(doc, "div", "oasis-chat__invite");
+      row.setAttribute("data-conversation-id", inv.conversationId);
+      const text2 = el(doc, "div");
+      text2.style.minWidth = "0";
+      const groupName = inv.title || "Group";
+      text2.append(el(doc, "div", "oasis-chat__name", groupName), el(doc, "div", "oasis-chat__preview", `Invited by ${name(inv.invitedByAvatarId)}`));
+      const actions = el(doc, "div", "oasis-chat__invite-actions");
+      const accept = el(doc, "button", "oasis-chat__accept", "Accept");
+      accept.type = "button";
+      accept.setAttribute("aria-label", `Accept the invitation to ${groupName}`);
+      const decline = el(doc, "button", "oasis-chat__link oasis-chat__decline", "Decline");
+      decline.type = "button";
+      decline.setAttribute("aria-label", `Decline the invitation to ${groupName}`);
+      accept.disabled = decline.disabled = answering.has(inv.conversationId);
+      accept.addEventListener("click", () => void answer(inv, true));
+      decline.addEventListener("click", () => void answer(inv, false));
+      actions.append(accept, decline);
+      row.append(text2, actions);
+      invites.appendChild(row);
+    }
+    if (inviteProblem) {
+      const problem = el(doc, "div", "oasis-chat__banner", inviteProblem);
+      problem.setAttribute("role", "alert");
+      invites.appendChild(problem);
+    }
+  }
   function render() {
     banner.hidden = state.connection === "online" && state.pendingCount === 0 && !state.authRequired;
     banner.textContent = state.authRequired ? `Your session expired \u2014 sign in again to send your ${state.pendingCount || ""} waiting message(s). Nothing is lost.` : state.connection === "online" ? `${state.pendingCount} message(s) sending\u2026` : state.connection === "connecting" ? "Connecting\u2026" : `Offline \u2014 messages are saved and will send when you reconnect${state.pendingCount ? ` (${state.pendingCount} waiting)` : ""}.`;
+    renderInvitations();
     list.textContent = "";
     if (!state.conversations.length && !selected) list.appendChild(el(doc, "li", "oasis-chat__empty", "No conversations yet."));
     for (const c of state.conversations) {
@@ -1270,7 +1520,7 @@ function createMessagingView(container, controller, options = {}) {
       li.tabIndex = 0;
       const text2 = el(doc, "div");
       text2.style.minWidth = "0";
-      text2.append(el(doc, "div", "oasis-chat__name", convoTitle(c.id)), el(doc, "div", "oasis-chat__preview", c.lastMessage?.content ?? ""));
+      text2.append(el(doc, "div", "oasis-chat__name", convoTitle(c.id)), el(doc, "div", "oasis-chat__preview", c.lastMessage?.content ?? waitingToAccept(c)));
       li.appendChild(text2);
       if (c.unreadCount > 0) li.appendChild(el(doc, "span", "oasis-chat__badge", String(c.unreadCount)));
       li.addEventListener("click", () => select(c.id));
@@ -1286,10 +1536,15 @@ function createMessagingView(container, controller, options = {}) {
     typing.hidden = !has;
     if (!has) {
       safety.hidden = true;
+      pendingNote.hidden = true;
       return;
     }
     verify.hidden = !safetyEnabled || !otherOf(selected);
     title.textContent = convoTitle(selected);
+    const open = convoOf(selected);
+    const waiting = waitingToAccept(open);
+    pendingNote.hidden = !waiting;
+    pendingNote.textContent = waiting ? `${waiting}: ${(open?.pendingParticipantIds ?? []).map(name).join(", ")}. Invited people join the group when they accept.` : "";
     const msgs = state.messages[selected] ?? [];
     const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 60;
     thread.textContent = "";
@@ -1322,6 +1577,7 @@ function createMessagingView(container, controller, options = {}) {
     render();
     if (selected && (s.messages[selected] ?? []).some((m) => !m.isOwn && m.state !== "read")) void controller.markConversationRead(selected);
   });
+  if (state.connection !== "offline") void controller.refreshInvitations();
   return {
     select,
     refresh: render,
@@ -1401,6 +1657,8 @@ async function disablePush(api, registration) {
 export {
   BrowserStorage,
   E2E_PREFIX,
+  GROUP_INVITATION_NOT_FOUND,
+  MESSAGE_RATE_LIMITED,
   MemoryStorage,
   MessagingApi,
   MessagingApiError,
@@ -1419,5 +1677,6 @@ export {
   pathSegment,
   safetyNumber,
   tick,
-  vapidKeyToBytes
+  vapidKeyToBytes,
+  waitingToAccept
 };

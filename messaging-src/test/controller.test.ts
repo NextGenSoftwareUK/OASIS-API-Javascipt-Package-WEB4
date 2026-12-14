@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { MessagingController } from '../controller';
 import { MemoryStorage } from '../storage';
 import type { ServerMessage } from '../types';
+import { GROUP_INVITATION_NOT_FOUND, MessagingApiError } from '../api';
 import { FakeApi, FakeSocket, asApi, makeTimers, settle } from './fakes';
 
 const ME = 'me';
@@ -334,4 +335,211 @@ test('a failed refresh leaves the message queued and requires sign-in', async ()
   await settle();
   assert.equal(c.getState().messages['direct:bob'][0].state, 'queued');
   assert.equal(c.getState().authRequired, true);
+});
+
+// ---- group invitations (consent) ------------------------------------------------
+
+const CAROL = 'carol';
+const invite = (conversationId: string, title: string, by = BOB) => ({ conversationId, title, invitedByAvatarId: by });
+
+test('start reads the waiting invitations; sync, network-back and refreshInvitations read them again', async () => {
+  const { api, make } = setup();
+  api.invitations = [invite('g9', 'Crew')];
+  const c = make();
+  await c.start();
+  assert.deepEqual(c.getState().invitations, [invite('g9', 'Crew')]);
+  assert.equal(api.invitationCalls, 1);
+
+  api.invitations.push(invite('g10', 'Book club', CAROL));
+  await c.syncNow();
+  assert.equal(c.getState().invitations.length, 2);
+  await c.onNetworkRestored();
+  await c.refreshInvitations();
+  assert.equal(api.invitationCalls, 4);
+
+  api.invitations = [];
+  await c.refreshInvitations();
+  assert.deepEqual(c.getState().invitations, []);
+});
+
+test('a reconnect reads the invitations that arrived while the socket was down', async () => {
+  const { api, sockets, t, make } = setup({ realtime: true });
+  const c = make();
+  await c.start(); await settle();
+  sockets[0].open(); await settle();
+  assert.deepEqual(c.getState().invitations, []);
+
+  sockets[0].drop();
+  api.invitations = [invite('g9', 'Crew')];
+  t.fireNext(); await settle();
+  sockets[1].open(); await settle();
+  assert.deepEqual(c.getState().invitations, [invite('g9', 'Crew')]);
+});
+
+test('a failed invitation load keeps the previous list and sets lastError', async () => {
+  const { api, make } = setup();
+  api.invitations = [invite('g9', 'Crew')];
+  const c = make();
+  await c.start();
+
+  api.invitationsError = 'Storage unavailable';
+  await c.refreshInvitations();
+  assert.deepEqual(c.getState().invitations, [invite('g9', 'Crew')]);
+  assert.match(c.getState().lastError!, /invitations could not be loaded: Storage unavailable/);
+
+  api.invitationsError = null;
+  api.online = false;
+  await c.refreshInvitations();
+  assert.deepEqual(c.getState().invitations, [invite('g9', 'Crew')]);
+  assert.equal(c.getState().connection, 'offline');
+  assert.match(c.getState().lastError!, /invitations could not be loaded/);
+});
+
+test('stored invitations are shown offline until the server is reachable', async () => {
+  const { api, make } = setup();
+  api.invitations = [invite('g9', 'Crew')];
+  const first = make();
+  await first.start();
+  first.stop();
+
+  api.online = false;
+  const second = make();
+  await second.start();
+  assert.deepEqual(second.getState().invitations, [invite('g9', 'Crew')]);
+});
+
+test('accepting joins the group with its earlier messages, removes the invitation and persists', async () => {
+  const { api, storage, make } = setup();
+  api.invitations = [invite('g9', 'Crew')];
+  const history = Array.from({ length: 120 }, (_, i) =>
+    srv(`h${i}`, BOB, '00000000-0000-0000-0000-000000000000', `before you joined ${i}`, `2026-01-03T00:${String(Math.floor(i / 60)).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}Z`, { messageType: 1, conversationId: 'g9' }));
+  api.groupHistory.set('g9', history);
+  const c = make();
+  await c.start();
+
+  const joined = await c.acceptInvitation('g9');
+  assert.equal(joined.id, 'g9');
+  assert.equal(joined.isGroup, true);
+  assert.equal(joined.title, 'Crew');
+  assert.deepEqual(joined.participantIds, [BOB, ME]);
+  assert.deepEqual(api.answered, [{ conversationId: 'g9', accepted: true }]);
+  assert.deepEqual(api.groupMessageCalls.map(p => p.offset), [0, 100]);
+  const state = c.getState();
+  assert.deepEqual(state.invitations, []);
+  assert.equal(state.messages['g9'].length, 120);
+  assert.equal(state.conversations.find(x => x.id === 'g9')!.unreadCount, 120);
+  assert.equal(api.delivered.flat().length, 120);
+
+  const raw = JSON.parse((await storage.get(`oasis.messaging.${ME}.v1`))!);
+  assert.deepEqual(raw.invitations, []);
+  assert.ok(raw.conversations.some((x: any) => x.id === 'g9' && x.title === 'Crew'));
+});
+
+test('declining removes the invitation and the group never appears', async () => {
+  const { api, make } = setup();
+  api.invitations = [invite('g9', 'Crew'), invite('g10', 'Book club', CAROL)];
+  const c = make();
+  await c.start();
+  await c.declineInvitation('g9');
+  assert.deepEqual(c.getState().invitations, [invite('g10', 'Book club', CAROL)]);
+  assert.equal(c.getState().conversations.some(x => x.id === 'g9'), false);
+  assert.deepEqual(api.answered, [{ conversationId: 'g9', accepted: false }]);
+  await c.syncNow();
+  assert.deepEqual(c.getState().invitations, [invite('g10', 'Book club', CAROL)]);
+});
+
+test('an invitation the server no longer has is removed; other failures keep it; both reject and set lastError', async () => {
+  const { api, make } = setup();
+  api.invitations = [invite('g9', 'Crew'), invite('g10', 'Book club')];
+  const c = make();
+  await c.start();
+
+  api.online = false;
+  await assert.rejects(c.acceptInvitation('g10'), (e: MessagingApiError) => e.network);
+  assert.equal(c.getState().invitations.length, 2);
+  api.online = true;
+
+  api.invitations = api.invitations.filter(i => i.conversationId !== 'g9'); // answered on another device
+  await assert.rejects(c.acceptInvitation('g9'), (e: MessagingApiError) => e.code === GROUP_INVITATION_NOT_FOUND);
+  assert.deepEqual(c.getState().invitations, [invite('g10', 'Book club')]);
+  assert.match(c.getState().lastError!, /no waiting invitation/);
+  assert.equal(c.getState().conversations.some(x => x.id === 'g9'), false);
+
+  api.invitations = [];
+  await assert.rejects(c.declineInvitation('g10'), (e: MessagingApiError) => e.code === GROUP_INVITATION_NOT_FOUND);
+  assert.deepEqual(c.getState().invitations, []);
+});
+
+test('an invitation answered while a refresh is in flight does not come back', async () => {
+  const { api, make } = setup();
+  api.invitations = [invite('g9', 'Crew')];
+  const c = make();
+  await c.start();
+  let release!: () => void;
+  const gate = new Promise<void>(r => { release = r; });
+  const read = api.groupInvitations.bind(api);
+  api.groupInvitations = async () => { const list = await read(); await gate; return list; };
+
+  const refreshing = c.refreshInvitations();
+  await settle();
+  await c.declineInvitation('g9');
+  release();
+  await refreshing;
+  assert.deepEqual(c.getState().invitations, []);
+});
+
+test('a group you create lists the invited people as pending until they accept or decline', async () => {
+  const { api, make } = setup();
+  const c = make();
+  await c.start();
+  const g = await c.createGroup('Crew', [BOB, CAROL]);
+  assert.deepEqual(g.participantIds, [ME]);
+  assert.deepEqual(g.pendingParticipantIds, [BOB, CAROL]);
+
+  const added = await c.addGroupMembers('g1', ['dave']);
+  assert.deepEqual(added.pendingParticipantIds, [BOB, CAROL, 'dave']);
+
+  // Bob accepts, Carol declines: the conversation list shows Bob as a member, the group list shows who is left.
+  api.groupList[0] = { ...api.groupList[0], participantIds: [ME, BOB], pendingParticipantIds: ['dave'] };
+  api.conversationList = [{ conversationId: 'g1', isGroup: true, title: 'Crew', unreadCount: 0, lastActivity: '2026-01-02T00:00:00Z', participantIds: [ME, BOB] }];
+  await c.syncNow();
+  const after = c.getState().conversations.find(x => x.id === 'g1')!;
+  assert.deepEqual(after.participantIds, [ME, BOB]);
+  assert.deepEqual(after.pendingParticipantIds, ['dave']);
+});
+
+test('a rate-limited send stays queued in order and goes out after Retry-After', async () => {
+  const { api, t, make } = setup();
+  const c = make();
+  await c.start();
+  api.rateLimitSeconds = 30;
+  await c.sendDirect(BOB, 'one');
+  await new Promise(r => setTimeout(r, 2));
+  await c.sendDirect(BOB, 'two');
+  await settle();
+  // Neither is failed: the first is queued behind the limit and the second waits behind it, as when offline.
+  assert.deepEqual(c.getState().messages['direct:bob'].map(m => m.state), ['queued', 'sending']);
+  assert.equal(c.getState().pendingCount, 2);
+  assert.equal(api.sent.length, 0);
+  assert.match(c.getState().lastError!, /Too many messages/);
+  assert.equal(t.pending.filter(p => p.alive).length, 1);
+  assert.equal(t.pending.find(p => p.alive)!.ms, 30_000);
+
+  api.rateLimitSeconds = null;
+  t.fireNext();
+  await settle();
+  assert.deepEqual(api.sent.map(s => s.content), ['one', 'two']);
+  assert.deepEqual(c.getState().messages['direct:bob'].map(m => m.state), ['sent', 'sent']);
+});
+
+test('stop() cancels a pending rate-limit retry', async () => {
+  const { api, t, make } = setup();
+  const c = make();
+  await c.start();
+  api.rateLimitSeconds = 5;
+  await c.sendDirect(BOB, 'later');
+  await settle();
+  assert.equal(t.pending.filter(p => p.alive).length, 1);
+  c.stop();
+  assert.equal(t.pending.filter(p => p.alive).length, 0);
 });

@@ -1,18 +1,41 @@
 import type { PushSubscriptionRecord, PushSubscriptionRequest, PushVapidKey, GroupInvitation, ServerConversation, ServerGroup, ServerMessage, SendRequest, SyncPage } from './types';
 
+/** `errorCode` the server sets when a send or a group invitation is over the avatar's limit (HTTP 429). */
+export const MESSAGE_RATE_LIMITED = 'MESSAGE_RATE_LIMITED';
+/** `errorCode` the server sets when there is no waiting invitation to accept or decline. */
+export const GROUP_INVITATION_NOT_FOUND = 'GROUP_INVITATION_NOT_FOUND';
+
 export class MessagingApiError extends Error {
   /** True when the request never reached the server (offline, DNS, timeout). Retry later. */
   readonly network: boolean;
   readonly status?: number;
   /** 401/403: the token is missing or expired. Not a rejection of the request; refresh the session and retry. */
   readonly auth: boolean;
-  constructor(message: string, opts: { network: boolean; status?: number; auth?: boolean }) {
+  /** The server's `errorCode`, when it sent one (for example `MESSAGE_RATE_LIMITED` or `GROUP_INVITATION_NOT_FOUND`). */
+  readonly code?: string;
+  /** From the `Retry-After` header: how long the server asked the client to wait, in milliseconds. */
+  readonly retryAfterMs?: number;
+  constructor(message: string, opts: { network: boolean; status?: number; auth?: boolean; code?: string; retryAfterMs?: number }) {
     super(message);
     this.name = 'MessagingApiError';
     this.network = opts.network;
     this.status = opts.status;
     this.auth = opts.auth === true;
+    this.code = opts.code;
+    this.retryAfterMs = opts.retryAfterMs;
   }
+
+  /** HTTP 429: a send or invitation limit was reached. Not a rejection of the content; try again after `retryAfterMs`. */
+  get rateLimited(): boolean { return this.status === 429 || this.code === MESSAGE_RATE_LIMITED; }
+}
+
+/** Reads `Retry-After` (seconds or an HTTP date) as milliseconds from now. */
+function readRetryAfter(response: Response): number | undefined {
+  const raw = response.headers?.get?.('Retry-After')?.trim();
+  if (!raw) return undefined;
+  if (/^\d+$/.test(raw)) return Number(raw) * 1000;
+  const at = Date.parse(raw);
+  return Number.isNaN(at) ? undefined : Math.max(0, at - Date.now());
 }
 
 /**
@@ -43,7 +66,7 @@ export interface MessagingApiOptions {
   fetch?: typeof fetch;
 }
 
-interface OASISResultEnvelope<T> { result: T; isError?: boolean; message?: string }
+interface OASISResultEnvelope<T> { result: T; isError?: boolean; message?: string; errorCode?: string }
 
 /** Typed client for the hosted `api/messaging` endpoints. */
 export class MessagingApi {
@@ -83,7 +106,9 @@ export class MessagingApi {
     let envelope: OASISResultEnvelope<T> | null = null;
     try { envelope = (await response.json()) as OASISResultEnvelope<T>; } catch { /* non-JSON error body */ }
     if (!response.ok || !envelope || envelope.isError) {
-      throw new MessagingApiError(envelope?.message || `Request failed (${response.status})`, { network: false, status: response.status });
+      throw new MessagingApiError(envelope?.message || `Request failed (${response.status})`, {
+        network: false, status: response.status, code: envelope?.errorCode || undefined, retryAfterMs: readRetryAfter(response)
+      });
     }
     return envelope.result;
   }
@@ -105,8 +130,11 @@ export class MessagingApi {
   createGroup(title: string, participantIds: string[]): Promise<ServerGroup> { return this.call('POST', 'groups', { title, participantIds }); }
   groups(): Promise<ServerGroup[]> { return this.call('GET', 'groups'); }
   async addGroupMembers(conversationId: string, avatarIds: string[]): Promise<ServerGroup> { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/members`, avatarIds); }
+  /** Groups this avatar is invited to and has not answered (newest 200): title and inviter only. */
   groupInvitations(): Promise<GroupInvitation[]> { return this.call('GET', 'groups/invitations'); }
+  /** Joins the group. Fails with `GROUP_INVITATION_NOT_FOUND` when there is no waiting invitation. */
   async acceptGroupInvitation(conversationId: string): Promise<ServerGroup> { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/accept`); }
+  /** Refuses the invitation; the group stays closed to this avatar. Fails with `GROUP_INVITATION_NOT_FOUND` when there is none. */
   async declineGroupInvitation(conversationId: string): Promise<boolean> { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/decline`); }
   async leaveGroup(conversationId: string): Promise<boolean> { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/leave`); }
   async groupMessages(conversationId: string, limit = 50, offset = 0): Promise<ServerMessage[]> {

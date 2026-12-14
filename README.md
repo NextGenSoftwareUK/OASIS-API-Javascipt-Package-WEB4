@@ -397,6 +397,12 @@ createMessagingView(document.getElementById('chat'), chat, { theme: 'dark' });
 Sends are idempotent by client-generated id, so retries never duplicate; a server cursor catches up after any
 disconnect. Framework wrappers ship in `@oasisomniverse/react|vue|angular|svelte|nextjs|js`.
 
+Groups are joined by consent: `chat.createGroup(title, avatarIds)` invites people, and each joins when they accept
+(until then they are in the group's `pendingParticipantIds`). `chat.getState().invitations` lists the groups you are
+invited to; it is read on start, on every sync and with `chat.refreshInvitations()`. Answer with
+`chat.acceptInvitation(conversationId)` or `chat.declineInvitation(conversationId)`. `createMessagingView` shows the
+invitations with Accept and Decline buttons above the conversation list.
+
 End-to-end encryption and device-key safety numbers: [messaging encryption](docs/messaging-encryption.md).
 
 Generated scalar body parameters and mixed query/body calls are documented in [body binding](docs/body-binding.md). Source-only qualification is distinct from npm publication and hosted acceptance.

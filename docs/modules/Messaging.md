@@ -15,6 +15,30 @@ other fields become query parameters. See [body binding](../body-binding.md).
 
 - sendMessageToAvatar: args.content is the JSON body value; other non-route fields are query parameters.
 
+## Group invitations and send limits
+
+A group is joined by consent. `createGroup({ title, participantIds })` makes the caller the group's only member and
+invites everyone else: the result lists accepted members in `participantIds` and, for the creator only, the invited
+people in `pendingParticipantIds`. `addGroupMembers` (a JSON array of avatar ids) invites in the same way.
+An invited avatar sees nothing of the group (no listing, no messages, no real-time events) until it accepts.
+
+- `groupInvitations()` returns the waiting invitations (newest 200), each `{ conversationId, title, invitedByAvatarId }`.
+- `acceptGroupInvitation({ conversationId })` makes the caller a member and returns the group;
+  `declineGroupInvitation({ conversationId })` refuses it. With no waiting invitation both fail with
+  `errorCode` `GROUP_INVITATION_NOT_FOUND`.
+- No real-time event announces an invitation: read them on start, after a reconnect and when the person opens the
+  conversation list.
+- A send, `createGroup` or `addGroupMembers` past the avatar's limit is refused with HTTP 429, `errorCode`
+  `MESSAGE_RATE_LIMITED` and a `Retry-After` header (seconds).
+- `conversations({ limit, offset })` pages the conversation list (`limit` up to 200, default 100).
+
+The messaging engine in `@oasisomniverse/web4-api/messaging` handles all of this: `MessagingController` keeps
+`state.invitations` current (on start, on every sync and with `refreshInvitations()`), `acceptInvitation(id)` joins
+the group with the messages sent to it so far, `declineInvitation(id)` refuses it, a group you created keeps
+`pendingParticipantIds` until each person answers, and a rate-limited send stays queued and goes out after
+`Retry-After`. `createMessagingView` shows an Invitations section (Accept, Decline) above the conversation list and
+"Waiting for N to accept" on groups you created.
+
 ## Methods
 
 | Method | HTTP | Route | Route params |

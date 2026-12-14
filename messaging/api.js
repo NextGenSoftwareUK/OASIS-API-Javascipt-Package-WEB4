@@ -1,7 +1,11 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.MessagingApi = exports.MessagingApiError = void 0;
+exports.MessagingApi = exports.MessagingApiError = exports.GROUP_INVITATION_NOT_FOUND = exports.MESSAGE_RATE_LIMITED = void 0;
 exports.pathSegment = pathSegment;
+/** `errorCode` the server sets when a send or a group invitation is over the avatar's limit (HTTP 429). */
+exports.MESSAGE_RATE_LIMITED = 'MESSAGE_RATE_LIMITED';
+/** `errorCode` the server sets when there is no waiting invitation to accept or decline. */
+exports.GROUP_INVITATION_NOT_FOUND = 'GROUP_INVITATION_NOT_FOUND';
 class MessagingApiError extends Error {
     constructor(message, opts) {
         super(message);
@@ -9,9 +13,23 @@ class MessagingApiError extends Error {
         this.network = opts.network;
         this.status = opts.status;
         this.auth = opts.auth === true;
+        this.code = opts.code;
+        this.retryAfterMs = opts.retryAfterMs;
     }
+    /** HTTP 429: a send or invitation limit was reached. Not a rejection of the content; try again after `retryAfterMs`. */
+    get rateLimited() { return this.status === 429 || this.code === exports.MESSAGE_RATE_LIMITED; }
 }
 exports.MessagingApiError = MessagingApiError;
+/** Reads `Retry-After` (seconds or an HTTP date) as milliseconds from now. */
+function readRetryAfter(response) {
+    const raw = response.headers?.get?.('Retry-After')?.trim();
+    if (!raw)
+        return undefined;
+    if (/^\d+$/.test(raw))
+        return Number(raw) * 1000;
+    const at = Date.parse(raw);
+    return Number.isNaN(at) ? undefined : Math.max(0, at - Date.now());
+}
 /**
  * Encodes one id for use as a path segment. Refuses empty, "." and ".." (which the URL parser would
  * collapse, moving the request up a route) and any id that contains "/" or "\\" once decoded.
@@ -75,7 +93,9 @@ class MessagingApi {
         }
         catch { /* non-JSON error body */ }
         if (!response.ok || !envelope || envelope.isError) {
-            throw new MessagingApiError(envelope?.message || `Request failed (${response.status})`, { network: false, status: response.status });
+            throw new MessagingApiError(envelope?.message || `Request failed (${response.status})`, {
+                network: false, status: response.status, code: envelope?.errorCode || undefined, retryAfterMs: readRetryAfter(response)
+            });
         }
         return envelope.result;
     }
@@ -94,8 +114,11 @@ class MessagingApi {
     createGroup(title, participantIds) { return this.call('POST', 'groups', { title, participantIds }); }
     groups() { return this.call('GET', 'groups'); }
     async addGroupMembers(conversationId, avatarIds) { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/members`, avatarIds); }
+    /** Groups this avatar is invited to and has not answered (newest 200): title and inviter only. */
     groupInvitations() { return this.call('GET', 'groups/invitations'); }
+    /** Joins the group. Fails with `GROUP_INVITATION_NOT_FOUND` when there is no waiting invitation. */
     async acceptGroupInvitation(conversationId) { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/accept`); }
+    /** Refuses the invitation; the group stays closed to this avatar. Fails with `GROUP_INVITATION_NOT_FOUND` when there is none. */
     async declineGroupInvitation(conversationId) { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/decline`); }
     async leaveGroup(conversationId) { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/leave`); }
     async groupMessages(conversationId, limit = 50, offset = 0) {

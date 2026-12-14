@@ -1,9 +1,9 @@
 import { decryptContent, deviceKeyFingerprint, encryptContent, generateDeviceIdentity, isEncrypted, safetyNumber, type DeviceIdentity, type DevicePublicKey } from './crypto';
-import { MessagingApi, MessagingApiError } from './api';
+import { GROUP_INVITATION_NOT_FOUND, MessagingApi, MessagingApiError } from './api';
 import { newId } from './ids';
 import { MemoryStorage, type MessagingStorage } from './storage';
 import type {
-  ChatMessage, ConnectionStatus, Conversation, MessagingState, MessageState,
+  ChatMessage, ConnectionStatus, Conversation, GroupInvitation, MessagingState, MessageState,
   RealtimeEvent, ServerConversation, ServerGroup, ServerMessage
 } from './types';
 
@@ -48,6 +48,9 @@ const RANK: Record<MessageState, number> = { sending: 0, queued: 1, sent: 2, del
 const TYPING_TTL_MS = 4000;
 const TYPING_SEND_INTERVAL_MS = 1500;
 const MAX_STORED_MESSAGES_PER_CONVERSATION = 500;
+const GROUP_HISTORY_PAGE = 100;
+/** Wait before retrying the outbox after a 429 that carried no Retry-After. */
+const DEFAULT_RATE_LIMIT_WAIT_MS = 60_000;
 
 interface Persisted {
   v: 1;
@@ -56,6 +59,8 @@ interface Persisted {
   conversations: Conversation[];
   pendingDelivered: string[];
   pendingRead: string[];
+  /** Added after v1 shipped; older snapshots have none. */
+  invitations?: GroupInvitation[];
 }
 
 /**
@@ -88,11 +93,21 @@ export class MessagingController {
   private reconnectAttempt = 0;
   private reconnectHandle: any = null;
   private started = false;
+  /** Set once the stored snapshot has been read; saving before then would overwrite it. */
+  private loaded = false;
   private stopped = false;
   private flushing: Promise<void> | null = null;
   private persistChain: Promise<void> = Promise.resolve();
   private cached: MessagingState | null = null;
   private identity: Promise<DeviceIdentity> | null = null;
+  private invitations: GroupInvitation[] = [];
+  /** True once this session has read the invitations from the server, so a stored copy no longer applies. */
+  private invitationsFetched = false;
+  private invitationsLoading: Promise<void> | null = null;
+  /** Counts local answers to invitations, so a list fetched before an answer does not bring the answered one back. */
+  private invitationAnswers = 0;
+  private answeredAt = new Map<string, number>();
+  private outboxRetryHandle: any = null;
 
   constructor(options: MessagingControllerOptions) {
     this.options = options;
@@ -130,7 +145,8 @@ export class MessagingController {
     this.cached = {
       connection: this.connection,
       conversations: Array.from(this.conversations.values()).sort((a, b) => b.lastActivity.localeCompare(a.lastActivity)),
-      messages, typing, pendingCount: pending, lastError: this.lastError, authRequired: this.authRequired
+      messages, typing, pendingCount: pending, invitations: this.invitations.slice(),
+      lastError: this.lastError, authRequired: this.authRequired
     };
     return this.cached;
   }
@@ -149,6 +165,7 @@ export class MessagingController {
     this.started = true;
     this.stopped = false;
     await this.load();
+    this.loaded = true;
     this.emit();
     await this.syncNow();
     if (this.options.realtime !== false) this.connectRealtime();
@@ -159,6 +176,8 @@ export class MessagingController {
     this.started = false;
     if (this.reconnectHandle !== null) this.timers.clearTimeout(this.reconnectHandle);
     this.reconnectHandle = null;
+    if (this.outboxRetryHandle !== null) this.timers.clearTimeout(this.outboxRetryHandle);
+    this.outboxRetryHandle = null;
     if (this.socket) { const s = this.socket; this.socket = null; s.onclose = null; try { s.close(); } catch { /* already closed */ } }
     this.connection = 'offline';
     this.emit();
@@ -251,6 +270,15 @@ export class MessagingController {
               this.setConnection('offline');
               break;
             }
+            if (err instanceof MessagingApiError && err.rateLimited) {
+              // The avatar's send limit, not a rejection of this message: keep it (and the rest) queued in order and
+              // try again when the server says it may.
+              m.state = 'queued';
+              this.lastError = err.message;
+              this.scheduleOutboxRetry(err.retryAfterMs);
+              this.emit();
+              break;
+            }
             m.state = 'failed';
             this.lastError = err.message;
           }
@@ -266,9 +294,20 @@ export class MessagingController {
     return this.flushing;
   }
 
+  private scheduleOutboxRetry(waitMs: number | undefined) {
+    if (this.stopped || this.outboxRetryHandle !== null) return;
+    this.outboxRetryHandle = this.timers.setTimeout(() => {
+      this.outboxRetryHandle = null;
+      void this.flushOutbox();
+    }, Math.max(1000, waitMs ?? DEFAULT_RATE_LIMIT_WAIT_MS));
+  }
+
   // ---- receiving / sync ------------------------------------------------------
 
-  /** Pulls everything after the stored cursor, merges it idempotently, then sends pending outbox and receipts. */
+  /**
+   * Pulls everything after the stored cursor, merges it idempotently, refreshes the group invitations, then sends
+   * pending outbox and receipts.
+   */
   async syncNow(): Promise<void> {
     try {
       if (this.encryptionMode !== 'off') await this.deviceIdentity();
@@ -288,6 +327,10 @@ export class MessagingController {
       await this.persist();
       return;
     }
+    // No push event announces an invitation or an answer to one, so every sync (start, reconnect, network back)
+    // reads them.
+    await this.loadInvitations();
+    await this.refreshPendingMembers();
     this.emit();
     await this.persist();
     await this.flushOutbox();
@@ -319,11 +362,30 @@ export class MessagingController {
     for (const sc of list) {
       const id = sc.isGroup ? sc.conversationId : this.directKey(sc.otherAvatarId as string);
       const existing = this.conversations.get(id);
+      // The conversation list does not carry invitations; keep the creator's list minus anyone who has since joined.
+      const pending = existing?.pendingParticipantIds?.filter(p => !(sc.participantIds ?? []).includes(p));
       this.conversations.set(id, {
         id, isGroup: !!sc.isGroup, title: sc.title, otherAvatarId: sc.otherAvatarId || undefined,
-        participantIds: sc.participantIds, unreadCount: sc.unreadCount, lastActivity: sc.lastActivity,
+        participantIds: sc.participantIds, pendingParticipantIds: pending, unreadCount: sc.unreadCount, lastActivity: sc.lastActivity,
         lastMessage: this.byConversation.get(id)?.slice(-1)[0] ?? existing?.lastMessage
       });
+    }
+  }
+
+  /**
+   * While a group you created has people who have not answered, reads the groups again: that is the only place a
+   * decline shows up. A failure keeps the previous lists and sets `lastError`.
+   */
+  private async refreshPendingMembers(): Promise<void> {
+    if (!Array.from(this.conversations.values()).some(c => c.pendingParticipantIds?.length)) return;
+    try {
+      const groups = await this.withAuth(() => this.api.groups());
+      for (const g of groups) {
+        const c = this.conversations.get(g.id);
+        if (c) this.conversations.set(g.id, { ...c, participantIds: g.participantIds, pendingParticipantIds: g.pendingParticipantIds ?? [] });
+      }
+    } catch (e) {
+      this.lastError = `Group members could not be refreshed: ${(e as Error).message}`;
     }
   }
 
@@ -497,22 +559,137 @@ export class MessagingController {
 
   // ---- groups ------------------------------------------------------------------
 
+  /**
+   * Creates a group. You are its only member at first: everyone in `participantIds` is invited, and the returned
+   * conversation lists them in `pendingParticipantIds` until each accepts (only then do they receive the group).
+   * Can be refused with HTTP 429 (`MESSAGE_RATE_LIMITED`) when the daily invitation limit is reached.
+   */
   async createGroup(title: string, participantIds: string[]): Promise<Conversation> {
-    const group: ServerGroup = await this.api.createGroup(title, participantIds);
-    const convo: Conversation = {
-      id: group.id, isGroup: true, title: group.title, participantIds: group.participantIds,
-      unreadCount: 0, lastActivity: group.createdAt
-    };
-    this.conversations.set(convo.id, convo);
+    const group: ServerGroup = await this.withAuth(() => this.api.createGroup(title, participantIds));
+    const convo = this.storeGroup(group);
     this.emit();
     await this.persist();
     return convo;
   }
 
-  async addGroupMembers(conversationId: string, avatarIds: string[]): Promise<void> {
-    const group = await this.api.addGroupMembers(conversationId, avatarIds);
-    const c = this.conversations.get(conversationId);
-    if (c) { c.participantIds = group.participantIds; this.emit(); await this.persist(); }
+  /** Invites more people to a group you created. They are in `pendingParticipantIds` until they accept. */
+  async addGroupMembers(conversationId: string, avatarIds: string[]): Promise<Conversation> {
+    const group = await this.withAuth(() => this.api.addGroupMembers(conversationId, avatarIds));
+    const convo = this.storeGroup({ ...group, id: group.id || conversationId });
+    this.emit();
+    await this.persist();
+    return convo;
+  }
+
+  /**
+   * Reads the group invitations waiting for this avatar. There is no push event for a new invitation, so this runs on
+   * start and on every sync (including after a reconnect); call it too when the person opens the conversation list.
+   * A failure keeps the previous list and sets `lastError`; it never empties the list.
+   */
+  refreshInvitations(): Promise<void> {
+    if (this.invitationsLoading) return this.invitationsLoading;
+    this.invitationsLoading = (async () => {
+      try {
+        await this.loadInvitations();
+        this.emit();
+        if (this.loaded) await this.persist();
+      } finally {
+        this.invitationsLoading = null;
+      }
+    })();
+    return this.invitationsLoading;
+  }
+
+  private async loadInvitations(): Promise<void> {
+    const answersBefore = this.invitationAnswers;
+    try {
+      const list = await this.withAuth(() => this.api.groupInvitations());
+      if (!Array.isArray(list)) throw new Error('The server did not return a list of invitations.');
+      // An invitation answered here while this request was in flight is gone on the server already.
+      this.invitations = list
+        .filter(i => (this.answeredAt.get(i.conversationId) ?? -1) <= answersBefore)
+        .map(i => ({ conversationId: i.conversationId, title: i.title, invitedByAvatarId: i.invitedByAvatarId }));
+      this.invitationsFetched = true;
+    } catch (e) {
+      if (e instanceof MessagingApiError && e.network) this.setConnection('offline');
+      this.lastError = `Group invitations could not be loaded: ${(e as Error).message}`;
+    }
+  }
+
+  /**
+   * Accepts a group invitation: you become a member, the group joins the conversation list with the messages sent to
+   * it so far, and the invitation is removed. Rejects (and sets `lastError`) when the server refuses; an invitation
+   * the server no longer has (`GROUP_INVITATION_NOT_FOUND`) is removed from the list too.
+   */
+  async acceptInvitation(conversationId: string): Promise<Conversation> {
+    let group: ServerGroup;
+    try {
+      group = await this.withAuth(() => this.api.acceptGroupInvitation(conversationId));
+    } catch (e) {
+      await this.invitationAnswerFailed(conversationId, e);
+      throw e;
+    }
+    this.removeInvitation(conversationId);
+    const id = this.storeGroup({ ...group, id: group.id || conversationId }).id;
+    await this.loadGroupHistory(id);
+    this.emit();
+    await this.persist();
+    await this.flushReceipts();
+    return this.conversations.get(id) as Conversation;
+  }
+
+  /** Declines a group invitation and removes it. Rejects (and sets `lastError`) like `acceptInvitation`. */
+  async declineInvitation(conversationId: string): Promise<void> {
+    try {
+      await this.withAuth(() => this.api.declineGroupInvitation(conversationId));
+    } catch (e) {
+      await this.invitationAnswerFailed(conversationId, e);
+      throw e;
+    }
+    this.removeInvitation(conversationId);
+    this.emit();
+    await this.persist();
+  }
+
+  private async invitationAnswerFailed(conversationId: string, e: unknown) {
+    this.lastError = (e as Error).message;
+    if (e instanceof MessagingApiError && e.code === GROUP_INVITATION_NOT_FOUND) {
+      this.removeInvitation(conversationId);
+      await this.persist();
+    }
+    this.emit();
+  }
+
+  private removeInvitation(conversationId: string) {
+    this.answeredAt.set(conversationId, ++this.invitationAnswers);
+    this.invitations = this.invitations.filter(i => i.conversationId !== conversationId);
+  }
+
+  /** Messages sent before this avatar joined are not in its sync feed: read them from the group's history. */
+  private async loadGroupHistory(conversationId: string): Promise<void> {
+    try {
+      for (let offset = 0; offset < MAX_STORED_MESSAGES_PER_CONVERSATION; offset += GROUP_HISTORY_PAGE) {
+        const page = await this.withAuth(() => this.api.groupMessages(conversationId, GROUP_HISTORY_PAGE, offset));
+        for (const sm of page) {
+          this.mergeServerMessage(await this.unseal({ ...sm, conversationId: sm.conversationId || conversationId, messageType: sm.messageType ?? 'Group' }));
+        }
+        if (page.length < GROUP_HISTORY_PAGE) break;
+      }
+    } catch (e) {
+      this.lastError = `You joined the group, but its earlier messages could not be loaded: ${(e as Error).message}`;
+    }
+  }
+
+  private storeGroup(group: ServerGroup): Conversation {
+    const existing = this.conversations.get(group.id);
+    const convo: Conversation = {
+      id: group.id, isGroup: true, title: group.title, participantIds: group.participantIds,
+      pendingParticipantIds: group.pendingParticipantIds ?? [],
+      unreadCount: existing?.unreadCount ?? 0, lastActivity: existing?.lastActivity ?? group.lastActivity ?? group.createdAt,
+      lastMessage: existing?.lastMessage
+    };
+    this.conversations.set(convo.id, convo);
+    return convo;
   }
 
   async leaveGroup(conversationId: string): Promise<void> {
@@ -676,6 +853,7 @@ export class MessagingController {
     this.cursor = data.cursor;
     data.messages.forEach(m => this.upsert(m));
     data.conversations.forEach(c => this.conversations.set(c.id, c));
+    if (Array.isArray(data.invitations) && !this.invitationsFetched) this.invitations = data.invitations;
     this.pendingDelivered = new Set(data.pendingDelivered);
     this.pendingRead = new Set(data.pendingRead);
     // A message that was mid-send when the app closed is retried; the server dedupes by id.
@@ -688,7 +866,8 @@ export class MessagingController {
       messages: Array.from(this.messageIndex.values()),
       conversations: Array.from(this.conversations.values()),
       pendingDelivered: Array.from(this.pendingDelivered),
-      pendingRead: Array.from(this.pendingRead)
+      pendingRead: Array.from(this.pendingRead),
+      invitations: this.invitations
     };
     const json = JSON.stringify(snapshot);
     this.persistChain = this.persistChain.then(() => this.storage.set(this.storageKey, json)).catch(e => {

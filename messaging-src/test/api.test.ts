@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MessagingApi, MessagingApiError } from '../api';
+import { GROUP_INVITATION_NOT_FOUND, MESSAGE_RATE_LIMITED, MessagingApi, MessagingApiError } from '../api';
 
 function api(fetchImpl: any, token: string | null = 'jwt') {
   return new MessagingApi({ baseUrl: 'https://api.test/', getToken: () => token, fetch: fetchImpl });
@@ -101,4 +101,22 @@ test('query numbers are encoded, so a string limit cannot add query fields', asy
   await a.sync(null, '7&y=2' as unknown as number);
   assert.equal(urls[0], 'https://api.test/api/messaging/groups/g-1/messages?limit=5%26x%3D1&offset=0');
   assert.equal(urls[1], 'https://api.test/api/messaging/sync?limit=7%26y%3D2');
+});
+
+test('a 429 carries the server error code and the Retry-After wait', async () => {
+  const limited = (retryAfter: string | null) => api(async () => ({
+    ok: false, status: 429, headers: { get: (name: string) => (name === 'Retry-After' ? retryAfter : null) },
+    json: async () => ({ isError: true, message: 'Too many messages.', errorCode: 'MESSAGE_RATE_LIMITED' })
+  }));
+  await assert.rejects(limited('30').send({ id: 'x', content: 'y' }), (e: MessagingApiError) =>
+    e.rateLimited && !e.network && !e.auth && e.status === 429 && e.code === MESSAGE_RATE_LIMITED && e.retryAfterMs === 30_000 && e.message === 'Too many messages.');
+  const at = new Date(Date.now() + 90_000).toUTCString();
+  await assert.rejects(limited(at).createGroup('t', ['b']), (e: MessagingApiError) => e.rateLimited && e.retryAfterMs! > 80_000 && e.retryAfterMs! <= 90_000);
+  await assert.rejects(limited(null).addGroupMembers('g', ['b']), (e: MessagingApiError) => e.rateLimited && e.retryAfterMs === undefined);
+});
+
+test('a refused invitation answer carries GROUP_INVITATION_NOT_FOUND', async () => {
+  const a = api(async () => ({ ok: true, status: 200, json: async () => ({ isError: true, message: 'There is no waiting invitation to this group for you.', errorCode: 'GROUP_INVITATION_NOT_FOUND', result: null }) }));
+  await assert.rejects(a.acceptGroupInvitation('g'), (e: MessagingApiError) => e.code === GROUP_INVITATION_NOT_FOUND && !e.rateLimited && !e.network);
+  await assert.rejects(a.declineGroupInvitation('g'), (e: MessagingApiError) => e.code === GROUP_INVITATION_NOT_FOUND);
 });

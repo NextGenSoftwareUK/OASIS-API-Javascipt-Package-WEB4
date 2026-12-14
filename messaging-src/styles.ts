@@ -16,6 +16,12 @@ display:flex;height:100%;min-height:320px;background:var(--oasis-chat-bg);color:
 .oasis-chat__item:hover,.oasis-chat__item[aria-selected=true]{background:var(--oasis-chat-bubble-other)}
 .oasis-chat__name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .oasis-chat__preview{color:var(--oasis-chat-muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oasis-chat__invites{border-bottom:1px solid var(--oasis-chat-border);padding:4px 0}
+.oasis-chat__invites-title{padding:4px 12px;font-size:12px;font-weight:600;color:var(--oasis-chat-muted)}
+.oasis-chat__invite{padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.oasis-chat__invite-actions{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+.oasis-chat__invite-actions button{padding:4px 10px}
+.oasis-chat__pending{padding:6px 12px;font-size:12px;color:var(--oasis-chat-muted);border-bottom:1px solid var(--oasis-chat-border)}
 .oasis-chat__badge{background:var(--oasis-chat-accent);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;align-self:center}
 .oasis-chat__new{padding:8px;display:flex;gap:6px;border-top:1px solid var(--oasis-chat-border)}
 .oasis-chat__thread{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}

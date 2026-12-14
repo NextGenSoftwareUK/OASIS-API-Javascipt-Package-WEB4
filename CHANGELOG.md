@@ -7,6 +7,21 @@
   `addGroupMembers` now return the invited people in `pendingParticipantIds` (visible to the creator only) and
   `participantIds` lists accepted members. `conversations` takes `limit` and `offset`. A send, a group create or a group
   add can be refused with HTTP 429 (`MESSAGE_RATE_LIMITED`) and a `Retry-After` header.
+- Messaging engine (`@oasisomniverse/web4-api/messaging`), group consent: `MessagingState.invitations` lists the groups
+  you are invited to. The controller reads them on start, on every sync (so after every reconnect and when the network
+  comes back) and with `refreshInvitations()`; a failed read keeps the previous list and sets `lastError`.
+  `acceptInvitation(id)` joins the group with the messages sent to it so far, and `declineInvitation(id)` refuses it;
+  both reject and set `lastError` when the server refuses, and an invitation the server no longer has
+  (`GROUP_INVITATION_NOT_FOUND`) is dropped from the list. `createGroup` and `addGroupMembers` keep
+  `pendingParticipantIds` on a group you created until each person answers (a decline shows up on the next sync), and
+  `addGroupMembers` now returns the conversation. Stored state keeps the invitations, so they show offline.
+- `createMessagingView`: an Invitations section above the conversation list shows each group and who invited you, with
+  Accept and Decline. A group you created shows "Waiting for N to accept" in the list and names those people in the
+  thread. Opening the conversation list (and mounting on a running controller) reads the invitations again.
+- A send refused with 429 (`MESSAGE_RATE_LIMITED`) is not marked failed: it stays queued in order and the outbox retries
+  after `Retry-After` (60 seconds when the header is missing). `MessagingApiError` has `code` (the server's
+  `errorCode`), `retryAfterMs` and `rateLimited`. New exports `MESSAGE_RATE_LIMITED`, `GROUP_INVITATION_NOT_FOUND` and
+  `waitingToAccept(conversation)`.
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
 - `scripts/extract-endpoints.js` leaves out the routes the OASIS repo's `Scripts/api_surface_allowlist.json` excludes from the SDK (internal service routes such as `POST api/subscription/usage/allowance-delegated`), so the coverage check and that file agree.
 

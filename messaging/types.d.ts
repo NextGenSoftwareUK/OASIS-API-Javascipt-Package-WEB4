@@ -21,7 +21,13 @@ export interface Conversation {
     isGroup: boolean;
     title?: string;
     otherAvatarId?: string;
+    /** Group members who have accepted. */
     participantIds?: string[];
+    /**
+     * Groups you created: the people you invited who have not accepted yet. They join (and start receiving the group)
+     * when they accept. Empty for everyone else, and for groups with no open invitations.
+     */
+    pendingParticipantIds?: string[];
     lastMessage?: ChatMessage;
     unreadCount: number;
     lastActivity: string;
@@ -36,6 +42,11 @@ export interface MessagingState {
     typing: Record<string, string[]>;
     /** Messages not yet accepted by the server (sending or queued). */
     pendingCount: number;
+    /**
+     * Groups this avatar has been invited to and has not answered. Accept or decline with the controller's
+     * `acceptInvitation` / `declineInvitation`. Refreshed on start, on every sync and by `refreshInvitations()`.
+     */
+    invitations: GroupInvitation[];
     /** The session expired and could not be refreshed: the host must sign the avatar in again. Queued messages are kept. */
     authRequired: boolean;
     lastError?: string;
@@ -74,6 +85,8 @@ export interface ServerGroup {
     participantIds: string[];
     /** Invited and not yet answered. Only the group creator sees this list. */
     pendingParticipantIds?: string[];
+    /** When the group's newest message arrived (its creation time until the first message). */
+    lastActivity?: string;
 }
 /** A group you have been invited to and have not answered. */
 export interface GroupInvitation {

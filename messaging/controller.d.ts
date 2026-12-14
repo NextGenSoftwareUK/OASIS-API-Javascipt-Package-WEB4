@@ -71,11 +71,21 @@ export declare class MessagingController {
     private reconnectAttempt;
     private reconnectHandle;
     private started;
+    /** Set once the stored snapshot has been read; saving before then would overwrite it. */
+    private loaded;
     private stopped;
     private flushing;
     private persistChain;
     private cached;
     private identity;
+    private invitations;
+    /** True once this session has read the invitations from the server, so a stored copy no longer applies. */
+    private invitationsFetched;
+    private invitationsLoading;
+    /** Counts local answers to invitations, so a list fetched before an answer does not bring the answered one back. */
+    private invitationAnswers;
+    private answeredAt;
+    private outboxRetryHandle;
     constructor(options: MessagingControllerOptions);
     private get now();
     private get timers();
@@ -104,7 +114,11 @@ export declare class MessagingController {
     retry(messageId: string): Promise<void>;
     /** Sends queued messages in order. Stops at the first network failure; a rejected message is marked failed. */
     flushOutbox(): Promise<void>;
-    /** Pulls everything after the stored cursor, merges it idempotently, then sends pending outbox and receipts. */
+    private scheduleOutboxRetry;
+    /**
+     * Pulls everything after the stored cursor, merges it idempotently, refreshes the group invitations, then sends
+     * pending outbox and receipts.
+     */
     syncNow(): Promise<void>;
     /**
      * Runs an API call; on an expired token asks the host to refresh and retries once.
@@ -112,6 +126,11 @@ export declare class MessagingController {
      */
     private withAuth;
     private mergeServerConversations;
+    /**
+     * While a group you created has people who have not answered, reads the groups again: that is the only place a
+     * decline shows up. A failure keeps the previous lists and sets `lastError`.
+     */
+    private refreshPendingMembers;
     private mergeServerMessage;
     private get encryptionMode();
     /** True when this controller encrypts content, so device keys (and safety numbers) matter. */
@@ -139,8 +158,34 @@ export declare class MessagingController {
     /** Marks everything unread in the conversation as read (locally now, on the server when reachable). */
     markConversationRead(conversationId: string): Promise<void>;
     private flushReceipts;
+    /**
+     * Creates a group. You are its only member at first: everyone in `participantIds` is invited, and the returned
+     * conversation lists them in `pendingParticipantIds` until each accepts (only then do they receive the group).
+     * Can be refused with HTTP 429 (`MESSAGE_RATE_LIMITED`) when the daily invitation limit is reached.
+     */
     createGroup(title: string, participantIds: string[]): Promise<Conversation>;
-    addGroupMembers(conversationId: string, avatarIds: string[]): Promise<void>;
+    /** Invites more people to a group you created. They are in `pendingParticipantIds` until they accept. */
+    addGroupMembers(conversationId: string, avatarIds: string[]): Promise<Conversation>;
+    /**
+     * Reads the group invitations waiting for this avatar. There is no push event for a new invitation, so this runs on
+     * start and on every sync (including after a reconnect); call it too when the person opens the conversation list.
+     * A failure keeps the previous list and sets `lastError`; it never empties the list.
+     */
+    refreshInvitations(): Promise<void>;
+    private loadInvitations;
+    /**
+     * Accepts a group invitation: you become a member, the group joins the conversation list with the messages sent to
+     * it so far, and the invitation is removed. Rejects (and sets `lastError`) when the server refuses; an invitation
+     * the server no longer has (`GROUP_INVITATION_NOT_FOUND`) is removed from the list too.
+     */
+    acceptInvitation(conversationId: string): Promise<Conversation>;
+    /** Declines a group invitation and removes it. Rejects (and sets `lastError`) like `acceptInvitation`. */
+    declineInvitation(conversationId: string): Promise<void>;
+    private invitationAnswerFailed;
+    private removeInvitation;
+    /** Messages sent before this avatar joined are not in its sync feed: read them from the group's history. */
+    private loadGroupHistory;
+    private storeGroup;
     leaveGroup(conversationId: string): Promise<void>;
     /** Throttled. Direct: pass the other avatar; group: pass the conversation id. */
     sendTyping(target: {

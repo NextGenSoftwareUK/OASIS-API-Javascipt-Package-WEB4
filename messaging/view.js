@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.tick = tick;
+exports.waitingToAccept = waitingToAccept;
 exports.createMessagingView = createMessagingView;
 const styles_1 = require("./styles");
 const STYLE_ID = 'oasis-messaging-styles';
@@ -25,9 +26,14 @@ function tick(m) {
         default: return '';
     }
 }
+/** "Waiting for 2 to accept" for a group you created with open invitations; '' when there are none. */
+function waitingToAccept(c) {
+    const n = c?.isGroup ? (c.pendingParticipantIds ?? []).length : 0;
+    return n ? `Waiting for ${n} to accept` : '';
+}
 /**
- * Mounts a complete chat UI (conversation list, thread, composer, offline banner, receipts, typing, groups) into
- * `container`. Plain DOM with no framework: every OASIS UI kit wraps this, and all user text is set via
+ * Mounts a complete chat UI (conversation list, group invitations, thread, composer, offline banner, receipts,
+ * typing, groups) into `container`. Plain DOM with no framework: every OASIS UI kit wraps this, and all user text is set via
  * textContent, never innerHTML.
  */
 function createMessagingView(container, controller, options = {}) {
@@ -47,9 +53,15 @@ function createMessagingView(container, controller, options = {}) {
     const side = el(doc, 'div', 'oasis-chat__side');
     const banner = el(doc, 'div', 'oasis-chat__banner');
     banner.setAttribute('role', 'status');
+    const invites = el(doc, 'div', 'oasis-chat__invites');
+    invites.setAttribute('role', 'region');
+    invites.setAttribute('aria-label', 'Group invitations');
     const list = el(doc, 'ul', 'oasis-chat__list');
     list.setAttribute('role', 'listbox');
-    side.append(banner, list);
+    side.append(banner, invites, list);
+    /** Invitations with an accept or decline in flight, and the last answer that failed. */
+    const answering = new Set();
+    let inviteProblem = '';
     if (options.allowNewConversations !== false) {
         const form = el(doc, 'form', 'oasis-chat__new');
         const idInput = el(doc, 'input');
@@ -89,13 +101,22 @@ function createMessagingView(container, controller, options = {}) {
     const back = el(doc, 'button', 'oasis-chat__back oasis-chat__link', '←');
     back.type = 'button';
     back.setAttribute('aria-label', 'Back to conversations');
-    back.addEventListener('click', () => { selected = null; root.setAttribute('data-view', 'list'); render(); });
+    back.addEventListener('click', () => {
+        selected = null;
+        root.setAttribute('data-view', 'list');
+        render();
+        // Opening the list is when a person looks for new invitations; the server has no push event for them.
+        void controller.refreshInvitations();
+    });
     const title = el(doc, 'div', 'oasis-chat__name');
     const verify = el(doc, 'button', 'oasis-chat__link oasis-chat__verify', 'Verify');
     verify.type = 'button';
     verify.setAttribute('aria-label', 'Compare safety numbers');
     verify.hidden = true;
     header.append(back, title, verify);
+    const pendingNote = el(doc, 'div', 'oasis-chat__pending');
+    pendingNote.setAttribute('role', 'status');
+    pendingNote.hidden = true;
     const safety = el(doc, 'div', 'oasis-chat__safety');
     safety.setAttribute('role', 'dialog');
     safety.setAttribute('aria-label', 'Safety numbers');
@@ -114,7 +135,7 @@ function createMessagingView(container, controller, options = {}) {
     const send = el(doc, 'button', undefined, 'Send');
     send.type = 'submit';
     composer.append(input, send);
-    main.append(header, safety, thread, typing, composer);
+    main.append(header, pendingNote, safety, thread, typing, composer);
     root.append(side, main);
     container.appendChild(root);
     function convoOf(id) { return state.conversations.find(c => c.id === id); }
@@ -245,6 +266,63 @@ function createMessagingView(container, controller, options = {}) {
         if (other)
             void openSafety(other);
     });
+    async function answer(invitation, accept) {
+        const id = invitation.conversationId;
+        if (answering.has(id))
+            return;
+        answering.add(id);
+        inviteProblem = '';
+        render();
+        try {
+            if (accept) {
+                const joined = await controller.acceptInvitation(id);
+                answering.delete(id);
+                select(joined.id);
+            }
+            else {
+                await controller.declineInvitation(id);
+            }
+        }
+        catch (error) {
+            inviteProblem = error.message || 'The invitation could not be answered.';
+        }
+        finally {
+            answering.delete(id);
+            render();
+        }
+    }
+    function renderInvitations() {
+        invites.textContent = '';
+        invites.hidden = !state.invitations.length && !inviteProblem;
+        if (state.invitations.length)
+            invites.appendChild(el(doc, 'div', 'oasis-chat__invites-title', 'Invitations'));
+        for (const inv of state.invitations) {
+            const row = el(doc, 'div', 'oasis-chat__invite');
+            row.setAttribute('data-conversation-id', inv.conversationId);
+            const text = el(doc, 'div');
+            text.style.minWidth = '0';
+            const groupName = inv.title || 'Group';
+            text.append(el(doc, 'div', 'oasis-chat__name', groupName), el(doc, 'div', 'oasis-chat__preview', `Invited by ${name(inv.invitedByAvatarId)}`));
+            const actions = el(doc, 'div', 'oasis-chat__invite-actions');
+            const accept = el(doc, 'button', 'oasis-chat__accept', 'Accept');
+            accept.type = 'button';
+            accept.setAttribute('aria-label', `Accept the invitation to ${groupName}`);
+            const decline = el(doc, 'button', 'oasis-chat__link oasis-chat__decline', 'Decline');
+            decline.type = 'button';
+            decline.setAttribute('aria-label', `Decline the invitation to ${groupName}`);
+            accept.disabled = decline.disabled = answering.has(inv.conversationId);
+            accept.addEventListener('click', () => void answer(inv, true));
+            decline.addEventListener('click', () => void answer(inv, false));
+            actions.append(accept, decline);
+            row.append(text, actions);
+            invites.appendChild(row);
+        }
+        if (inviteProblem) {
+            const problem = el(doc, 'div', 'oasis-chat__banner', inviteProblem);
+            problem.setAttribute('role', 'alert');
+            invites.appendChild(problem);
+        }
+    }
     function render() {
         banner.hidden = state.connection === 'online' && state.pendingCount === 0 && !state.authRequired;
         banner.textContent = state.authRequired
@@ -253,6 +331,7 @@ function createMessagingView(container, controller, options = {}) {
                 ? `${state.pendingCount} message(s) sending…`
                 : state.connection === 'connecting' ? 'Connecting…'
                     : `Offline — messages are saved and will send when you reconnect${state.pendingCount ? ` (${state.pendingCount} waiting)` : ''}.`;
+        renderInvitations();
         list.textContent = '';
         if (!state.conversations.length && !selected)
             list.appendChild(el(doc, 'li', 'oasis-chat__empty', 'No conversations yet.'));
@@ -263,7 +342,7 @@ function createMessagingView(container, controller, options = {}) {
             li.tabIndex = 0;
             const text = el(doc, 'div');
             text.style.minWidth = '0';
-            text.append(el(doc, 'div', 'oasis-chat__name', convoTitle(c.id)), el(doc, 'div', 'oasis-chat__preview', c.lastMessage?.content ?? ''));
+            text.append(el(doc, 'div', 'oasis-chat__name', convoTitle(c.id)), el(doc, 'div', 'oasis-chat__preview', c.lastMessage?.content ?? waitingToAccept(c)));
             li.appendChild(text);
             if (c.unreadCount > 0)
                 li.appendChild(el(doc, 'span', 'oasis-chat__badge', String(c.unreadCount)));
@@ -279,10 +358,17 @@ function createMessagingView(container, controller, options = {}) {
         typing.hidden = !has;
         if (!has) {
             safety.hidden = true;
+            pendingNote.hidden = true;
             return;
         }
         verify.hidden = !safetyEnabled || !otherOf(selected);
         title.textContent = convoTitle(selected);
+        const open = convoOf(selected);
+        const waiting = waitingToAccept(open);
+        pendingNote.hidden = !waiting;
+        pendingNote.textContent = waiting
+            ? `${waiting}: ${(open?.pendingParticipantIds ?? []).map(name).join(', ')}. Invited people join the group when they accept.`
+            : '';
         const msgs = state.messages[selected] ?? [];
         const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 60;
         thread.textContent = '';
@@ -321,6 +407,10 @@ function createMessagingView(container, controller, options = {}) {
         if (selected && (s.messages[selected] ?? []).some(m => !m.isOwn && m.state !== 'read'))
             void controller.markConversationRead(selected);
     });
+    // Mounting on a running controller (a reopened panel or tab) shows the list: check for invitations. A controller
+    // that has not started yet reads them in start().
+    if (state.connection !== 'offline')
+        void controller.refreshInvitations();
     return {
         select,
         refresh: render,
