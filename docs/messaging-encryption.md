@@ -10,6 +10,13 @@ Import from `@oasisomniverse/web4-api/messaging`. WEB4 and every relay only ever
 - `MessagingController` with `encryption: 'required'` never sends plain text; `'whenAvailable'` falls back to plain
   text only when the recipient has published no key.
 
+## Groups
+
+People join a group by accepting an invitation, so the controller reads the group's members from WEB4 when it sends
+and seals the message for the devices of the members at that moment. Someone who accepts later can read what is sent
+after they joined; a message sealed before that shows as "Encrypted message that this device cannot read." A group
+nobody has accepted yet gets messages sealed for the sender's own devices, never plain text.
+
 ## Safety numbers
 
 The device-key directory is served by WEB4, so a person who wants to rule out a swapped key compares safety numbers
