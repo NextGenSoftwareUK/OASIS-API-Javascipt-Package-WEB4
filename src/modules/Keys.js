@@ -15,8 +15,8 @@ class KeysModule {
   constructor(http) {
     this._http = http;
 
-    // POST api/keys/base58-check-decode/{data}
-    this.base58CheckDecode = makeOperation(http, "api/keys", "POST", "base58-check-decode/{data}");
+    // POST api/keys/base58-check-decode
+    this.base58CheckDecode = makeOperation(http, "api/keys", "POST", "base58-check-decode");
     // POST api/keys/clear-cache
     this.clearCache = makeOperation(http, "api/keys", "POST", "clear-cache");
     // POST api/keys/create

@@ -173,10 +173,15 @@ function parseController(filePath) {
         continue;
       }
       inSummary = true;
-      summaryLines = [];
+      // Keep text that starts on the <summary> line itself.
+      const opening = line.replace(/^.*<summary>/, '').trim();
+      summaryLines = opening ? [opening] : [];
       continue;
     }
     if (/<\/summary>/.test(line)) {
+      // Keep text that ends on the </summary> line itself.
+      const closing = line.replace(/<\/summary>.*$/, '').replace(/^\s*\/\/\/\s?/, '').trim();
+      if (inSummary && closing) summaryLines.push(closing);
       inSummary = false;
       continue;
     }

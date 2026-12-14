@@ -16,7 +16,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 
 | Method | HTTP | Route | Route params |
 | --- | --- | --- | --- |
-| `base58CheckDecode` | POST | `api/keys/base58-check-decode/{data}` | `data` |
+| `base58CheckDecode` | POST | `api/keys/base58-check-decode` | – |
 | `clearCache` | POST | `api/keys/clear-cache` | – |
 | `createKey` | POST | `api/keys/create` | – |
 | `decodePrivateWif` | POST | `api/keys/decode-private-wif` | – |
@@ -75,7 +75,6 @@ const oasis = new OASISClient({ baseUrl: '...' });
 oasis.setToken(jwtToken); // or: await oasis.auth.login({ username, password })
 
 const { isError, message, result } = await oasis.keys.base58CheckDecode({
-    data: '<data>',
     /* ...other fields per the request body */
   });
 if (isError) throw new Error(message);
