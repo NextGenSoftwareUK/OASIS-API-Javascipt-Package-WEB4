@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `keys.getPrivateWif({ source })` and `keys.decodePrivateWif({ data })` send the key in the JSON request body
+  (`POST api/keys/get-private-wifi` and `POST api/keys/decode-private-wif`), matching the WEB4 controller, so a private
+  key never appears in a URL, an access log or a proxy. The call is the same; it needs a WEB4 server with this change.
 Wallet key import and wallet update (needs a WEB4 server with the matching change).
 
 - `wallet.importWalletUsingPrivateKeyById`, `...ByUsername` and `...ByEmail` take `{ key, providerToImportTo }` plus the
