@@ -494,10 +494,11 @@ export class MessagingController {
     if (this.encryptionMode === 'off') return m.content;
     const others = m.toAvatarId
       ? [m.toAvatarId]
-      : (this.conversations.get(m.conversationId)?.participantIds ?? []).filter(id => id !== this.avatarId);
+      : (await this.currentGroupMembers(m.conversationId)).filter(id => id !== this.avatarId);
     const identity = await this.deviceIdentity();
     const recipients: DevicePublicKey[] = [];
-    let missing = !others.length;
+    // A group nobody has accepted yet has no other recipients: the message is sealed for your own devices only.
+    let missing = false;
     for (const avatar of others) {
       const keys = await this.withAuth(() => this.api.deviceKeys(avatar));
       if (!keys.length) missing = true;
@@ -513,6 +514,19 @@ export class MessagingController {
     for (const key of await this.withAuth(() => this.api.deviceKeys(this.avatarId))) recipients.push(key);
     if (!recipients.some(r => r.deviceId.toLowerCase() === identity.deviceId.toLowerCase())) recipients.push(identity);
     return encryptContent(m.content, { messageId: m.id, fromAvatarId: this.avatarId }, identity.deviceId, recipients);
+  }
+
+  /**
+   * The group's accepted members as the server has them now. People join by accepting an invitation and nothing
+   * announces it, so the member list from the last sync can be missing someone who would then get a message
+   * sealed without their key.
+   */
+  private async currentGroupMembers(conversationId: string): Promise<string[]> {
+    const group = (await this.withAuth(() => this.api.groups())).find(g => g.id === conversationId);
+    if (!group) throw new MessagingApiError('Not sent: you are not a member of this group.', { network: false });
+    const c = this.conversations.get(conversationId);
+    if (c) this.conversations.set(conversationId, { ...c, participantIds: group.participantIds, pendingParticipantIds: group.pendingParticipantIds ?? [] });
+    return group.participantIds;
   }
 
   private async unseal(sm: ServerMessage): Promise<ServerMessage> {

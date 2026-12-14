@@ -25,6 +25,11 @@
   (`GROUP_INVITATION_NOT_FOUND`) is dropped from the list. `createGroup` and `addGroupMembers` keep
   `pendingParticipantIds` on a group you created until each person answers (a decline shows up on the next sync), and
   `addGroupMembers` now returns the conversation. Stored state keeps the invitations, so they show offline.
+- Encrypted group messages are sealed for the group's members as the server lists them at send time
+  (`MessagingApi.groups()`), because people join by accepting and nothing announces it; before, the member list from
+  the last sync could leave out someone who had just accepted. A group nobody has accepted yet gets a message sealed
+  for the sender's own devices (in `whenAvailable` mode too, never plain text), and a group the server does not list
+  for you fails with "Not sent: you are not a member of this group."
 - `createMessagingView`: an Invitations section above the conversation list shows each group and who invited you, with
   Accept and Decline. A group you created shows "Waiting for N to accept" in the list and names those people in the
   thread. Opening the conversation list (and mounting on a running controller) reads the invitations again.

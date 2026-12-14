@@ -154,6 +154,12 @@ export declare class MessagingController {
     private deviceIdentity;
     /** The content to put on the wire. Local history keeps the plain text. */
     private seal;
+    /**
+     * The group's accepted members as the server has them now. People join by accepting an invitation and nothing
+     * announces it, so the member list from the last sync can be missing someone who would then get a message
+     * sealed without their key.
+     */
+    private currentGroupMembers;
     private unseal;
     /** Marks everything unread in the conversation as read (locally now, on the server when reachable). */
     markConversationRead(conversationId: string): Promise<void>;
