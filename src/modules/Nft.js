@@ -39,8 +39,8 @@ class NftModule {
     this.importWeb3NFTAsync = makeOperation(http, "api/nft", "POST", "import-web3-nft");
     // POST api/nft/import-web4-nft/{importedByAvatarId}
     this.importWeb4NFTAsync = makeOperation(http, "api/nft", "POST", "import-web4-nft/{importedByAvatarId}");
-    // POST api/nft/import-web4-nft-from-file/{importedByAvatarId}/{fullPathToOASISNFTJsonFile}
-    this.importWeb4NFTFromFileAsync = makeOperation(http, "api/nft", "POST", "import-web4-nft-from-file/{importedByAvatarId}/{fullPathToOASISNFTJsonFile}");
+    // POST api/nft/import-web4-nft-from-file/{importedByAvatarId}
+    this.importWeb4NFTFromFileAsync = makeOperation(http, "api/nft", "POST", "import-web4-nft-from-file/{importedByAvatarId}");
     // GET api/nft/load-all-geo-nfts
     this.loadAllGeoNFTsAsync = makeOperation(http, "api/nft", "GET", "load-all-geo-nfts");
     // GET api/nft/load-all-geo-nfts-for-mint-wallet-address/{mintWalletAddress}/{providerType}/{setGlobally}

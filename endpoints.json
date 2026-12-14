@@ -8901,15 +8901,11 @@
       },
       "ImportWeb4NFTFromFileAsync": {
         "verb": "POST",
-        "route": "import-web4-nft-from-file/{importedByAvatarId}/{fullPathToOASISNFTJsonFile}",
+        "route": "import-web4-nft-from-file/{importedByAvatarId}",
         "routeParams": [
           {
             "name": "importedByAvatarId",
             "type": "Guid"
-          },
-          {
-            "name": "fullPathToOASISNFTJsonFile",
-            "type": "string"
           }
         ],
         "queryParams": [
@@ -8919,12 +8915,12 @@
             "optional": true
           }
         ],
-        "requestType": null,
+        "requestType": "Web4NFT",
         "responseType": {
           "wrapper": "OASISResult",
           "inner": "IWeb4NFT"
         },
-        "summary": "Imports a Web4 NFT from a JSON file."
+        "summary": "Imports a Web4 NFT from the content of an NFT JSON file (as the export routes return it), sent as the request body."
       },
       "ImportWeb4NFTAsync": {
         "verb": "POST",

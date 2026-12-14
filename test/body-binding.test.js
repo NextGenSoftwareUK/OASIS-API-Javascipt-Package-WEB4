@@ -17,7 +17,9 @@ const cases = [
  ['Keys','getPrivateWif',{source:'AQID'},'/api/keys/get-private-wifi',{source:'AQID'},{}],
  ['Keys','decodePrivateWif',{data:'test-wif-value'},'/api/keys/decode-private-wif',{data:'test-wif-value'},{}],
  // The export returns the NFT; there is no server path to send.
- ['Nft','exportWeb4NFTToFileAsync',{oasisNFTId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38'},'/api/nft/export-web4-nft-to-file/6bf56398-6aa1-4f22-b01b-42cf941b8d38',undefined,{}]
+ ['Nft','exportWeb4NFTToFileAsync',{oasisNFTId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38'},'/api/nft/export-web4-nft-to-file/6bf56398-6aa1-4f22-b01b-42cf941b8d38',undefined,{}],
+ // The import takes the file's content in the body; there is no server path to send.
+ ['Nft','importWeb4NFTFromFileAsync',{importedByAvatarId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38',id:'08006b54-282f-4bbc-8db5-7272ee521c54',title:'Import fixture'},'/api/nft/import-web4-nft-from-file/6bf56398-6aa1-4f22-b01b-42cf941b8d38',{id:'08006b54-282f-4bbc-8db5-7272ee521c54',title:'Import fixture'},{}]
 ];
 
 test('declared body parameters preserve JSON values and separate query/path arguments', {timeout:15000}, async () => {

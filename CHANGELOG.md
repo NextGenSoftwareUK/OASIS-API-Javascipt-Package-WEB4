@@ -7,11 +7,19 @@
   back in the result and the server writes no file; save it on your side. Method names are unchanged; drop the
   `fullPathToExportTo` argument. Needs a WEB4 server with this change.
 - `oidc.authorize` and `oidc.token`: the WEB4 OAuth endpoints now serve only registered clients (`OASIS.Security.Oidc.Clients`)
-  and only redirect to a redirect URI registered for the client, matched exactly; any other request gets a 400 JSON error and
-  is never redirected. A public client must send `code_challenge` with `code_challenge_method=S256` to `oidc.authorize` and
+  and only redirect to a redirect URI registered for the client, matched exactly; a request from another client or for another
+  redirect URI gets a 400 JSON error and is never redirected. A public client must send `code_challenge` with `code_challenge_method=S256` to `oidc.authorize` and
   `code_verifier` to `oidc.token`. A code works once for 60 seconds, for the client and redirect URI it was issued to, and
   the token response carries a new refresh token. A confidential client authenticates at `oidc.token` with `client_secret`
-  (form or HTTP Basic), also for the `refresh_token` grant.
+  (form or HTTP Basic), also for the `refresh_token` grant. Once the client and redirect URI are known, any other error
+  (`unsupported_response_type`, `invalid_request`, or `login_required` when the call carries no OASIS token) comes back to
+  the redirect URI as `error`, `error_description` and `state`. Call `oidc.authorize` with the avatar's OASIS token: there is
+  no OASIS sign-in page. The `access_token` from `oidc.token` is the avatar's WEB4 session token (it works on every WEB4
+  call); no `id_token` is issued, so read the user with `oidc.getUserInfo`. `oidc.getJwks` returns an empty key set.
+- `nft.importWeb4NFTFromFileAsync({ importedByAvatarId, ...nft })`: the route no longer takes a server file path
+  (`POST api/nft/import-web4-nft-from-file/{importedByAvatarId}`). The fields after `importedByAvatarId` are the content of
+  the exported NFT JSON file (what `nft.exportWeb4NFTToFileAsync` returns) and go in the request body; the server reads no
+  file. Drop the `fullPathToOASISNFTJsonFile` argument. Needs a WEB4 server with this change.
 - `keys.getPrivateWif({ source })` and `keys.decodePrivateWif({ data })` send the key in the JSON request body
   (`POST api/keys/get-private-wifi` and `POST api/keys/decode-private-wif`), matching the WEB4 controller, so a private
   key never appears in a URL, an access log or a proxy. The call is the same; it needs a WEB4 server with this change.

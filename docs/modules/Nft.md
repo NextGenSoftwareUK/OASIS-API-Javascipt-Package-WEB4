@@ -28,7 +28,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `getNFTProviderFromProviderType` | GET | `api/nft/get-nft-provider-from-provider-type/{providerType}` | `providerType` |
 | `importWeb3NFTAsync` | POST | `api/nft/import-web3-nft` | – |
 | `importWeb4NFTAsync` | POST | `api/nft/import-web4-nft/{importedByAvatarId}` | `importedByAvatarId` |
-| `importWeb4NFTFromFileAsync` | POST | `api/nft/import-web4-nft-from-file/{importedByAvatarId}/{fullPathToOASISNFTJsonFile}` | `importedByAvatarId`, `fullPathToOASISNFTJsonFile` |
+| `importWeb4NFTFromFileAsync` | POST | `api/nft/import-web4-nft-from-file/{importedByAvatarId}` | `importedByAvatarId` |
 | `loadAllGeoNFTsAsync` | GET | `api/nft/load-all-geo-nfts` | – |
 | `loadAllGeoNFTsForMintAddress` | GET | `api/nft/load-all-geo-nfts-for-mint-wallet-address/{mintWalletAddress}/{providerType}/{setGlobally}` | `mintWalletAddress`, `providerType`, `setGlobally` |
 | `loadAllGeoNFTsForMintAddressAsync` | GET | `api/nft/load-all-geo-nfts-for-mint-wallet-address/{mintWalletAddress}` | `mintWalletAddress` |

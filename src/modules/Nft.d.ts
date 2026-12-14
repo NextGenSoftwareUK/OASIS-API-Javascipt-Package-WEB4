@@ -40,7 +40,7 @@ export declare class NftModule {
   /** POST api/nft/import-web4-nft/{importedByAvatarId} */
   importWeb4NFTAsync(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/nft/import-web4-nft-from-file/{importedByAvatarId}/{fullPathToOASISNFTJsonFile} */
+  /** POST api/nft/import-web4-nft-from-file/{importedByAvatarId} */
   importWeb4NFTFromFileAsync(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** GET api/nft/load-all-geo-nfts */
