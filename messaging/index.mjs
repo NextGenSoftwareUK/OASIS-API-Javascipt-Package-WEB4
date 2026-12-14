@@ -1107,6 +1107,7 @@ var MessagingController = class {
       title: existing?.title,
       otherAvatarId: other,
       participantIds: existing?.participantIds,
+      pendingParticipantIds: existing?.pendingParticipantIds,
       lastMessage: last ?? existing?.lastMessage,
       unreadCount: list.filter((m) => !m.isOwn && m.state !== "read").length,
       lastActivity: last?.serverReceivedAt ?? last?.createdAt ?? existing?.lastActivity ?? new Date(this.now).toISOString()

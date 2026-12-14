@@ -506,6 +506,15 @@ test('a group you create lists the invited people as pending until they accept o
   const after = c.getState().conversations.find(x => x.id === 'g1')!;
   assert.deepEqual(after.participantIds, [ME, BOB]);
   assert.deepEqual(after.pendingParticipantIds, ['dave']);
+
+  // A message in the group, sent or received, keeps the list of who is still to answer.
+  await c.sendToGroup('g1', 'hello crew');
+  await settle();
+  assert.deepEqual(c.getState().conversations.find(x => x.id === 'g1')!.pendingParticipantIds, ['dave']);
+  api.serverMessages.push({ id: 'in-1', conversationId: 'g1', fromAvatarId: BOB, content: 'hi', receivedAt: '2026-01-03T00:00:00Z', messageType: 'Group' });
+  await c.syncNow();
+  assert.equal(c.getState().messages['g1'].some(m => m.id === 'in-1'), true);
+  assert.deepEqual(c.getState().conversations.find(x => x.id === 'g1')!.pendingParticipantIds, ['dave']);
 });
 
 test('a rate-limited send stays queued in order and goes out after Retry-After', async () => {
