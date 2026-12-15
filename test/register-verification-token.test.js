@@ -1,6 +1,6 @@
 'use strict';
 
-// The WEB4 register response puts the verification token next to the new avatar's fields, at
+// The WEB4 register response carries the avatar's own verificationToken property, at
 // result.result.verificationToken, only for a caller allowed to verify without the email. These tests pin how the SDK
 // surfaces that shape: res.result is the avatar (with verificationToken when present) and res.raw keeps the envelope.
 

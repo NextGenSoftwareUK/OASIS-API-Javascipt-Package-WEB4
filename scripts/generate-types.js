@@ -73,13 +73,13 @@ const avatarVersionPurgeDeclaration = `export interface AvatarVersionPurgeSettin
 }
 
 `;
-const registeredAvatarDeclaration = `/**
- * What \`register\` and \`registerWithProvider\` return in \`result\`: the new avatar's fields, plus
- * \`verificationToken\` only when the caller may verify the avatar without the emailed link (a Wizard caller, or a
- * permitted programmatic signup: \`SuppressVerificationEmail: true\` on a development server with the operator switch on
- * and a \`.invalid\` email). Pass it to \`verifyEmail({ token })\`. No other avatar response carries it.
+const avatarDeclaration = `/**
+ * An avatar as the WEB4 API returns it. Its credentials (password, refresh tokens, key material) are never in a response.
+ * \`verificationToken\` is set only on the register response, and only when the caller may verify the avatar without the
+ * emailed link (a Wizard caller, or a permitted programmatic signup: \`SuppressVerificationEmail: true\` on a development
+ * server with the operator switch on and a \`.invalid\` email). Pass it to \`verifyEmail({ token })\`.
  */
-export interface RegisteredAvatar {
+export interface OASISAvatar {
   id: string;
   avatarId?: string;
   username?: string;
@@ -91,7 +91,7 @@ export interface RegisteredAvatar {
 `;
 const additionalDeclarations = {
   Subscription: appOwnerSettingsDeclaration,
-  Avatar: avatarVersionPurgeDeclaration + registeredAvatarDeclaration
+  Avatar: avatarVersionPurgeDeclaration + avatarDeclaration
 };
 
 const moduleDecls = [];
@@ -109,7 +109,7 @@ for (const file of files) {
         op.route === 'app-owner/{appId}/settings' ? '<AppOwnerSettings>' : '';
       if (moduleName === 'Avatar' && op.route === 'version-purge') resultType = '<AvatarVersionPurgeSetting>';
       if (moduleName === 'Avatar' && op.prefix === 'api/avatar' && op.verb === 'POST' &&
-        (op.route === 'register' || op.route === 'register/{providerType}/{setGlobally}')) resultType = '<RegisteredAvatar>';
+        (op.route === 'register' || op.route === 'register/{providerType}/{setGlobally}')) resultType = '<OASISAvatar>';
       return `  /** ${op.verb} ${op.prefix}/${op.route} */\n  ${op.jsName}(args?: Record<string, any>): Promise<OASISResponse${resultType}>;`;
     })
     .join('\n\n');
@@ -158,7 +158,7 @@ fs.writeFileSync(
   path.join(modulesDir, 'Auth.d.ts'),
   `// Hand-written type declaration for src/modules/Auth.js
 import type { OASISResponse, OASISSession } from '../core/types';
-import type { RegisteredAvatar } from './Avatar';
+import type { OASISAvatar } from './Avatar';
 
 export interface LoginCredentials {
   username: string;
@@ -182,7 +182,7 @@ export declare class AuthModule {
   getSession(): OASISSession | null;
   isAuthenticated(): boolean;
   login(credentials: LoginCredentials): Promise<OASISResponse & { session?: OASISSession }>;
-  register(data: RegisterData): Promise<OASISResponse<RegisteredAvatar> & { session?: OASISSession }>;
+  register(data: RegisterData): Promise<OASISResponse<OASISAvatar> & { session?: OASISSession }>;
   logout(): Promise<void>;
 }
 `
@@ -202,7 +202,7 @@ ${importLines}
 
 export type { OASISResponse, OASISSession };
 export type { AvatarProfileRevision, AvatarProfileChanges, AvatarProfileSnapshot, AvatarProfileDocument, AvatarProfileEdit } from './src/modules/Profile';
-export type { RegisteredAvatar } from './src/modules/Avatar';
+export type { OASISAvatar } from './src/modules/Avatar';
 
 export interface OASISClientOptions {
   baseUrl?: string;

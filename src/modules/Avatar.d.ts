@@ -11,12 +11,12 @@ export interface AvatarVersionPurgeSetting {
 }
 
 /**
- * What `register` and `registerWithProvider` return in `result`: the new avatar's fields, plus
- * `verificationToken` only when the caller may verify the avatar without the emailed link (a Wizard caller, or a
- * permitted programmatic signup: `SuppressVerificationEmail: true` on a development server with the operator switch on
- * and a `.invalid` email). Pass it to `verifyEmail({ token })`. No other avatar response carries it.
+ * An avatar as the WEB4 API returns it. Its credentials (password, refresh tokens, key material) are never in a response.
+ * `verificationToken` is set only on the register response, and only when the caller may verify the avatar without the
+ * emailed link (a Wizard caller, or a permitted programmatic signup: `SuppressVerificationEmail: true` on a development
+ * server with the operator switch on and a `.invalid` email). Pass it to `verifyEmail({ token })`.
  */
-export interface RegisteredAvatar {
+export interface OASISAvatar {
   id: string;
   avatarId?: string;
   username?: string;
@@ -293,10 +293,10 @@ export declare class AvatarModule {
   regenerateRecoveryCodes(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/avatar/register */
-  register(args?: Record<string, any>): Promise<OASISResponse<RegisteredAvatar>>;
+  register(args?: Record<string, any>): Promise<OASISResponse<OASISAvatar>>;
 
   /** POST api/avatar/register/{providerType}/{setGlobally} */
-  registerWithProvider(args?: Record<string, any>): Promise<OASISResponse<RegisteredAvatar>>;
+  registerWithProvider(args?: Record<string, any>): Promise<OASISResponse<OASISAvatar>>;
 
   /** DELETE api/avatar/inventory/{itemId} */
   removeItemFromAvatarInventory(args?: Record<string, any>): Promise<OASISResponse>;
