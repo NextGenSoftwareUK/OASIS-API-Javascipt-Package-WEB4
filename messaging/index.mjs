@@ -1038,7 +1038,9 @@ function createMessagingView(container, controller, options = {}) {
   banner.setAttribute("role", "status");
   const list = el(doc, "ul", "oasis-chat__list");
   list.setAttribute("role", "listbox");
-  side.append(banner, list);
+  list.setAttribute("aria-label", "Conversations");
+  const emptyConversations = el(doc, "p", "oasis-chat__empty", "No conversations yet.");
+  side.append(banner, list, emptyConversations);
   if (options.allowNewConversations !== false) {
     const form = el(doc, "form", "oasis-chat__new");
     const idInput = el(doc, "input");
@@ -1235,7 +1237,8 @@ function createMessagingView(container, controller, options = {}) {
     banner.hidden = state.connection === "online" && state.pendingCount === 0 && !state.authRequired;
     banner.textContent = state.authRequired ? `Your session expired \u2014 sign in again to send your ${state.pendingCount || ""} waiting message(s). Nothing is lost.` : state.connection === "online" ? `${state.pendingCount} message(s) sending\u2026` : state.connection === "connecting" ? "Connecting\u2026" : `Offline \u2014 messages are saved and will send when you reconnect${state.pendingCount ? ` (${state.pendingCount} waiting)` : ""}.`;
     list.textContent = "";
-    if (!state.conversations.length && !selected) list.appendChild(el(doc, "li", "oasis-chat__empty", "No conversations yet."));
+    list.hidden = state.conversations.length === 0;
+    emptyConversations.hidden = !list.hidden || !!selected;
     for (const c of state.conversations) {
       const li = el(doc, "li", "oasis-chat__item");
       li.setAttribute("role", "option");

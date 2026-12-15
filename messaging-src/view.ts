@@ -80,7 +80,9 @@ export function createMessagingView(container: HTMLElement, controller: Messagin
   banner.setAttribute('role', 'status');
   const list = el(doc, 'ul', 'oasis-chat__list');
   list.setAttribute('role', 'listbox');
-  side.append(banner, list);
+  list.setAttribute('aria-label', 'Conversations');
+  const emptyConversations = el(doc, 'p', 'oasis-chat__empty', 'No conversations yet.');
+  side.append(banner, list, emptyConversations);
 
   if (options.allowNewConversations !== false) {
     const form = el(doc, 'form', 'oasis-chat__new');
@@ -280,7 +282,8 @@ export function createMessagingView(container: HTMLElement, controller: Messagin
       : `Offline — messages are saved and will send when you reconnect${state.pendingCount ? ` (${state.pendingCount} waiting)` : ''}.`;
 
     list.textContent = '';
-    if (!state.conversations.length && !selected) list.appendChild(el(doc, 'li', 'oasis-chat__empty', 'No conversations yet.'));
+    list.hidden = state.conversations.length === 0;
+    emptyConversations.hidden = !list.hidden || !!selected;
     for (const c of state.conversations) {
       const li = el(doc, 'li', 'oasis-chat__item');
       li.setAttribute('role', 'option');

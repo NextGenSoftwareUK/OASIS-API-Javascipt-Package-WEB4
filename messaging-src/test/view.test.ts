@@ -13,6 +13,20 @@ function mount() {
   return { dom, api, c, view, doc: dom.window.document };
 }
 
+test('keeps the empty message outside the named conversation listbox', async () => {
+  const { c, view, doc } = mount();
+  await c.start();
+  const list = doc.querySelector<HTMLElement>('[role="listbox"]');
+  assert.ok(list);
+  assert.equal(list.getAttribute('aria-label'), 'Conversations');
+  assert.equal(list.hidden, true);
+  assert.equal(list.childElementCount, 0);
+  const empty = doc.querySelector<HTMLElement>('.oasis-chat__side > p.oasis-chat__empty');
+  assert.equal(empty?.textContent, 'No conversations yet.');
+  assert.equal(empty?.hidden, false);
+  view.destroy();
+});
+
 test('renders conversations, sends from the composer, and shows ticks', async () => {
   const { api, c, view, doc } = mount();
   api.serverMessages = [{ id: '1', fromAvatarId: 'bob', toAvatarId: 'me', content: 'hey', receivedAt: '2026-01-01T00:00:01Z' }];
