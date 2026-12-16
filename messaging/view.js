@@ -125,8 +125,14 @@ function createMessagingView(container, controller, options = {}) {
     input.autocomplete = 'off';
     const send = el(doc, 'button', undefined, 'Send');
     send.type = 'submit';
+    const sending = el(doc, 'div', 'oasis-chat__banner');
+    sending.setAttribute('role', 'status');
+    sending.hidden = true;
+    const sendProgress = el(doc, 'progress');
+    sendProgress.setAttribute('aria-label', 'Sending message');
+    sending.append(sendProgress, doc.createTextNode(' Sending message…'));
     composer.append(input, send);
-    main.append(header, safety, thread, typing, composer);
+    main.append(header, safety, thread, typing, sending, composer);
     root.append(side, main);
     container.appendChild(root);
     function convoOf(id) { return state.conversations.find(c => c.id === id); }
@@ -161,7 +167,7 @@ function createMessagingView(container, controller, options = {}) {
     composer.addEventListener('submit', ev => {
         ev.preventDefault();
         const text = input.value.trim();
-        if (!text || !selected)
+        if (!text || !selected || send.disabled)
             return;
         input.value = '';
         const c = convoOf(selected);
@@ -289,6 +295,10 @@ function createMessagingView(container, controller, options = {}) {
         thread.hidden = !has || safetyOpenFor !== null;
         composer.hidden = !has;
         typing.hidden = !has;
+        const sendingInThread = has && state.connection === 'online' && !state.authRequired &&
+            (state.messages[selected] ?? []).some(message => message.isOwn && message.state === 'sending');
+        sending.hidden = !sendingInThread;
+        send.disabled = sendingInThread;
         if (!has) {
             safety.hidden = true;
             return;

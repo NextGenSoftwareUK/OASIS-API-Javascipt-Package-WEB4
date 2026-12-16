@@ -38,9 +38,15 @@ test('renders conversations, sends from the composer, and shows ticks', async ()
   view.select('direct:bob');
   await settle();
   const input = doc.querySelector('.oasis-chat__composer input') as HTMLInputElement;
+  const sendButton = doc.querySelector('.oasis-chat__composer button') as HTMLButtonElement;
+  const sending = doc.querySelector('progress[aria-label="Sending message"]')!.closest('[role=status]') as HTMLElement;
   input.value = 'reply';
   doc.querySelector('.oasis-chat__composer')!.dispatchEvent(new (doc.defaultView as any).Event('submit', { cancelable: true, bubbles: true }));
+  assert.equal(sending.hidden, false);
+  assert.equal(sendButton.disabled, true);
   await settle();
+  assert.equal(sending.hidden, true);
+  assert.equal(sendButton.disabled, false);
   assert.equal(api.sent[0].content, 'reply');
   const bubbles = Array.from(doc.querySelectorAll('.oasis-chat__msg'));
   assert.equal(bubbles.length, 2);

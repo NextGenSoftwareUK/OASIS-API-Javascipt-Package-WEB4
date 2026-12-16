@@ -155,8 +155,14 @@ export function createMessagingView(container: HTMLElement, controller: Messagin
   input.autocomplete = 'off';
   const send = el(doc, 'button', undefined, 'Send');
   send.type = 'submit';
+  const sending = el(doc, 'div', 'oasis-chat__banner');
+  sending.setAttribute('role', 'status');
+  sending.hidden = true;
+  const sendProgress = el(doc, 'progress');
+  sendProgress.setAttribute('aria-label', 'Sending message');
+  sending.append(sendProgress, doc.createTextNode(' Sending message…'));
   composer.append(input, send);
-  main.append(header, safety, thread, typing, composer);
+  main.append(header, safety, thread, typing, sending, composer);
   root.append(side, main);
   container.appendChild(root);
 
@@ -187,7 +193,7 @@ export function createMessagingView(container: HTMLElement, controller: Messagin
   composer.addEventListener('submit', ev => {
     ev.preventDefault();
     const text = input.value.trim();
-    if (!text || !selected) return;
+    if (!text || !selected || send.disabled) return;
     input.value = '';
     const c = convoOf(selected);
     if (c?.isGroup || (!selected.startsWith('direct:'))) void controller.sendToGroup(selected, text);
@@ -311,6 +317,10 @@ export function createMessagingView(container: HTMLElement, controller: Messagin
 
     const has = !!selected;
     header.hidden = !has; thread.hidden = !has || safetyOpenFor !== null; composer.hidden = !has; typing.hidden = !has;
+    const sendingInThread = has && state.connection === 'online' && !state.authRequired &&
+      (state.messages[selected as string] ?? []).some(message => message.isOwn && message.state === 'sending');
+    sending.hidden = !sendingInThread;
+    send.disabled = sendingInThread;
     if (!has) { safety.hidden = true; return; }
     verify.hidden = !safetyEnabled || !otherOf(selected as string);
     title.textContent = convoTitle(selected as string);
