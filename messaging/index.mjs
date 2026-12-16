@@ -1052,6 +1052,12 @@ function createMessagingView(container, controller, options = {}) {
     idInput.setAttribute("aria-label", label);
     const go = el(doc, "button", void 0, "Chat");
     go.type = "submit";
+    const findingRecipient = el(doc, "div", "oasis-chat__banner");
+    findingRecipient.setAttribute("role", "status");
+    findingRecipient.hidden = true;
+    const lookupProgress = el(doc, "progress");
+    lookupProgress.setAttribute("aria-label", "Finding avatar");
+    findingRecipient.append(lookupProgress, doc.createTextNode(" Finding avatar\u2026"));
     form.append(idInput, go);
     const problem = el(doc, "div", "oasis-chat__banner");
     problem.setAttribute("role", "alert");
@@ -1062,6 +1068,8 @@ function createMessagingView(container, controller, options = {}) {
       if (!typed || go.disabled) return;
       problem.hidden = true;
       go.disabled = true;
+      idInput.disabled = true;
+      findingRecipient.hidden = false;
       try {
         const id = options.resolveRecipient ? await options.resolveRecipient(typed) : typed;
         idInput.value = "";
@@ -1071,9 +1079,11 @@ function createMessagingView(container, controller, options = {}) {
         problem.hidden = false;
       } finally {
         go.disabled = false;
+        idInput.disabled = false;
+        findingRecipient.hidden = true;
       }
     });
-    side.append(problem, form);
+    side.append(problem, form, findingRecipient);
   }
   const main = el(doc, "div", "oasis-chat__main");
   const header = el(doc, "div", "oasis-chat__item");
