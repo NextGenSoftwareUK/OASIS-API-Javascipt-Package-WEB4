@@ -60,3 +60,20 @@ test('device-key calls hit the WEB4 device-key routes exactly once under api/mes
   ]);
   assert.deepEqual(JSON.parse(seen[0].body!), { deviceId: 'd1', publicKey: 'pk' });
 });
+
+test('browser offline sync avoids transport and resumes when online', async (t) => {
+  const priorWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const browser = { navigator: { onLine: false } };
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: browser });
+  t.after(() => {
+    if (priorWindow) Object.defineProperty(globalThis, 'window', priorWindow);
+    else Reflect.deleteProperty(globalThis, 'window');
+  });
+  let requests = 0;
+  const client = api(async () => { requests++; return ok({ messages: [], hasMore: false }); });
+  await assert.rejects(client.sync(null), (error) => error instanceof MessagingApiError && error.network);
+  assert.equal(requests, 0);
+  browser.navigator.onLine = true;
+  await client.sync(null);
+  assert.equal(requests, 1);
+});

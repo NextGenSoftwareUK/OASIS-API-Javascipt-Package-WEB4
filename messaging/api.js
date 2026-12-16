@@ -20,6 +20,9 @@ class MessagingApi {
     }
     get origin() { return this.base; }
     async call(method, path, body) {
+        if (typeof window !== 'undefined' && window.navigator.onLine === false) {
+            throw new MessagingApiError('The browser is offline.', { network: true });
+        }
         const token = await this.options.getToken();
         let response;
         try {

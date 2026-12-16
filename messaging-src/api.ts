@@ -38,6 +38,9 @@ export class MessagingApi {
   get origin(): string { return this.base; }
 
   private async call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> {
+    if (typeof window !== 'undefined' && window.navigator.onLine === false) {
+      throw new MessagingApiError('The browser is offline.', { network: true });
+    }
     const token = await this.options.getToken();
     let response: Response;
     try {
