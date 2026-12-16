@@ -26,10 +26,10 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `importAll` | POST | `api/native-data/{providerType}/import-all` | `providerType` |
 | `postSources` | POST | `api/native-data/{providerType}/sources` | `providerType` |
 | `prepareVirtualMapping` | POST | `api/native-data/{providerType}/virtual-mappings/prepare` | `providerType` |
-| `prepareVirtualSnapshot` | POST | `api/native-data/{providerType}/virtual-mappings/{id:guid}/snapshot/prepare` | `providerType`, `id` |
+| `prepareVirtualSnapshot` | POST | `api/native-data/{providerType}/virtual-mappings/{id}/snapshot/prepare` | `providerType`, `id` |
 | `prepareVirtualSnapshotById` | POST | `api/native-data/virtual-mappings/snapshot/prepare` | – |
 | `preview` | POST | `api/native-data/{providerType}/sources/{sourceName}/preview` | `providerType`, `sourceName` |
-| `queryVirtualMapping` | POST | `api/native-data/{providerType}/virtual-mappings/{id:guid}/query` | `providerType`, `id` |
+| `queryVirtualMapping` | POST | `api/native-data/{providerType}/virtual-mappings/{id}/query` | `providerType`, `id` |
 | `saveConnection` | PUT | `api/native-data/{providerType}/connections/{name}` | `providerType`, `name` |
 | `saveMapping` | PUT | `api/native-data/{providerType}/sources/{sourceName}/mapping` | `providerType`, `sourceName` |
 
