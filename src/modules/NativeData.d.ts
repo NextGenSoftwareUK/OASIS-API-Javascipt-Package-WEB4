@@ -34,13 +34,16 @@ export declare class NativeDataModule {
   /** POST api/native-data/{providerType}/virtual-mappings/prepare */
   prepareVirtualMapping(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/native-data/{providerType}/virtual-mappings/{id}/snapshot/prepare */
+  /** POST api/native-data/{providerType}/virtual-mappings/{id:guid}/snapshot/prepare */
   prepareVirtualSnapshot(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/native-data/virtual-mappings/snapshot/prepare */
+  prepareVirtualSnapshotById(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/native-data/{providerType}/sources/{sourceName}/preview */
   preview(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/native-data/{providerType}/virtual-mappings/{id}/query */
+  /** POST api/native-data/{providerType}/virtual-mappings/{id:guid}/query */
   queryVirtualMapping(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** PUT api/native-data/{providerType}/connections/{name} */

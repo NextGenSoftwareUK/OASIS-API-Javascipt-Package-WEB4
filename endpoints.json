@@ -13567,6 +13567,24 @@
         "requestType": null,
         "responseType": null,
         "summary": "POST /api/native-data/{providerType}/virtual-mappings/{id}/snapshot/prepare"
+      },
+      "PrepareVirtualSnapshotById": {
+        "verb": "POST",
+        "route": "virtual-mappings/snapshot/prepare",
+        "routeParams": [],
+        "queryParams": [
+          {
+            "name": "cancellationToken",
+            "type": "CancellationToken",
+            "optional": false
+          }
+        ],
+        "requestType": "VirtualMappingSnapshotByIdRequest",
+        "responseType": {
+          "wrapper": "ActionResult",
+          "inner": "OASISResult<Holon>"
+        },
+        "summary": "Prepares a snapshot through an exact metered route. The existing provider-scoped route uses the same ownership checks."
       }
     }
   },

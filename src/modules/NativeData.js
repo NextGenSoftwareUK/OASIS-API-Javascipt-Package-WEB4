@@ -35,12 +35,14 @@ class NativeDataModule {
     this.postSources = makeOperation(http, "api/native-data", "POST", "{providerType}/sources");
     // POST api/native-data/{providerType}/virtual-mappings/prepare
     this.prepareVirtualMapping = makeOperation(http, "api/native-data", "POST", "{providerType}/virtual-mappings/prepare");
-    // POST api/native-data/{providerType}/virtual-mappings/{id}/snapshot/prepare
-    this.prepareVirtualSnapshot = makeOperation(http, "api/native-data", "POST", "{providerType}/virtual-mappings/{id}/snapshot/prepare");
+    // POST api/native-data/{providerType}/virtual-mappings/{id:guid}/snapshot/prepare
+    this.prepareVirtualSnapshot = makeOperation(http, "api/native-data", "POST", "{providerType}/virtual-mappings/{id:guid}/snapshot/prepare");
+    // POST api/native-data/virtual-mappings/snapshot/prepare
+    this.prepareVirtualSnapshotById = makeOperation(http, "api/native-data", "POST", "virtual-mappings/snapshot/prepare");
     // POST api/native-data/{providerType}/sources/{sourceName}/preview
     this.preview = makeOperation(http, "api/native-data", "POST", "{providerType}/sources/{sourceName}/preview");
-    // POST api/native-data/{providerType}/virtual-mappings/{id}/query
-    this.queryVirtualMapping = makeOperation(http, "api/native-data", "POST", "{providerType}/virtual-mappings/{id}/query");
+    // POST api/native-data/{providerType}/virtual-mappings/{id:guid}/query
+    this.queryVirtualMapping = makeOperation(http, "api/native-data", "POST", "{providerType}/virtual-mappings/{id:guid}/query");
     // PUT api/native-data/{providerType}/connections/{name}
     this.saveConnection = makeOperation(http, "api/native-data", "PUT", "{providerType}/connections/{name}");
     // PUT api/native-data/{providerType}/sources/{sourceName}/mapping

@@ -2,7 +2,7 @@
 
 Source controller: [`NativeDataController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/NativeDataController.cs)
 Route prefix: `api/native-data`
-15 operation(s).
+16 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -26,9 +26,10 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `importAll` | POST | `api/native-data/{providerType}/import-all` | `providerType` |
 | `postSources` | POST | `api/native-data/{providerType}/sources` | `providerType` |
 | `prepareVirtualMapping` | POST | `api/native-data/{providerType}/virtual-mappings/prepare` | `providerType` |
-| `prepareVirtualSnapshot` | POST | `api/native-data/{providerType}/virtual-mappings/{id}/snapshot/prepare` | `providerType`, `id` |
+| `prepareVirtualSnapshot` | POST | `api/native-data/{providerType}/virtual-mappings/{id:guid}/snapshot/prepare` | `providerType`, `id` |
+| `prepareVirtualSnapshotById` | POST | `api/native-data/virtual-mappings/snapshot/prepare` | – |
 | `preview` | POST | `api/native-data/{providerType}/sources/{sourceName}/preview` | `providerType`, `sourceName` |
-| `queryVirtualMapping` | POST | `api/native-data/{providerType}/virtual-mappings/{id}/query` | `providerType`, `id` |
+| `queryVirtualMapping` | POST | `api/native-data/{providerType}/virtual-mappings/{id:guid}/query` | `providerType`, `id` |
 | `saveConnection` | PUT | `api/native-data/{providerType}/connections/{name}` | `providerType`, `name` |
 | `saveMapping` | PUT | `api/native-data/{providerType}/sources/{sourceName}/mapping` | `providerType`, `sourceName` |
 
