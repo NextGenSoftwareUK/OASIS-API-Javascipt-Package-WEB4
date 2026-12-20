@@ -47,6 +47,8 @@ class KarmaModule {
     this.getPositiveKarmaWeighting = makeOperation(http, "api/karma", "GET", "get-positive-karma-weighting/{karmaType}");
     // GET api/karma/get-positive-karma-weighting/{karmaType}/{providerType}/{setGlobally}
     this.getPositiveKarmaWeightingByKarmaTypeProviderType = makeOperation(http, "api/karma", "GET", "get-positive-karma-weighting/{karmaType}/{providerType}/{setGlobally}");
+    // GET api/karma/weightings/display-names
+    this.getWeightingDisplayNames = makeOperation(http, "api/karma", "GET", "weightings/display-names");
     // GET api/karma/weightings
     this.getWeightings = makeOperation(http, "api/karma", "GET", "weightings");
     // POST api/karma/remove-karma-from-avatar/{avatarId}

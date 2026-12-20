@@ -2,7 +2,7 @@
 
 Source controller: [`KarmaController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/KarmaController.cs)
 Route prefix: `api/karma`
-27 operation(s).
+28 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -32,6 +32,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `getNegativeKarmaWeightingByKarmaTypeProviderType` | GET | `api/karma/get-negative-karma-weighting/{karmaType}/{providerType}/{setGlobally}` | `karmaType`, `providerType`, `setGlobally` |
 | `getPositiveKarmaWeighting` | GET | `api/karma/get-positive-karma-weighting/{karmaType}` | `karmaType` |
 | `getPositiveKarmaWeightingByKarmaTypeProviderType` | GET | `api/karma/get-positive-karma-weighting/{karmaType}/{providerType}/{setGlobally}` | `karmaType`, `providerType`, `setGlobally` |
+| `getWeightingDisplayNames` | GET | `api/karma/weightings/display-names` | – |
 | `getWeightings` | GET | `api/karma/weightings` | – |
 | `removeKarmaFromAvatar` | POST | `api/karma/remove-karma-from-avatar/{avatarId}` | `avatarId` |
 | `removeKarmaFromAvatarByAvatarIdProviderType` | POST | `api/karma/remove-karma-from-avatar/{avatarId}/{providerType}/{setGlobally}` | `avatarId`, `providerType`, `setGlobally` |

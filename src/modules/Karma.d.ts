@@ -52,6 +52,9 @@ export declare class KarmaModule {
   /** GET api/karma/get-positive-karma-weighting/{karmaType}/{providerType}/{setGlobally} */
   getPositiveKarmaWeightingByKarmaTypeProviderType(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** GET api/karma/weightings/display-names */
+  getWeightingDisplayNames(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** GET api/karma/weightings */
   getWeightings(args?: Record<string, any>): Promise<OASISResponse>;
 
