@@ -27,6 +27,30 @@ test('keeps the empty message outside the named conversation listbox', async () 
   view.destroy();
 });
 
+test('keeps unsent text scoped to its thread across direct switches and Back', async () => {
+  const { dom, c, view, doc, api } = mount();
+  await c.start();
+  const input = doc.querySelector<HTMLInputElement>('.oasis-chat__composer input')!;
+  const send = doc.querySelector<HTMLButtonElement>('.oasis-chat__composer button')!;
+  view.select('direct:bob');
+  input.value = 'For Bob only';
+  input.dispatchEvent(new dom.window.Event('input'));
+  view.select('direct:alice');
+  assert.equal(input.value, '');
+  assert.equal(send.disabled, true);
+  input.value = 'For Alice only';
+  input.dispatchEvent(new dom.window.Event('input'));
+  doc.querySelector<HTMLButtonElement>('.oasis-chat__back')!.click();
+  assert.equal(input.value, '');
+  view.select('direct:bob');
+  assert.equal(input.value, 'For Bob only');
+  assert.equal(send.disabled, false);
+  view.select('direct:alice');
+  assert.equal(input.value, 'For Alice only');
+  assert.equal(api.sent.length, 0);
+  view.destroy();
+});
+
 test('renders conversations, sends from the composer, and shows ticks', async () => {
   const { api, c, view, doc } = mount();
   api.serverMessages = [{ id: '1', fromAvatarId: 'bob', toAvatarId: 'me', content: 'hey', receivedAt: '2026-01-01T00:00:01Z' }];

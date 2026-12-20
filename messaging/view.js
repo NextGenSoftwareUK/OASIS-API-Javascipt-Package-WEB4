@@ -107,7 +107,11 @@ function createMessagingView(container, controller, options = {}) {
     const back = el(doc, 'button', 'oasis-chat__back oasis-chat__link', '←');
     back.type = 'button';
     back.setAttribute('aria-label', 'Back to conversations');
-    back.addEventListener('click', () => { selected = null; root.setAttribute('data-view', 'list'); render(); });
+    back.addEventListener('click', () => {
+        switchThread(null);
+        root.setAttribute('data-view', 'list');
+        render();
+    });
     const title = el(doc, 'div', 'oasis-chat__name');
     const verify = el(doc, 'button', 'oasis-chat__link oasis-chat__verify', 'Verify');
     verify.type = 'button';
@@ -149,13 +153,24 @@ function createMessagingView(container, controller, options = {}) {
         const other = c?.otherAvatarId ?? (id.startsWith('direct:') ? id.slice(7) : id);
         return name(other);
     }
+    const drafts = new Map();
+    function switchThread(id) {
+        if (selected === id)
+            return;
+        if (selected && input.value.trim())
+            drafts.set(selected, input.value);
+        input.value = id ? drafts.get(id) ?? '' : '';
+        if (id)
+            drafts.delete(id);
+        selected = id;
+    }
     function select(id) {
         if (safetyOpenFor) {
             safetyOpenFor = null;
             safety.hidden = true;
             safety.textContent = '';
         }
-        selected = id;
+        switchThread(id);
         root.setAttribute('data-view', 'thread');
         void controller.markConversationRead(id);
         render();
@@ -355,6 +370,6 @@ function createMessagingView(container, controller, options = {}) {
         select,
         refresh: render,
         showSafetyNumbers: (avatarId) => openSafety(avatarId),
-        destroy() { unsubscribe(); root.remove(); }
+        destroy() { unsubscribe(); drafts.clear(); input.value = ''; root.remove(); }
     };
 }
