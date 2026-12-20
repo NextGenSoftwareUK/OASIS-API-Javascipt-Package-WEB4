@@ -1,5 +1,7 @@
 # Nft — `oasis.nft`
 
+For `mintNftAsync` and `mintAndPlaceGeoNFTAsync`, WEB4 requires a Wizard or an authenticated avatar with an active paid plan. Ordinary callers omit `mintedByAvatarId`; the authenticated session determines the actor. Image URLs are optional. An EVM ERC-1155 mint requires an explicit compatible `collectionPublicKey`. Setting `storeNFTMetaDataOnChain` also embeds JSON in the native transaction while retaining the selected off-chain metadata store.
+
 Source controller: [`NftController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/NftController.cs)
 Route prefix: `api/nft`
 50 operation(s).
