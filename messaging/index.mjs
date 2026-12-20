@@ -1062,6 +1062,12 @@ function createMessagingView(container, controller, options = {}) {
     const problem = el(doc, "div", "oasis-chat__banner");
     problem.setAttribute("role", "alert");
     problem.hidden = true;
+    go.disabled = true;
+    idInput.addEventListener("input", () => {
+      problem.hidden = true;
+      problem.textContent = "";
+      go.disabled = idInput.disabled || !idInput.value.trim();
+    });
     form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const typed = idInput.value.trim();
@@ -1078,7 +1084,7 @@ function createMessagingView(container, controller, options = {}) {
         problem.textContent = error.message || "That avatar could not be found.";
         problem.hidden = false;
       } finally {
-        go.disabled = false;
+        go.disabled = !idInput.value.trim();
         idInput.disabled = false;
         findingRecipient.hidden = true;
       }
@@ -1150,7 +1156,8 @@ function createMessagingView(container, controller, options = {}) {
     input.focus();
   }
   input.addEventListener("input", () => {
-    if (!selected) return;
+    send.disabled = !selected || !sending.hidden || !input.value.trim();
+    if (!selected || !input.value.trim()) return;
     const c = convoOf(selected);
     if (c?.isGroup) controller.sendTyping({ conversationId: selected });
     else controller.sendTyping({ toAvatarId: c?.otherAvatarId ?? selected.replace(/^direct:/, "") });
@@ -1160,6 +1167,7 @@ function createMessagingView(container, controller, options = {}) {
     const text2 = input.value.trim();
     if (!text2 || !selected || send.disabled) return;
     input.value = "";
+    send.disabled = true;
     const c = convoOf(selected);
     if (c?.isGroup || !selected.startsWith("direct:")) void controller.sendToGroup(selected, text2);
     else void controller.sendDirect(selected.slice(7), text2);
@@ -1281,7 +1289,7 @@ function createMessagingView(container, controller, options = {}) {
     typing.hidden = !has;
     const sendingInThread = has && state.connection === "online" && !state.authRequired && (state.messages[selected] ?? []).some((message) => message.isOwn && message.state === "sending");
     sending.hidden = !sendingInThread;
-    send.disabled = sendingInThread;
+    send.disabled = !has || sendingInThread || !input.value.trim();
     if (!has) {
       safety.hidden = true;
       return;

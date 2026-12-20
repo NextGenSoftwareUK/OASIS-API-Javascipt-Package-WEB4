@@ -40,13 +40,19 @@ test('renders conversations, sends from the composer, and shows ticks', async ()
   const input = doc.querySelector('.oasis-chat__composer input') as HTMLInputElement;
   const sendButton = doc.querySelector('.oasis-chat__composer button') as HTMLButtonElement;
   const sending = doc.querySelector('progress[aria-label="Sending message"]')!.closest('[role=status]') as HTMLElement;
+  assert.equal(sendButton.disabled, true);
+  input.value = '  ';
+  input.dispatchEvent(new (doc.defaultView as any).Event('input'));
+  assert.equal(sendButton.disabled, true);
   input.value = 'reply';
+  input.dispatchEvent(new (doc.defaultView as any).Event('input'));
+  assert.equal(sendButton.disabled, false);
   doc.querySelector('.oasis-chat__composer')!.dispatchEvent(new (doc.defaultView as any).Event('submit', { cancelable: true, bubbles: true }));
   assert.equal(sending.hidden, false);
   assert.equal(sendButton.disabled, true);
   await settle();
   assert.equal(sending.hidden, true);
-  assert.equal(sendButton.disabled, false);
+  assert.equal(sendButton.disabled, true);
   assert.equal(api.sent[0].content, 'reply');
   const bubbles = Array.from(doc.querySelectorAll('.oasis-chat__msg'));
   assert.equal(bubbles.length, 2);
@@ -131,7 +137,9 @@ test('starts a chat from a username and reports an unknown one', async () => {
   });
   const doc = dom.window.document;
   const submit = async (value: string) => {
-    (doc.querySelector('.oasis-chat__new input') as HTMLInputElement).value = value;
+    const field = doc.querySelector('.oasis-chat__new input') as HTMLInputElement;
+    field.value = value;
+    field.dispatchEvent(new dom.window.Event('input'));
     doc.querySelector('.oasis-chat__new')!.dispatchEvent(new dom.window.Event('submit', { cancelable: true }));
     await settle();
   };
@@ -139,6 +147,11 @@ test('starts a chat from a username and reports an unknown one', async () => {
   const problem = doc.querySelector('[role=alert]') as HTMLElement;
   assert.equal(problem.hidden, false);
   assert.match(problem.textContent!, /No avatar/);
+  const recipient = doc.querySelector('.oasis-chat__new input') as HTMLInputElement;
+  recipient.value = ' ';
+  recipient.dispatchEvent(new dom.window.Event('input'));
+  assert.equal(problem.hidden, true);
+  assert.equal((doc.querySelector('.oasis-chat__new button') as HTMLButtonElement).disabled, true);
   const lookup = submit('bob');
   const stage = doc.querySelector('progress[aria-label="Finding avatar"]')!.closest('[role=status]') as HTMLElement;
   const input = doc.querySelector('.oasis-chat__new input') as HTMLInputElement;
@@ -150,7 +163,7 @@ test('starts a chat from a username and reports an unknown one', async () => {
   await lookup;
   assert.equal(stage.hidden, true);
   assert.equal(input.disabled, false);
-  assert.equal(chat.disabled, false);
+  assert.equal(chat.disabled, true);
   assert.equal(problem.hidden, true);
   assert.equal(doc.querySelector('.oasis-chat')!.getAttribute('data-view'), 'thread');
   assert.match(doc.querySelector('.oasis-chat__main .oasis-chat__name')!.textContent!, /bob-id/);
