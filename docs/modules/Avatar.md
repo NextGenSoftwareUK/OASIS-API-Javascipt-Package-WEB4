@@ -14,6 +14,8 @@ other fields become query parameters. See [body binding](../body-binding.md).
 
 `getVersionPurge()` and `versionPurge()` return the avatar's retention preferences. Updated WEB4 nodes always include `enabled` and `days`. Explicit `null` means inherit the app or node value. Older nodes may omit either inherited field.
 
+`register()` and `registerWithProvider()` return the new avatar in `result` (typed `OASISAvatar`). `result.verificationToken` is there only for a Wizard caller or a permitted programmatic signup (`SuppressVerificationEmail: true` on a development server with the operator switch on and a `.invalid` email); pass it to `verifyEmail({ token })`. Every other registration verifies through the emailed link, and no other avatar response carries the token.
+
 ## Methods
 
 | Method | HTTP | Route | Route params |

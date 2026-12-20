@@ -73,7 +73,26 @@ const avatarVersionPurgeDeclaration = `export interface AvatarVersionPurgeSettin
 }
 
 `;
-const additionalDeclarations = { Subscription: appOwnerSettingsDeclaration, Avatar: avatarVersionPurgeDeclaration };
+const avatarDeclaration = `/**
+ * An avatar as the WEB4 API returns it. Its credentials (password, refresh tokens, key material) are never in a response.
+ * \`verificationToken\` is set only on the register response, and only when the caller may verify the avatar without the
+ * emailed link (a Wizard caller, or a permitted programmatic signup: \`SuppressVerificationEmail: true\` on a development
+ * server with the operator switch on and a \`.invalid\` email). Pass it to \`verifyEmail({ token })\`.
+ */
+export interface OASISAvatar {
+  id: string;
+  avatarId?: string;
+  username?: string;
+  email?: string;
+  verificationToken?: string;
+  [field: string]: any;
+}
+
+`;
+const additionalDeclarations = {
+  Subscription: appOwnerSettingsDeclaration,
+  Avatar: avatarVersionPurgeDeclaration + avatarDeclaration
+};
 
 const moduleDecls = [];
 
@@ -89,6 +108,8 @@ for (const file of files) {
       let resultType = moduleName === 'Subscription' && op.verb === 'GET' &&
         op.route === 'app-owner/{appId}/settings' ? '<AppOwnerSettings>' : '';
       if (moduleName === 'Avatar' && op.route === 'version-purge') resultType = '<AvatarVersionPurgeSetting>';
+      if (moduleName === 'Avatar' && op.prefix === 'api/avatar' && op.verb === 'POST' &&
+        (op.route === 'register' || op.route === 'register/{providerType}/{setGlobally}')) resultType = '<OASISAvatar>';
       return `  /** ${op.verb} ${op.prefix}/${op.route} */\n  ${op.jsName}(args?: Record<string, any>): Promise<OASISResponse${resultType}>;`;
     })
     .join('\n\n');
@@ -137,6 +158,7 @@ fs.writeFileSync(
   path.join(modulesDir, 'Auth.d.ts'),
   `// Hand-written type declaration for src/modules/Auth.js
 import type { OASISResponse, OASISSession } from '../core/types';
+import type { OASISAvatar } from './Avatar';
 
 export interface LoginCredentials {
   username: string;
@@ -160,7 +182,7 @@ export declare class AuthModule {
   getSession(): OASISSession | null;
   isAuthenticated(): boolean;
   login(credentials: LoginCredentials): Promise<OASISResponse & { session?: OASISSession }>;
-  register(data: RegisterData): Promise<OASISResponse & { session?: OASISSession }>;
+  register(data: RegisterData): Promise<OASISResponse<OASISAvatar> & { session?: OASISSession }>;
   logout(): Promise<void>;
 }
 `
@@ -180,6 +202,7 @@ ${importLines}
 
 export type { OASISResponse, OASISSession };
 export type { AvatarProfileRevision, AvatarProfileChanges, AvatarProfileSnapshot, AvatarProfileDocument, AvatarProfileEdit } from './src/modules/Profile';
+export type { OASISAvatar } from './src/modules/Avatar';
 
 export interface OASISClientOptions {
   baseUrl?: string;

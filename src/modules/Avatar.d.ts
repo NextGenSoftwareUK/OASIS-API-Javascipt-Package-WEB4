@@ -10,6 +10,21 @@ export interface AvatarVersionPurgeSetting {
   globalDays: number;
 }
 
+/**
+ * An avatar as the WEB4 API returns it. Its credentials (password, refresh tokens, key material) are never in a response.
+ * `verificationToken` is set only on the register response, and only when the caller may verify the avatar without the
+ * emailed link (a Wizard caller, or a permitted programmatic signup: `SuppressVerificationEmail: true` on a development
+ * server with the operator switch on and a `.invalid` email). Pass it to `verifyEmail({ token })`.
+ */
+export interface OASISAvatar {
+  id: string;
+  avatarId?: string;
+  username?: string;
+  email?: string;
+  verificationToken?: string;
+  [field: string]: any;
+}
+
 export declare class AvatarModule {
   constructor(http: unknown);
 
@@ -278,10 +293,10 @@ export declare class AvatarModule {
   regenerateRecoveryCodes(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/avatar/register */
-  register(args?: Record<string, any>): Promise<OASISResponse>;
+  register(args?: Record<string, any>): Promise<OASISResponse<OASISAvatar>>;
 
   /** POST api/avatar/register/{providerType}/{setGlobally} */
-  registerWithProvider(args?: Record<string, any>): Promise<OASISResponse>;
+  registerWithProvider(args?: Record<string, any>): Promise<OASISResponse<OASISAvatar>>;
 
   /** DELETE api/avatar/inventory/{itemId} */
   removeItemFromAvatarInventory(args?: Record<string, any>): Promise<OASISResponse>;

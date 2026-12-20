@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `avatar.register`, `avatar.registerWithProvider` and `auth.register` are typed `OASISResponse<OASISAvatar>` (new exported avatar type). The new avatar's own `verificationToken` property is set on the register response only for a Wizard caller or a permitted programmatic signup (`SuppressVerificationEmail: true` on a development node with the operator switch on and a `.invalid` email); pass it to `avatar.verifyEmail({ token })`. No other avatar response carries it.
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
 - `scripts/extract-endpoints.js` leaves out the routes the OASIS repo's `Scripts/api_surface_allowlist.json` excludes from the SDK (internal service routes such as `POST api/subscription/usage/allowance-delegated`), so the coverage check and that file agree.
 
