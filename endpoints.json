@@ -6972,6 +6972,18 @@
         "requestType": null,
         "responseType": null,
         "summary": "GET /api/karma/weightings"
+      },
+      "GetWeightingDisplayNames": {
+        "verb": "GET",
+        "route": "weightings/display-names",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "Dictionary<string, string>"
+        },
+        "summary": "Human-readable names for every karma type, keyed by the enum member name used in the weightings."
       }
     }
   },

@@ -6,7 +6,7 @@ after running `node scripts/generate-modules.js` against an updated
 
 - [Getting Started](./getting-started.md)
 - [Auth & Sessions](./auth.md)
-- [Module Reference](#module-reference) (44 modules, 873 operations)
+- [Module Reference](#module-reference) (44 modules, 874 operations)
 
 ## Module Reference
 
@@ -31,7 +31,7 @@ after running `node scripts/generate-modules.js` against an updated
 | [`oasis.holochain`](modules/Holochain.md) | `api/holochain` | 7 |
 | [`oasis.hyperDrive`](modules/HyperDrive.md) | `api/hyperDrive` | 80 |
 | [`oasis.hyperDriveSync`](modules/HyperDriveSync.md) | `api/hyperdrive/sync` | 1 |
-| [`oasis.karma`](modules/Karma.md) | `api/karma` | 27 |
+| [`oasis.karma`](modules/Karma.md) | `api/karma` | 28 |
 | [`oasis.keys`](modules/Keys.md) | `api/keys` | 51 |
 | [`oasis.level`](modules/Level.md) | `api/level` | 2 |
 | [`oasis.map`](modules/Map.md) | `api/map` | 27 |

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New `karma.getWeightingDisplayNames()` (`GET api/karma/weightings/display-names`): readable names for every karma type, keyed by the enum member name (the SDK camel-cases keys in `result`; `raw.result` keeps the enum names).
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
 - `scripts/extract-endpoints.js` leaves out the routes the OASIS repo's `Scripts/api_surface_allowlist.json` excludes from the SDK (internal service routes such as `POST api/subscription/usage/allowance-delegated`), so the coverage check and that file agree.
 
