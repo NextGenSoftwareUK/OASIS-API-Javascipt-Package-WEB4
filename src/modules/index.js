@@ -45,6 +45,7 @@ const { GardensModule } = require('./Gardens');
 const { PlacesModule } = require('./Places');
 const { CqlSidecarsModule } = require('./CqlSidecars');
 const { HoloNETSandboxModule } = require('./HoloNETSandbox');
+const { ExternalAuthModule } = require('./ExternalAuth');
 
 /**
  * Attaches every generated module to the client under its lowerCamel controller
@@ -97,6 +98,7 @@ function attachGeneratedModules(client, http) {
   client.places = client.places || new PlacesModule(http);
   client.cqlSidecars = client.cqlSidecars || new CqlSidecarsModule(http);
   client.holoNETSandbox = client.holoNETSandbox || new HoloNETSandboxModule(http);
+  client.externalAuth = client.externalAuth || new ExternalAuthModule(http);
   return client;
 }
 

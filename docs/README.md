@@ -6,7 +6,7 @@ after running `node scripts/generate-modules.js` against an updated
 
 - [Getting Started](./getting-started.md)
 - [Auth & Sessions](./auth.md)
-- [Module Reference](#module-reference) (44 modules, 873 operations)
+- [Module Reference](#module-reference) (45 modules, 877 operations)
 
 ## Module Reference
 
@@ -22,6 +22,7 @@ after running `node scripts/generate-modules.js` against an updated
 | [`oasis.data`](modules/Data.md) | `api/data` | 93 |
 | [`oasis.eOSIO`](modules/EOSIO.md) | `api/eosio` | 9 |
 | [`oasis.eggs`](modules/Eggs.md) | `api/eggs` | 6 |
+| [`oasis.externalAuth`](modules/ExternalAuth.md) | `api/avatar/external` | 4 |
 | [`oasis.files`](modules/Files.md) | `api/files` | 7 |
 | [`oasis.gardens`](modules/Gardens.md) | `api/gardens` | 11 |
 | [`oasis.gifts`](modules/Gifts.md) | `api/gifts` | 7 |

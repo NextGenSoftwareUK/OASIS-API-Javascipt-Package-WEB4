@@ -12,6 +12,7 @@ import type { CqlSidecarsModule } from './src/modules/CqlSidecars';
 import type { DataModule } from './src/modules/Data';
 import type { EOSIOModule } from './src/modules/EOSIO';
 import type { EggsModule } from './src/modules/Eggs';
+import type { ExternalAuthModule } from './src/modules/ExternalAuth';
 import type { FilesModule } from './src/modules/Files';
 import type { GardensModule } from './src/modules/Gardens';
 import type { GiftsModule } from './src/modules/Gifts';
@@ -92,6 +93,7 @@ export declare class OASISClient {
   readonly data: DataModule;
   readonly eOSIO: EOSIOModule;
   readonly eggs: EggsModule;
+  readonly externalAuth: ExternalAuthModule;
   readonly files: FilesModule;
   readonly gardens: GardensModule;
   readonly gifts: GiftsModule;

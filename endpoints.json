@@ -14216,5 +14216,68 @@
         "summary": "Times the same save, load and delete on every host that runs the sandbox, 5 to 30 times, and says what the host is."
       }
     }
+  },
+  "ExternalAuthController.cs": {
+    "route_prefix": "api/avatar/external",
+    "ops": {
+      "Providers": {
+        "verb": "GET",
+        "route": "providers",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "The providers that are switched on, for the button row."
+      },
+      "Start": {
+        "verb": "POST",
+        "route": "{provider}/start",
+        "routeParams": [
+          {
+            "name": "provider",
+            "type": "string"
+          }
+        ],
+        "queryParams": [],
+        "requestType": "StartRequest",
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "Starts a flow. With <c>link</c> the caller must be a signed-in avatar and the provider account will be linked to it."
+      },
+      "Redeem": {
+        "verb": "POST",
+        "route": "redeem",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "TicketRequest",
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "Exchanges the one-time ticket for the result (the avatar session when signed in). Single use, two minutes."
+      },
+      "Unlink": {
+        "verb": "DELETE",
+        "route": "{provider}",
+        "routeParams": [
+          {
+            "name": "provider",
+            "type": "string"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "IAvatar"
+        },
+        "summary": "Removes a linked provider from the signed-in avatar (refused when it is the only way to sign in)."
+      }
+    }
   }
 }
