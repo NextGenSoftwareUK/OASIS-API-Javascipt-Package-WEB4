@@ -31,3 +31,7 @@ const { isError, message, result } = await oasis.externalAuth.providers({});
 if (isError) throw new Error(message);
 console.log(result);
 ```
+
+## Page binding (no cookies)
+
+`start` needs `challenge` (lowercase hex SHA-256 of a random verifier the page keeps in `sessionStorage`) in its body and returns `{ authorizeUrl, state }`; the provider redirect lands on `returnUrl#external_ticket=...&flow=<state>&provider=...`. `redeem` takes `{ ticket, verifier }`. Only the page holding the verifier can redeem, so no cookie is set or read and `credentials: 'include'` is not needed (it works with third-party cookies blocked). Linking also needs the bearer token of a recent sign-in. The browser helper `oasis-external-signin.js` (Sign In With OASIS Avatar) does all of this.
