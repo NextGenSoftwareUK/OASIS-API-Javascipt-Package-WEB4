@@ -12,7 +12,8 @@ const cases = [
  ['Messaging','sendMessageToAvatar',{toAvatarId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38',content:'hello',messageType:'Direct'},'/api/messaging/send-message-to-avatar/6bf56398-6aa1-4f22-b01b-42cf941b8d38','hello',{messageType:'Direct'}],
  ['Video','joinVideoCall',{callId:'owned-call',connectionDetails:'owned-details'},'/api/video/join-call/owned-call','owned-details',{}],
  ['Wallet','transferBetweenWalletsAsync',{fromAvatarId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38',toAvatarId:'08006b54-282f-4bbc-8db5-7272ee521c54',amount:0,waitTillTokenSent:false},'/api/wallet/transfer',{fromAvatarId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38',toAvatarId:'08006b54-282f-4bbc-8db5-7272ee521c54',amount:0,waitTillTokenSent:false},{}],
- ['Map','visitLocation',{locationId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38'},'/api/map/visit/6bf56398-6aa1-4f22-b01b-42cf941b8d38',undefined,{}]
+ ['Map','visitLocation',{locationId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38'},'/api/map/visit/6bf56398-6aa1-4f22-b01b-42cf941b8d38',undefined,{}],
+ ['Nft','collectGeoNFTAsync',{geoNFTId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38',gameSource:'Our World',quantity:1,latitude:51.5,longitude:-0.12},'/api/nft/collect-geo-nft',{geoNFTId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38',gameSource:'Our World',quantity:1,latitude:51.5,longitude:-0.12},{}]
 ];
 
 test('declared body parameters preserve JSON values and separate query/path arguments', {timeout:15000}, async () => {
