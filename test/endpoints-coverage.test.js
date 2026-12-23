@@ -31,18 +31,18 @@ test('no two operations share a verb and route', () => {
   }
 });
 
-// The controllers live in the OASIS repo. Set OASIS_CONTROLLERS_DIR to its
-// ONODE WebAPI Controllers folder (CI checks the OASIS repo out beside this one)
-// to assert endpoints.json matches every route the controllers declare, less the
-// routes Scripts/api_surface_allowlist.json in that repo excludes from the SDK.
-const controllersDir = process.env.OASIS_CONTROLLERS_DIR;
-test(
-  'endpoints.json matches the routes declared by the controllers',
-  { skip: controllersDir ? false : 'set OASIS_CONTROLLERS_DIR to the OASIS ONODE WebAPI Controllers folder' },
-  () => {
-    const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'extract-endpoints.js'), controllersDir, '--check'], {
-      encoding: 'utf8'
-    });
-    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
-  }
-);
+// The controllers live in the OASIS repo: OASIS_CONTROLLERS_DIR, or a checkout of
+// OASIS (with the API Core submodule) beside this repo. endpoints.json must match
+// every route the controllers declare, less the routes that repo's
+// Scripts/api_surface_allowlist.json excludes from the SDK. Never skipped: CI
+// checks OASIS out, and without it this fails and says what is missing.
+const controllersDir = process.env.OASIS_CONTROLLERS_DIR ||
+  path.join(root, '..', 'OASIS', 'ONODE', 'NextGenSoftware.OASIS.API.ONODE.WebAPI', 'Controllers');
+test('endpoints.json matches the routes declared by the controllers', () => {
+  assert.ok(fs.existsSync(controllersDir),
+    `OASIS controllers not found at ${controllersDir}: clone NextGenSoftwareUK/OASIS (and its API Core submodule) beside this repo, or set OASIS_CONTROLLERS_DIR`);
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'extract-endpoints.js'), controllersDir, '--check'], {
+    encoding: 'utf8'
+  });
+  assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+});
