@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { routeListFromEndpoints } = require('../scripts/extract-endpoints');
 
 const root = path.join(__dirname, '..');
 const endpoints = JSON.parse(fs.readFileSync(path.join(root, 'endpoints.json'), 'utf8'));
@@ -31,18 +31,13 @@ test('no two operations share a verb and route', () => {
   }
 });
 
-// The controllers live in the OASIS repo. Set OASIS_CONTROLLERS_DIR to its
-// ONODE WebAPI Controllers folder (CI checks the OASIS repo out beside this one)
-// to assert endpoints.json matches every route the controllers declare, less the
-// routes Scripts/api_surface_allowlist.json in that repo excludes from the SDK.
-const controllersDir = process.env.OASIS_CONTROLLERS_DIR;
-test(
-  'endpoints.json matches the routes declared by the controllers',
-  { skip: controllersDir ? false : 'set OASIS_CONTROLLERS_DIR to the OASIS ONODE WebAPI Controllers folder' },
-  () => {
-    const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'extract-endpoints.js'), controllersDir, '--check'], {
-      encoding: 'utf8'
-    });
-    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
-  }
-);
+// routes.json is the public route list generated from the OASIS controllers (node scripts/extract-endpoints.js <Controllers>
+// --route-list=routes.json). The OASIS repo's CI fails when it is out of date; here endpoints.json must cover exactly it.
+test('endpoints.json matches the public route list', () => {
+  const routes = JSON.parse(fs.readFileSync(path.join(root, 'routes.json'), 'utf8'));
+  assert.ok(routes.length > 0, 'routes.json is empty');
+  const covered = routeListFromEndpoints(endpoints);
+  assert.deepStrictEqual(
+    { missing: routes.filter((r) => !covered.includes(r)), stale: covered.filter((r) => !routes.includes(r)) },
+    { missing: [], stale: [] });
+});

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `avatar.addItemToAvatarInventory` accepts an optional `catalogueItemId` (grants a STARNET inventory catalogue item; send only `quantity`/`stack`).
+- Fixed: arguments the server reads from the query string (`[FromQuery]`, for example `quantity` on remove-item and `providerType` on clan calls) were sent in the JSON body on POST/DELETE and ignored; they now go in the query.
+
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
 - `scripts/extract-endpoints.js` leaves out the routes the OASIS repo's `Scripts/api_surface_allowlist.json` excludes from the SDK (internal service routes such as `POST api/subscription/usage/allowance-delegated`), so the coverage check and that file agree.
 

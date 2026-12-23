@@ -16,11 +16,11 @@ class ClanModule {
     this._http = http;
 
     // POST api/clan/{clanId:guid}/members/{avatarId:guid}
-    this.addAvatarToClan = makeOperation(http, "api/clan", "POST", "{clanId:guid}/members/{avatarId:guid}");
+    this.addAvatarToClan = makeOperation(http, "api/clan", "POST", "{clanId:guid}/members/{avatarId:guid}", undefined, ["providerType"]);
     // POST api/clan/
     this.create = makeOperation(http, "api/clan", "POST", "");
     // DELETE api/clan/{clanId:guid}
-    this.delete = makeOperation(http, "api/clan", "DELETE", "{clanId:guid}");
+    this.delete = makeOperation(http, "api/clan", "DELETE", "{clanId:guid}", undefined, ["providerType"]);
     // GET api/clan/{clanId:guid}/inventory
     this.getClanInventory = makeOperation(http, "api/clan", "GET", "{clanId:guid}/inventory");
     // GET api/clan/{clanId:guid}/members
@@ -32,7 +32,7 @@ class ClanModule {
     // GET api/clan/by-name
     this.loadByName = makeOperation(http, "api/clan", "GET", "by-name");
     // DELETE api/clan/{clanId:guid}/members/{avatarId:guid}
-    this.removeAvatarFromClan = makeOperation(http, "api/clan", "DELETE", "{clanId:guid}/members/{avatarId:guid}");
+    this.removeAvatarFromClan = makeOperation(http, "api/clan", "DELETE", "{clanId:guid}/members/{avatarId:guid}", undefined, ["providerType"]);
     // PUT api/clan/{clanId:guid}
     this.update = makeOperation(http, "api/clan", "PUT", "{clanId:guid}");
   }
