@@ -335,3 +335,20 @@ test('a failed refresh leaves the message queued and requires sign-in', async ()
   assert.equal(c.getState().messages['direct:bob'][0].state, 'queued');
   assert.equal(c.getState().authRequired, true);
 });
+
+test('a start syncs once, and a signed-out session stops asking to reconnect', async () => {
+  const { api, sockets, t, make } = setup({ realtime: true });
+  const c = make();
+  await c.start();
+  await settle();
+  sockets[0].open();
+  await settle();
+  assert.equal(api.syncCalls.length, 1);
+
+  api.authExpired = true;
+  sockets[0].drop();
+  for (let i = 0; i < 5; i++) { t.fireNext(); await settle(); }
+  assert.equal(api.tickets, 1);
+  assert.equal(sockets.length, 1);
+  c.stop();
+});

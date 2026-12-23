@@ -67,6 +67,7 @@ export declare class MessagingController {
     private connection;
     private lastError;
     private authRequired;
+    private syncedAt;
     private socket;
     private reconnectAttempt;
     private reconnectHandle;

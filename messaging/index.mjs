@@ -303,6 +303,7 @@ var MessagingController = class {
     this.lastTypingSent = /* @__PURE__ */ new Map();
     this.connection = "offline";
     this.authRequired = false;
+    this.syncedAt = -Infinity;
     this.socket = null;
     this.reconnectAttempt = 0;
     this.reconnectHandle = null;
@@ -522,6 +523,7 @@ var MessagingController = class {
       await this.persist();
       return;
     }
+    this.syncedAt = this.now;
     this.emit();
     await this.persist();
     await this.flushOutbox();
@@ -682,8 +684,7 @@ var MessagingController = class {
     const identity = await this.deviceIdentity();
     const recipients = [];
     let missing = !others.length;
-    for (const avatar of others) {
-      const keys = await this.withAuth(() => this.api.deviceKeys(avatar));
+    for (const keys of await Promise.all(others.map((avatar) => this.withAuth(() => this.api.deviceKeys(avatar))))) {
       if (!keys.length) missing = true;
       recipients.push(...keys);
     }
@@ -789,7 +790,8 @@ var MessagingController = class {
     try {
       ticket = await this.withAuth(() => this.api.realtimeTicket());
     } catch (e) {
-      this.scheduleReconnect();
+      if (!(e instanceof MessagingApiError && e.auth)) this.scheduleReconnect();
+      else this.setConnection("offline");
       return;
     }
     if (this.stopped) return;
@@ -800,13 +802,14 @@ var MessagingController = class {
     socket.onopen = () => {
       this.reconnectAttempt = 0;
       this.setConnection("online");
-      void this.syncNow();
+      if (this.now - this.syncedAt > 5e3) void this.syncNow();
     };
     socket.onmessage = (ev) => this.onRealtime(ev.data);
     socket.onerror = () => {
     };
     socket.onclose = () => {
       if (this.socket === socket) this.socket = null;
+      this.syncedAt = -Infinity;
       if (this.stopped) return;
       this.setConnection("offline");
       this.scheduleReconnect();

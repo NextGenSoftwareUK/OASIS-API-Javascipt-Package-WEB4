@@ -84,6 +84,7 @@ export class MessagingController {
   private connection: ConnectionStatus = 'offline';
   private lastError: string | undefined;
   private authRequired = false;
+  private syncedAt = -Infinity;
   private socket: SocketLike | null = null;
   private reconnectAttempt = 0;
   private reconnectHandle: any = null;
@@ -288,6 +289,7 @@ export class MessagingController {
       await this.persist();
       return;
     }
+    this.syncedAt = this.now;
     this.emit();
     await this.persist();
     await this.flushOutbox();
@@ -436,8 +438,8 @@ export class MessagingController {
     const identity = await this.deviceIdentity();
     const recipients: DevicePublicKey[] = [];
     let missing = !others.length;
-    for (const avatar of others) {
-      const keys = await this.withAuth(() => this.api.deviceKeys(avatar));
+    // Together, not one after another: a group send waits for the slowest lookup, not the sum of them.
+    for (const keys of await Promise.all(others.map(avatar => this.withAuth(() => this.api.deviceKeys(avatar))))) {
       if (!keys.length) missing = true;
       recipients.push(...keys);
     }
@@ -544,7 +546,9 @@ export class MessagingController {
     try {
       ticket = await this.withAuth(() => this.api.realtimeTicket());
     } catch (e) {
-      this.scheduleReconnect();
+      // A signed-out session stays signed out however often it asks; onNetworkRestored tries again.
+      if (!(e instanceof MessagingApiError && e.auth)) this.scheduleReconnect();
+      else this.setConnection('offline');
       return;
     }
     if (this.stopped) return;
@@ -555,13 +559,15 @@ export class MessagingController {
     socket.onopen = () => {
       this.reconnectAttempt = 0;
       this.setConnection('online');
-      // Anything missed while disconnected comes from the durable cursor.
-      void this.syncNow();
+      // Anything missed while disconnected comes from the durable cursor; a sync that has just finished covers it.
+      if (this.now - this.syncedAt > 5000) void this.syncNow();
     };
     socket.onmessage = ev => this.onRealtime(ev.data);
     socket.onerror = () => { /* onclose follows */ };
     socket.onclose = () => {
       if (this.socket === socket) this.socket = null;
+      // Whatever arrives while the socket is down was missed, however recent the last sync.
+      this.syncedAt = -Infinity;
       if (this.stopped) return;
       this.setConnection('offline');
       this.scheduleReconnect();
