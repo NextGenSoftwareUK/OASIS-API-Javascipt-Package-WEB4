@@ -15,6 +15,14 @@ class OChainModule {
   constructor(http) {
     this._http = http;
 
+    // POST api/ochain/anchor/{holonId}
+    this.anchorNow = makeOperation(http, "api/ochain", "POST", "anchor/{holonId}");
+    // GET api/ochain/anchor/{anchorId}
+    this.getAnchor = makeOperation(http, "api/ochain", "GET", "anchor/{anchorId}");
+    // GET api/ochain/anchor-proof/{holonId}/{version}
+    this.getAnchorProof = makeOperation(http, "api/ochain", "GET", "anchor-proof/{holonId}/{version}");
+    // GET api/ochain/anchors/{window}
+    this.getAnchors = makeOperation(http, "api/ochain", "GET", "anchors/{window}");
     // GET api/ochain/proof/{holonId}/{version}
     this.getProof = makeOperation(http, "api/ochain", "GET", "proof/{holonId}/{version}");
     // GET api/ochain/verify/{holonId}

@@ -2,7 +2,7 @@
 
 Source controller: [`OChainController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/OChainController.cs)
 Route prefix: `api/ochain`
-2 operation(s).
+6 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -16,6 +16,10 @@ other fields become query parameters. See [body binding](../body-binding.md).
 
 | Method | HTTP | Route | Route params |
 | --- | --- | --- | --- |
+| `anchorNow` | POST | `api/ochain/anchor/{holonId}` | `holonId` |
+| `getAnchor` | GET | `api/ochain/anchor/{anchorId}` | `anchorId` |
+| `getAnchorProof` | GET | `api/ochain/anchor-proof/{holonId}/{version}` | `holonId`, `version` |
+| `getAnchors` | GET | `api/ochain/anchors/{window}` | `window` |
 | `getProof` | GET | `api/ochain/proof/{holonId}/{version}` | `holonId`, `version` |
 | `verify` | GET | `api/ochain/verify/{holonId}` | `holonId` |
 
@@ -25,9 +29,9 @@ other fields become query parameters. See [body binding](../body-binding.md).
 const oasis = new OASISClient({ baseUrl: '...' });
 oasis.setToken(jwtToken); // or: await oasis.auth.login({ username, password })
 
-const { isError, message, result } = await oasis.oChain.getProof({
+const { isError, message, result } = await oasis.oChain.anchorNow({
     holonId: '<holonId>',
-    version: '<version>'
+    /* ...other fields per the request body */
   });
 if (isError) throw new Error(message);
 console.log(result);

@@ -4,6 +4,18 @@ import type { OASISResponse } from '../core/types';
 export declare class OChainModule {
   constructor(http: unknown);
 
+  /** POST api/ochain/anchor/{holonId} */
+  anchorNow(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** GET api/ochain/anchor/{anchorId} */
+  getAnchor(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** GET api/ochain/anchor-proof/{holonId}/{version} */
+  getAnchorProof(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** GET api/ochain/anchors/{window} */
+  getAnchors(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** GET api/ochain/proof/{holonId}/{version} */
   getProof(args?: Record<string, any>): Promise<OASISResponse>;
 

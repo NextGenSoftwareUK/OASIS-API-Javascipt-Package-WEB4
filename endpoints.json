@@ -14293,6 +14293,102 @@
           "rootHolonId",
           "includeContent"
         ]
+      },
+      "GetAnchors": {
+        "verb": "GET",
+        "route": "anchors/{window}",
+        "routeParams": [
+          {
+            "name": "window",
+            "type": "string"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "IReadOnlyList<OChainAnchor>"
+        },
+        "summary": "Lists the anchors of one UTC hour (yyyyMMddHH): the batch root, how many holon versions it covers, and the transaction on each chain. An anchor names no holon and no avatar. The list is empty when the hour has no anchor."
+      },
+      "GetAnchor": {
+        "verb": "GET",
+        "route": "anchor/{anchorId}",
+        "routeParams": [
+          {
+            "name": "anchorId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [
+          {
+            "name": "checkChains",
+            "type": "bool",
+            "optional": true
+          }
+        ],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "OChainAnchor"
+        },
+        "summary": "Returns one anchor. checkChains also reads its transaction from the chain and compares the root.",
+        "query": [
+          "checkChains"
+        ]
+      },
+      "GetAnchorProof": {
+        "verb": "GET",
+        "route": "anchor-proof/{holonId}/{version}",
+        "routeParams": [
+          {
+            "name": "holonId",
+            "type": "Guid"
+          },
+          {
+            "name": "version",
+            "type": "int"
+          }
+        ],
+        "queryParams": [
+          {
+            "name": "anchorId",
+            "type": "Guid?",
+            "optional": true
+          },
+          {
+            "name": "rootHolonId",
+            "type": "Guid?",
+            "optional": true
+          }
+        ],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "OChainAnchorProof"
+        },
+        "summary": "Proves one saved version of a holon up to a root that is on a chain, and returns that anchor. Version 0 is the current version. Without anchorId the first hourly anchor that covers the version is used. With anchorId of an on-demand anchor, rootHolonId is the holon that was anchored (default: the holon itself).",
+        "query": [
+          "anchorId",
+          "rootHolonId"
+        ]
+      },
+      "AnchorNow": {
+        "verb": "POST",
+        "route": "anchor/{holonId}",
+        "routeParams": [
+          {
+            "name": "holonId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "OChainAnchor"
+        },
+        "summary": "Anchors a holon and everything below it on every configured chain now. Each chain charges a fee, so only a Wizard can ask. The answer waits for the chain, which can take a minute."
       }
     }
   }
