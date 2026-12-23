@@ -71,6 +71,15 @@ function normalizeKeys(value) {
 const OPERATION_HEADER = 'X-COSMIC-Operation-Id';
 /** Billable routes (usage ledger) require exactly one Idempotency-Key, on any verb. */
 const IDEMPOTENCY_HEADER = 'Idempotency-Key';
+const DEFAULT_TIMEOUT_MS = 100000;
+/** Routes that sign in or renew: a 401 from them is an answer, not an expired session. */
+const SIGN_IN_ROUTES = /^\/?api\/avatar\/(authenticate|refresh-token|revoke-token|register)/i;
+
+/**
+ * One renewal per refresh token, shared by every client. The server accepts a refresh token once, so a second
+ * renewal with the same one would fail and sign the user out.
+ */
+const renewals = new Map();
 
 function newOperationId() {
   const c = globalThis.crypto;
@@ -111,7 +120,7 @@ function buildQueryString(query) {
  * or stubbed responses anywhere in this SDK.
  */
 class HttpClient {
-  constructor({ baseUrl = DEFAULT_BASE_URL, tokenStore, fetchImpl = globalThis.fetch } = {}) {
+  constructor({ baseUrl = DEFAULT_BASE_URL, tokenStore, fetchImpl = globalThis.fetch, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
     if (!fetchImpl) {
       throw new Error(
         'No global fetch implementation found. Use Node 18+, a modern browser, or pass { fetchImpl } explicitly.'
@@ -119,6 +128,7 @@ class HttpClient {
     }
     this.baseUrl = baseUrl.replace(/\/+$/, '');
     this.tokenStore = tokenStore;
+    this.timeoutMs = timeoutMs;
     // Store custom fetchImpl only if explicitly provided; otherwise always use globalThis.fetch
     // directly at call-time so it retains its window receiver in browsers.
     this._customFetch = fetchImpl !== globalThis.fetch ? fetchImpl : null;
@@ -139,19 +149,52 @@ class HttpClient {
    * @param {string} [options.operationId] write operation id (non-GET). Reuse the same
    *   id when retrying a write so it is applied once. Default: the body's OperationId,
    *   else a fresh id per call. Also sent as Idempotency-Key, so one id covers both checks.
+   * @param {number} [options.timeoutMs] give up after this long (default 100 s; 0 waits for ever)
+   * @param {AbortSignal} [options.signal] cancels the call
    * @param {string} [options.idempotencyKey] alias of operationId (same name as the WEB5-10 SDKs)
    */
-  async request(verb, path, { query, body, auth = true, token, operationId, idempotencyKey } = {}) {
+  async request(verb, path, options = {}) {
+    const { body, operationId, idempotencyKey, auth = true, token } = options;
+    const opId = verb === 'GET' ? (operationId || idempotencyKey || newOperationId())
+      : operationIdFor(operationId || idempotencyKey, body);
+    const used = token || (auth ? this.tokenStore?.getToken() : null);
+    const first = await this._send(verb, path, options, used, opId);
+    if (first.statusCode !== 401 || token || !used || SIGN_IN_ROUTES.test(path)) return first;
+    if (!(await this._renew(used))) return first;
+    // The same operation id: a write the server did apply is not applied again.
+    return this._send(verb, path, options, this.tokenStore.getToken(), opId);
+  }
+
+  /** True when a newer sign-in than `expired` is now stored. */
+  async _renew(expired) {
+    const session = this.tokenStore?.getSession?.();
+    if (!session) return false;
+    if (this.tokenStore.getToken() !== expired) return true; // another call or client already renewed it
+    const refreshToken = session.refreshToken;
+    if (!refreshToken) return false;
+
+    let renewal = renewals.get(refreshToken);
+    if (!renewal) {
+      renewal = (async () => {
+        const res = await this._send('POST', 'api/avatar/refresh-token', { body: { refreshToken } }, null, newOperationId());
+        const jwtToken = res.result?.jwtToken;
+        if (res.isError || !jwtToken) return false;
+        this.tokenStore.setSession({ ...session, jwtToken, refreshToken: res.result.refreshToken || refreshToken });
+        return true;
+      })().finally(() => renewals.delete(refreshToken));
+      renewals.set(refreshToken, renewal);
+    }
+    return renewal;
+  }
+
+  async _send(verb, path, { query, body, timeoutMs = this.timeoutMs, signal }, bearer, opId) {
     const url = `${this.baseUrl}/${path.replace(/^\/+/, '')}${buildQueryString(query)}`;
     const headers = {
       'Content-Type': 'application/json',
       Accept: 'application/json'
     };
 
-    const bearer = token || (auth ? this.tokenStore?.getToken() : null);
     if (bearer) headers.Authorization = `Bearer ${bearer}`;
-    const opId = verb === 'GET' ? (operationId || idempotencyKey || newOperationId())
-      : operationIdFor(operationId || idempotencyKey, body);
     headers[IDEMPOTENCY_HEADER] = opId;
     if (verb !== 'GET') headers[OPERATION_HEADER] = opId;
 
@@ -166,25 +209,46 @@ class HttpClient {
       }
     }
 
+    const abort = new AbortController();
+    const cancel = () => abort.abort(signal.reason);
+    if (signal?.aborted) cancel();
+    else signal?.addEventListener('abort', cancel, { once: true });
+    const timer = timeoutMs > 0
+      ? setTimeout(() => abort.abort(new Error(`Timed out after ${timeoutMs} ms`)), timeoutMs)
+      : null;
+    init.signal = abort.signal;
+
     let res;
+    let text;
     try {
       res = await (this._customFetch ? this._customFetch(url, init) : globalThis.fetch(url, init));
+      text = await res.text();
     } catch (err) {
-      return { isError: true, message: `Network error calling ${url}: ${err.message}`, exception: err };
+      const reason = abort.signal.aborted ? abort.signal.reason?.message || 'Cancelled' : err.message;
+      return { isError: true, message: `Network error calling ${url}: ${reason}`, exception: err, operationId: opId };
+    } finally {
+      if (timer) clearTimeout(timer);
+      signal?.removeEventListener('abort', cancel);
     }
 
-    const text = await res.text();
     let json;
+    let unreadable = false;
     try {
       json = text ? JSON.parse(text) : null;
     } catch {
       json = null;
+      unreadable = true;
     }
 
     if (!res.ok) {
       const message =
         json?.result?.message || json?.message || json?.title || `Request failed with status ${res.status}`;
-      return { isError: true, message, statusCode: res.status, raw: json };
+      return { isError: true, message, statusCode: res.status, raw: json, operationId: opId };
+    }
+
+    if (unreadable) {
+      const type = res.headers?.get?.('content-type') || 'no content type';
+      return { isError: true, message: `${url} returned a reply that is not JSON (${type}).`, statusCode: res.status, operationId: opId };
     }
 
     // OASIS responses are typically { isError, message, result: { isError, message, result: <payload> } }.
@@ -197,7 +261,8 @@ class HttpClient {
       message: inner?.message || json?.message || null,
       result: normalizeKeys(payload),
       raw: json,
-      statusCode: res.status
+      statusCode: res.status,
+      operationId: opId
     };
   }
 

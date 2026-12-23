@@ -13,23 +13,26 @@ class TokenStore {
   constructor({ persist = hasLocalStorage } = {}) {
     this.persist = persist;
     this._session = null;
+    this._stored = false;
+  }
 
+  /** Read from storage every time, so a login, renewal or logout in any client is seen by all of them. */
+  getSession() {
     if (this.persist) {
       try {
         const raw = globalThis.localStorage.getItem(STORAGE_KEY);
-        if (raw) this._session = JSON.parse(raw);
+        if (raw) return JSON.parse(raw);
+        if (this._stored) return null;
       } catch {
-        this._session = null;
+        // Storage unavailable or unreadable: use the in-memory session.
       }
     }
-  }
-
-  getSession() {
     return this._session;
   }
 
   getToken() {
-    return this._session?.jwtToken || this._session?.token || null;
+    const session = this.getSession();
+    return session?.jwtToken || session?.token || null;
   }
 
   setSession(session) {
@@ -38,6 +41,7 @@ class TokenStore {
       try {
         if (session) globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
         else globalThis.localStorage.removeItem(STORAGE_KEY);
+        this._stored = true;
       } catch {
         // Storage unavailable (e.g. private browsing) - in-memory session still works.
       }
