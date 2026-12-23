@@ -57,7 +57,7 @@ function resolveRoute(routeTemplate, args = {}) {
  * @param {string} route route template relative to routePrefix, e.g. "get-by-id/{id}"
  * @param {string} [bodyParam] declared controller body parameter; remaining args become query fields
  */
-function makeOperation(http, routePrefix, verb, route, bodyParam) {
+function makeOperation(http, routePrefix, verb, route, bodyParam, queryNames) {
   return async function operation(args = {}) {
     const { path, rest } = resolveRoute(route, args);
     const fullPath = path ? `${routePrefix}/${path}` : routePrefix;
@@ -71,6 +71,19 @@ function makeOperation(http, routePrefix, verb, route, bodyParam) {
       const query = { ...rest };
       delete query[bodyParam];
       return http.request(verb, fullPath, { body, query: Object.keys(query).length ? query : undefined });
+    }
+    if (queryNames) {
+      // Arguments the server reads from the query string (they would be ignored in the JSON body).
+      const body = { ...rest };
+      const query = {};
+      for (const name of queryNames) {
+        if (body[name] !== undefined) query[name] = body[name];
+        delete body[name];
+      }
+      return http.request(verb, fullPath, {
+        body: Object.keys(body).length ? body : undefined,
+        query: Object.keys(query).length ? query : undefined,
+      });
     }
     return http.request(verb, fullPath, { body: hasBody ? rest : undefined });
   };

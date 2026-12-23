@@ -16,7 +16,7 @@ class AvatarModule {
     this._http = http;
 
     // POST api/avatar/inventory
-    this.addItemToAvatarInventory = makeOperation(http, "api/avatar", "POST", "inventory");
+    this.addItemToAvatarInventory = makeOperation(http, "api/avatar", "POST", "inventory", undefined, ["catalogueItemId"]);
     // POST api/avatar/add-karma-to-avatar/{avatarId}
     this.addKarmaToAvatar = makeOperation(http, "api/avatar", "POST", "add-karma-to-avatar/{avatarId}");
     // POST api/avatar/add-karma-to-avatar/{avatarId}/{providerType}/{setGlobally}
@@ -196,7 +196,7 @@ class AvatarModule {
     // POST api/avatar/register/{providerType}/{setGlobally}
     this.registerWithProvider = makeOperation(http, "api/avatar", "POST", "register/{providerType}/{setGlobally}");
     // DELETE api/avatar/inventory/{itemId}
-    this.removeItemFromAvatarInventory = makeOperation(http, "api/avatar", "DELETE", "inventory/{itemId}");
+    this.removeItemFromAvatarInventory = makeOperation(http, "api/avatar", "DELETE", "inventory/{itemId}", undefined, ["quantity"]);
     // POST api/avatar/remove-karma-from-avatar/{avatarId}
     this.removeKarmaFromAvatar = makeOperation(http, "api/avatar", "POST", "remove-karma-from-avatar/{avatarId}");
     // POST api/avatar/remove-karma-from-avatar/{avatarId}/{providerType}/{setGlobally}
