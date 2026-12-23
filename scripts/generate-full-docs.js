@@ -10,6 +10,7 @@
  */
 
 const fs = require('fs');
+const { withNotes } = require('./module-notes');
 const path = require('path');
 const { resolveType, exampleValueFor, isPrimitive, isNoise, exampleForPrimitive } = require('./resolve-type');
 
@@ -189,7 +190,7 @@ Every method takes a single args object. Route tokens go in the URL. GET uses qu
 ${sections.join('\n---\n\n')}
 `;
 
-  fs.writeFileSync(path.join(docsModulesDir, `${moduleName}.md`), content);
+  fs.writeFileSync(path.join(docsModulesDir, `${moduleName}.md`), withNotes(moduleName, content));
 }
 
 const indexRows = moduleSummaries
