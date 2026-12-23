@@ -12,6 +12,8 @@ For a declared body parameter, that named argument becomes the JSON body value a
 other fields become query parameters. See [body binding](../body-binding.md).
 
 
+> `sendTokenAsync` needs `fromProvider` and `toProvider`, each as `{ value: 'SolanaOASIS' }`. Sending from one chain to another needs a Wizard account.
+
 ## Methods
 
 | Method | HTTP | Route | Route params |
