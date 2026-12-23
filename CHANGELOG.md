@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New module `oChain` (`api/ochain`): `verify` checks a holon, everything below it and its versions against their OCHAIN stamps; `getProof` returns a proof of one saved version.
+- The CQL request bodies accept `includeProofs`, which adds each row's OCHAIN stamp check.
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
 - `scripts/extract-endpoints.js` leaves out the routes the OASIS repo's `Scripts/api_surface_allowlist.json` excludes from the SDK (internal service routes such as `POST api/subscription/usage/allowance-delegated`), so the coverage check and that file agree.
 

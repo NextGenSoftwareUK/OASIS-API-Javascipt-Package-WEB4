@@ -14216,5 +14216,84 @@
         "summary": "Times the same save, load and delete on every host that runs the sandbox, 5 to 30 times, and says what the host is."
       }
     }
+  },
+  "OChainController.cs": {
+    "route_prefix": "api/ochain",
+    "ops": {
+      "Verify": {
+        "verb": "GET",
+        "route": "verify/{holonId}",
+        "routeParams": [
+          {
+            "name": "holonId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [
+          {
+            "name": "includeSubtree",
+            "type": "bool",
+            "optional": true
+          },
+          {
+            "name": "includeHistory",
+            "type": "bool",
+            "optional": true
+          },
+          {
+            "name": "includeReplicas",
+            "type": "bool",
+            "optional": true
+          }
+        ],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "OChainVerification"
+        },
+        "summary": "Checks that a holon, everything below it and its saved versions still match their OCHAIN stamps, and names the first one that does not: Verified, Broken, Suspect (a stamp was lost), Conflict (providers differ), Partial, Unprotected or Unavailable. includeReplicas also compares the copies on the other providers; it reports a conflict and never repairs one. Only callers who may read the holon can ask; a holon below it that they cannot see is counted but not named.",
+        "query": [
+          "includeSubtree",
+          "includeHistory",
+          "includeReplicas"
+        ]
+      },
+      "GetProof": {
+        "verb": "GET",
+        "route": "proof/{holonId}/{version}",
+        "routeParams": [
+          {
+            "name": "holonId",
+            "type": "Guid"
+          },
+          {
+            "name": "version",
+            "type": "int"
+          }
+        ],
+        "queryParams": [
+          {
+            "name": "rootHolonId",
+            "type": "Guid?",
+            "optional": true
+          },
+          {
+            "name": "includeContent",
+            "type": "bool",
+            "optional": true
+          }
+        ],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "OChainProof"
+        },
+        "summary": "Returns a proof that one saved version of a holon belongs to a subtree root. It can be checked without OASIS. Version 0 is the current version. rootHolonId is a holon above it (default: the holon itself). includeContent adds the hashed content, author and salt, and needs permission to read the whole holon.",
+        "query": [
+          "rootHolonId",
+          "includeContent"
+        ]
+      }
+    }
   }
 }

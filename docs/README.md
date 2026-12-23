@@ -6,7 +6,7 @@ after running `node scripts/generate-modules.js` against an updated
 
 - [Getting Started](./getting-started.md)
 - [Auth & Sessions](./auth.md)
-- [Module Reference](#module-reference) (44 modules, 873 operations)
+- [Module Reference](#module-reference) (45 modules, 875 operations)
 
 ## Module Reference
 
@@ -38,6 +38,7 @@ after running `node scripts/generate-modules.js` against an updated
 | [`oasis.messaging`](modules/Messaging.md) | `api/messaging` | 25 |
 | [`oasis.nativeData`](modules/NativeData.md) | `api/native-data` | 15 |
 | [`oasis.nft`](modules/Nft.md) | `api/nft` | 50 |
+| [`oasis.oChain`](modules/OChain.md) | `api/ochain` | 2 |
 | [`oasis.oLand`](modules/OLand.md) | `api/oLand` | 19 |
 | [`oasis.oNET`](modules/ONET.md) | `api/v1/onet` | 13 |
 | [`oasis.oNODE`](modules/ONODE.md) | `api/v1/onode` | 24 |
