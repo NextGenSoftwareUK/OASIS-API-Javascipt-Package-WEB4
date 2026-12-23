@@ -55,23 +55,24 @@ function resolveRoute(routeTemplate, args = {}) {
  * @param {string} routePrefix e.g. "api/avatar"
  * @param {string} verb GET | POST | PUT | DELETE
  * @param {string} route route template relative to routePrefix, e.g. "get-by-id/{id}"
+ * Each method takes (args, options): options are the HttpClient request options (operationId, timeoutMs, signal, token).
  * @param {string} [bodyParam] declared controller body parameter; remaining args become query fields
  */
 function makeOperation(http, routePrefix, verb, route, bodyParam, queryNames, bodyIsArray) {
-  return async function operation(args = {}) {
+  return async function operation(args = {}, options) {
     // A list-bodied operation also takes the list on its own.
     const { path, rest } = resolveRoute(route, bodyIsArray && Array.isArray(args) ? { items: args } : args);
     const fullPath = path ? `${routePrefix}/${path}` : routePrefix;
     const hasBody = Object.keys(rest).length > 0;
 
     if (verb === 'GET') {
-      return http.get(fullPath, { query: hasBody ? rest : undefined });
+      return http.get(fullPath, { ...options, query: hasBody ? rest : undefined });
     }
     if (bodyParam) {
       const body = rest[bodyParam];
       const query = { ...rest };
       delete query[bodyParam];
-      return http.request(verb, fullPath, { body, query: Object.keys(query).length ? query : undefined });
+      return http.request(verb, fullPath, { ...options, body, query: Object.keys(query).length ? query : undefined });
     }
     if (queryNames) {
       // Arguments the server reads from the query string (they would be ignored in the JSON body).
@@ -86,14 +87,15 @@ function makeOperation(http, routePrefix, verb, route, bodyParam, queryNames, bo
       if (bodyIsArray) {
         const list = Object.values(body).find(Array.isArray);
         if (!list) throw new Error(`${verb} ${fullPath} needs a list.`);
-        return http.request(verb, fullPath, { body: list, query: Object.keys(query).length ? query : undefined });
+        return http.request(verb, fullPath, { ...options, body: list, query: Object.keys(query).length ? query : undefined });
       }
       return http.request(verb, fullPath, {
+        ...options,
         body: Object.keys(body).length ? body : undefined,
         query: Object.keys(query).length ? query : undefined,
       });
     }
-    return http.request(verb, fullPath, { body: hasBody ? rest : undefined });
+    return http.request(verb, fullPath, { ...options, body: hasBody ? rest : undefined });
   };
 }
 

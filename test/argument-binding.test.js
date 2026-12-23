@@ -25,3 +25,10 @@ test('a list-bodied operation sends a bare list', async () => {
   await messaging.addGroupMembers({ conversationId: 'g', memberIds: ['x'] });
   assert.deepStrictEqual(http.calls.map((c) => c.body), [['m1'], ['m2'], ['x']]);
 });
+
+test('generated methods pass per-call options to the client', async () => {
+  const http = record();
+  await new GiftsModule(http).sendGift({ toAvatarId: 'a', giftType: 'Karma' }, { operationId: 'op-1', timeoutMs: 5 });
+  assert.strictEqual(http.calls[0].operationId, 'op-1');
+  assert.strictEqual(http.calls[0].timeoutMs, 5);
+});
