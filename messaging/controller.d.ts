@@ -50,6 +50,8 @@ export interface MessagingControllerOptions {
  *    is always backed by that cursor, so nothing is lost across disconnects.
  *  - State is persisted via a pluggable storage and survives reloads.
  */
+/** About a million characters of history; older messages stay on the server. */
+export declare const SAVED_MESSAGES = 3000;
 export declare class MessagingController {
     private readonly api;
     private readonly avatarId;
@@ -160,6 +162,8 @@ export declare class MessagingController {
     private advance;
     private refreshConversation;
     private load;
+    /** The newest messages across all conversations, plus everything not yet sent, so browser storage never fills. */
+    private savedMessages;
     private persist;
 }
 export interface DeviceSafetyNumber {

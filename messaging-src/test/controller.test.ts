@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MessagingController } from '../controller';
+import { MessagingController, SAVED_MESSAGES } from '../controller';
 import { MemoryStorage } from '../storage';
 import type { ServerMessage } from '../types';
 import { FakeApi, FakeSocket, asApi, makeTimers, settle } from './fakes';
@@ -351,4 +351,24 @@ test('a start syncs once, and a signed-out session stops asking to reconnect', a
   assert.equal(api.tickets, 1);
   assert.equal(sockets.length, 1);
   c.stop();
+});
+
+test('saved history is limited, keeping the newest and everything unsent', async () => {
+  const { api, storage, make } = setup();
+  api.serverMessages = Array.from({ length: SAVED_MESSAGES + 500 }, (_, i) =>
+    srv('m' + i, BOB, ME, 'text', new Date(Date.UTC(2026, 0, 1) + i * 1000).toISOString()));
+  api.pageSize = 1000;
+  const c = make();
+  await c.start();
+  api.online = false;
+  const queued = await c.sendDirect(BOB, 'not sent yet');
+  await settle();
+  c.stop();
+
+  const again = make();
+  await again.start();
+  const kept = again.getState().messages['direct:bob'];
+  assert.ok(kept.length <= SAVED_MESSAGES + 1);
+  assert.ok(kept.some(m => m.id === queued.id));
+  assert.ok(!kept.some(m => m.id === 'm0'));
 });

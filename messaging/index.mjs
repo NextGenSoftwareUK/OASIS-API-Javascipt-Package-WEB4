@@ -290,6 +290,7 @@ var RANK = { sending: 0, queued: 1, sent: 2, delivered: 3, received: 3, read: 4,
 var TYPING_TTL_MS = 4e3;
 var TYPING_SEND_INTERVAL_MS = 1500;
 var MAX_STORED_MESSAGES_PER_CONVERSATION = 500;
+var SAVED_MESSAGES = 3e3;
 var MessagingController = class {
   constructor(options) {
     this.listeners = /* @__PURE__ */ new Set();
@@ -943,11 +944,19 @@ var MessagingController = class {
       if (m.isOwn && m.state === "sending") m.state = "queued";
     });
   }
+  /** The newest messages across all conversations, plus everything not yet sent, so browser storage never fills. */
+  savedMessages() {
+    const all = Array.from(this.messageIndex.values());
+    if (all.length <= SAVED_MESSAGES) return all;
+    const unsent = (m) => m.isOwn && (m.state === "queued" || m.state === "sending" || m.state === "failed");
+    const newest = new Set(all.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, SAVED_MESSAGES));
+    return all.filter((m) => unsent(m) || newest.has(m));
+  }
   persist() {
     const snapshot = {
       v: 1,
       cursor: this.cursor,
-      messages: Array.from(this.messageIndex.values()),
+      messages: this.savedMessages(),
       conversations: Array.from(this.conversations.values()),
       pendingDelivered: Array.from(this.pendingDelivered),
       pendingRead: Array.from(this.pendingRead)
@@ -1399,6 +1408,7 @@ export {
   MessagingApi,
   MessagingApiError,
   MessagingController,
+  SAVED_MESSAGES,
   createMessagingController,
   createMessagingView,
   decryptContent,

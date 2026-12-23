@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.MessagingController = void 0;
+exports.MessagingController = exports.SAVED_MESSAGES = void 0;
 const crypto_1 = require("./crypto");
 const api_1 = require("./api");
 const ids_1 = require("./ids");
@@ -18,6 +18,8 @@ const MAX_STORED_MESSAGES_PER_CONVERSATION = 500;
  *    is always backed by that cursor, so nothing is lost across disconnects.
  *  - State is persisted via a pluggable storage and survives reloads.
  */
+/** About a million characters of history; older messages stay on the server. */
+exports.SAVED_MESSAGES = 3000;
 class MessagingController {
     constructor(options) {
         this.listeners = new Set();
@@ -685,10 +687,19 @@ class MessagingController {
         this.messageIndex.forEach(m => { if (m.isOwn && m.state === 'sending')
             m.state = 'queued'; });
     }
+    /** The newest messages across all conversations, plus everything not yet sent, so browser storage never fills. */
+    savedMessages() {
+        const all = Array.from(this.messageIndex.values());
+        if (all.length <= exports.SAVED_MESSAGES)
+            return all;
+        const unsent = (m) => m.isOwn && (m.state === 'queued' || m.state === 'sending' || m.state === 'failed');
+        const newest = new Set(all.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, exports.SAVED_MESSAGES));
+        return all.filter(m => unsent(m) || newest.has(m));
+    }
     persist() {
         const snapshot = {
             v: 1, cursor: this.cursor,
-            messages: Array.from(this.messageIndex.values()),
+            messages: this.savedMessages(),
             conversations: Array.from(this.conversations.values()),
             pendingDelivered: Array.from(this.pendingDelivered),
             pendingRead: Array.from(this.pendingRead)

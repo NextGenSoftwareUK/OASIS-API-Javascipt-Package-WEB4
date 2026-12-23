@@ -67,6 +67,9 @@ interface Persisted {
  *    is always backed by that cursor, so nothing is lost across disconnects.
  *  - State is persisted via a pluggable storage and survives reloads.
  */
+/** About a million characters of history; older messages stay on the server. */
+export const SAVED_MESSAGES = 3000;
+
 export class MessagingController {
   private readonly api: MessagingApi;
   private readonly avatarId: string;
@@ -688,10 +691,19 @@ export class MessagingController {
     this.messageIndex.forEach(m => { if (m.isOwn && m.state === 'sending') m.state = 'queued'; });
   }
 
+  /** The newest messages across all conversations, plus everything not yet sent, so browser storage never fills. */
+  private savedMessages(): ChatMessage[] {
+    const all = Array.from(this.messageIndex.values());
+    if (all.length <= SAVED_MESSAGES) return all;
+    const unsent = (m: ChatMessage) => m.isOwn && (m.state === 'queued' || m.state === 'sending' || m.state === 'failed');
+    const newest = new Set(all.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, SAVED_MESSAGES));
+    return all.filter(m => unsent(m) || newest.has(m));
+  }
+
   private persist(): Promise<void> {
     const snapshot: Persisted = {
       v: 1, cursor: this.cursor,
-      messages: Array.from(this.messageIndex.values()),
+      messages: this.savedMessages(),
       conversations: Array.from(this.conversations.values()),
       pendingDelivered: Array.from(this.pendingDelivered),
       pendingRead: Array.from(this.pendingRead)
