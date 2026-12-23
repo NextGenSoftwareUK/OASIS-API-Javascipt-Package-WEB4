@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { routeListFromEndpoints } = require('../scripts/extract-endpoints');
 
 const root = path.join(__dirname, '..');
 const endpoints = JSON.parse(fs.readFileSync(path.join(root, 'endpoints.json'), 'utf8'));
@@ -31,18 +31,13 @@ test('no two operations share a verb and route', () => {
   }
 });
 
-// The controllers live in the OASIS repo: OASIS_CONTROLLERS_DIR, or a checkout of
-// OASIS (with the API Core submodule) beside this repo. endpoints.json must match
-// every route the controllers declare, less the routes that repo's
-// Scripts/api_surface_allowlist.json excludes from the SDK. Never skipped: CI
-// checks OASIS out, and without it this fails and says what is missing.
-const controllersDir = process.env.OASIS_CONTROLLERS_DIR ||
-  path.join(root, '..', 'OASIS', 'ONODE', 'NextGenSoftware.OASIS.API.ONODE.WebAPI', 'Controllers');
-test('endpoints.json matches the routes declared by the controllers', () => {
-  assert.ok(fs.existsSync(controllersDir),
-    `OASIS controllers not found at ${controllersDir}: clone NextGenSoftwareUK/OASIS (and its API Core submodule) beside this repo, or set OASIS_CONTROLLERS_DIR`);
-  const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'extract-endpoints.js'), controllersDir, '--check'], {
-    encoding: 'utf8'
-  });
-  assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+// routes.json is the public route list generated from the OASIS controllers (node scripts/extract-endpoints.js <Controllers>
+// --route-list=routes.json). The OASIS repo's CI fails when it is out of date; here endpoints.json must cover exactly it.
+test('endpoints.json matches the public route list', () => {
+  const routes = JSON.parse(fs.readFileSync(path.join(root, 'routes.json'), 'utf8'));
+  assert.ok(routes.length > 0, 'routes.json is empty');
+  const covered = routeListFromEndpoints(endpoints);
+  assert.deepStrictEqual(
+    { missing: routes.filter((r) => !covered.includes(r)), stale: covered.filter((r) => !routes.includes(r)) },
+    { missing: [], stale: [] });
 });

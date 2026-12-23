@@ -26,24 +26,7 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      # The route coverage test reads the controllers in the OASIS repo (and route constants in its API Core submodule).
-      - uses: actions/checkout@v4
-        with:
-          repository: NextGenSoftwareUK/OASIS
-          ref: Development
-          path: _oasis
-      - name: Check out the private API Core submodule
-        env:
-          PAT: ${{ secrets.PRIVATE_SUBMODULE_PAT }}
-        run: |
-          if [ -z "$PAT" ]; then
-            echo "::error::Add the PRIVATE_SUBMODULE_PAT secret (read access to OASIS-API-Core) to this repository; the route coverage test needs it."
-            exit 1
-          fi
-          git -C _oasis -c "url.https://x-access-token:${PAT}@github.com/.insteadOf=https://github.com/" submodule update --init --depth 1 "OASIS Architecture/NextGenSoftware.OASIS.API.Core"
       - run: npm test
-        env:
-          OASIS_CONTROLLERS_DIR: ${{ github.workspace }}/_oasis/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers
       - name: Is this version already on npm?
         id: check
         if: github.event_name != 'pull_request'
