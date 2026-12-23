@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `nft.collectGeoNFT` and `nft.collectGeoNFTAsync` need the caller's position: send `latitude` and `longitude` (degrees) in the request body. The API refuses a collection with no position or more than 50 m from the placement (`GEONFT_COLLECT_LOCATION_REFUSED`). New exported type `CollectGeoNFTRequest` describes the body; `test/body-binding.test.js` checks both fields reach the request body.
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
 - `scripts/extract-endpoints.js` leaves out the routes the OASIS repo's `Scripts/api_surface_allowlist.json` excludes from the SDK (internal service routes such as `POST api/subscription/usage/allowance-delegated`), so the coverage check and that file agree.
 

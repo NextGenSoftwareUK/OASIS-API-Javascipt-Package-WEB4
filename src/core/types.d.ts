@@ -7,6 +7,20 @@ export interface OASISResponse<T = any> {
   statusCode: number;
 }
 
+/** Body of nft.collectGeoNFT / nft.collectGeoNFTAsync. The API refuses a collection more than 50 m from the placement. */
+export interface CollectGeoNFTRequest {
+  geoNFTId: string;
+  /** Where the avatar is, in degrees. Required: a request without a position is refused. */
+  latitude: number;
+  longitude: number;
+  gameSource?: string;
+  itemType?: number;
+  quantity?: number;
+  stack?: boolean;
+  operationId?: string;
+  [key: string]: any;
+}
+
 export interface OASISSession {
   avatarId: string;
   username: string;
