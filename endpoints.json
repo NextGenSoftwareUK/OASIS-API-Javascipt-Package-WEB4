@@ -2201,6 +2201,42 @@
         "requestType": null,
         "responseType": null,
         "summary": "GET /api/avatar/verify-email/{providerType}/{setGlobally}"
+      },
+      "ChangeEmail": {
+        "verb": "POST",
+        "route": "change-email",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "ChangeEmailRequest",
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "string"
+        },
+        "summary": "Starts an email change for the signed-in avatar. Needs the current password. The new address receives a one-time code (valid 1 hour); the email only changes once avatar/confirm-email-change is called with that code. The reply is the same whether or not the address is already in use."
+      },
+      "ConfirmEmailChange": {
+        "verb": "POST",
+        "route": "confirm-email-change",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "ConfirmEmailChangeRequest",
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "string"
+        },
+        "summary": "Confirms the pending email change of the signed-in avatar with the code mailed to the new address. The code works once and expires after 1 hour."
+      },
+      "ChangePassword": {
+        "verb": "POST",
+        "route": "change-password",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "ChangePasswordRequest",
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "string"
+        },
+        "summary": "Changes the signed-in avatar's password. Needs the current password and a sign-in no older than 10 minutes (the auth_time claim of the token); otherwise sign in again. Every other session's refresh token is revoked."
       }
     }
   },
@@ -7471,23 +7507,6 @@
         },
         "summary": "Generate's a new unique private/public keypair for a given provider type."
       },
-      "GetPrivateWif": {
-        "verb": "POST",
-        "route": "get-private-wifi/{source}",
-        "routeParams": [
-          {
-            "name": "source",
-            "type": "byte[]"
-          }
-        ],
-        "queryParams": [],
-        "requestType": null,
-        "responseType": {
-          "wrapper": "OASISResult",
-          "inner": "string"
-        },
-        "summary": "Get's the private WIF."
-      },
       "GetPublicWif": {
         "verb": "POST",
         "route": "get-public-wifi",
@@ -7499,40 +7518,6 @@
           "inner": "string"
         },
         "summary": "Get's the public WIF."
-      },
-      "DecodePrivateWif": {
-        "verb": "POST",
-        "route": "decode-private-wif/{data}",
-        "routeParams": [
-          {
-            "name": "data",
-            "type": "string"
-          }
-        ],
-        "queryParams": [],
-        "requestType": null,
-        "responseType": {
-          "wrapper": "OASISResult",
-          "inner": "byte[]"
-        },
-        "summary": "Decode's the private WIF."
-      },
-      "Base58CheckDecode": {
-        "verb": "POST",
-        "route": "base58-check-decode/{data}",
-        "routeParams": [
-          {
-            "name": "data",
-            "type": "string"
-          }
-        ],
-        "queryParams": [],
-        "requestType": null,
-        "responseType": {
-          "wrapper": "OASISResult",
-          "inner": "byte[]"
-        },
-        "summary": "Decodes."
       },
       "EncodeSignature": {
         "verb": "POST",
@@ -7709,6 +7694,42 @@
           "inner": "IKeyPairAndWallet"
         },
         "summary": "Generate's a new unique private/public keypair with wallet address for a given provider type."
+      },
+      "GetPrivateWif": {
+        "verb": "POST",
+        "route": "get-private-wifi",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "PrivateWifRequest",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "string"
+        },
+        "summary": null
+      },
+      "DecodePrivateWif": {
+        "verb": "POST",
+        "route": "decode-private-wif",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "DecodePrivateWifRequest",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "byte[]"
+        },
+        "summary": "Decodes a WIF private key. The key is sent in the request body, never in the URL."
+      },
+      "Base58CheckDecode": {
+        "verb": "POST",
+        "route": "base58-check-decode",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "Base58CheckDecodeRequest",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "byte[]"
+        },
+        "summary": "Decodes a Base58Check string, such as a WIF private key. The string is sent in the request body, never in the URL."
       }
     }
   },
@@ -8625,6 +8646,52 @@
           "inner": "bool"
         },
         "summary": "Removes one of the current avatar's push subscriptions (for example on sign-out)."
+      },
+      "GroupInvitations": {
+        "verb": "GET",
+        "route": "groups/invitations",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "List<GroupInvitation>"
+        },
+        "summary": "Groups the caller has been invited to and has not answered: title and inviter only."
+      },
+      "AcceptGroupInvitation": {
+        "verb": "POST",
+        "route": "groups/{conversationId}/accept",
+        "routeParams": [
+          {
+            "name": "conversationId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "ConversationInfo"
+        },
+        "summary": "Accepts an invitation: the caller becomes a member and the group is delivered to them from now on."
+      },
+      "DeclineGroupInvitation": {
+        "verb": "POST",
+        "route": "groups/{conversationId}/decline",
+        "routeParams": [
+          {
+            "name": "conversationId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "bool"
+        },
+        "summary": "Declines an invitation. The caller never becomes a member and sees nothing of the group."
       }
     }
   },
@@ -8909,33 +8976,6 @@
         },
         "summary": "Imports a Web3 NFT into the OASIS system."
       },
-      "ImportWeb4NFTFromFileAsync": {
-        "verb": "POST",
-        "route": "import-web4-nft-from-file/{importedByAvatarId}/{fullPathToOASISNFTJsonFile}",
-        "routeParams": [
-          {
-            "name": "importedByAvatarId",
-            "type": "Guid"
-          },
-          {
-            "name": "fullPathToOASISNFTJsonFile",
-            "type": "string"
-          }
-        ],
-        "queryParams": [
-          {
-            "name": "providerType",
-            "type": "ProviderType",
-            "optional": true
-          }
-        ],
-        "requestType": null,
-        "responseType": {
-          "wrapper": "OASISResult",
-          "inner": "IWeb4NFT"
-        },
-        "summary": "Imports a Web4 NFT from a JSON file."
-      },
       "ImportWeb4NFTAsync": {
         "verb": "POST",
         "route": "import-web4-nft/{importedByAvatarId}",
@@ -8958,33 +8998,6 @@
           "inner": "IWeb4NFT"
         },
         "summary": "Imports a Web4 NFT object."
-      },
-      "ExportWeb4NFTToFileAsync": {
-        "verb": "POST",
-        "route": "export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo}",
-        "routeParams": [
-          {
-            "name": "oasisNFTId",
-            "type": "Guid"
-          },
-          {
-            "name": "fullPathToExportTo",
-            "type": "string"
-          }
-        ],
-        "queryParams": [
-          {
-            "name": "providerType",
-            "type": "ProviderType",
-            "optional": true
-          }
-        ],
-        "requestType": null,
-        "responseType": {
-          "wrapper": "OASISResult",
-          "inner": "IWeb4NFT"
-        },
-        "summary": "Exports a Web4 NFT to a JSON file."
       },
       "ExportWeb4NFTAsync": {
         "verb": "POST",
@@ -13804,6 +13817,39 @@
         "requestType": null,
         "responseType": null,
         "summary": "GET /.well-known/openid-configuration"
+      },
+      "AuthorizeClient": {
+        "verb": "GET",
+        "route": "oauth/authorize/client",
+        "routeParams": [],
+        "queryParams": [
+          {
+            "name": "client_id",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "redirect_uri",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "scope",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "requestType": null,
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "What the OASIS sign-in hub shows the avatar before it approves a sign-in: the client's name, the origin of the redirect URI and the scopes the client would be granted. The checks are those of <see cref=\"Authorize\"/> (a registered client, a redirect URI registered for it exactly, a scope it may be granted, the avatar's own WEB4 session token), and no code is issued. Every error is JSON with the authorize error code: 400 unauthorized_client, invalid_request or invalid_scope, and 401 login_required. Only the hub origins get CORS headers here, as on /oauth/authorize.",
+        "query": [
+          "client_id",
+          "redirect_uri",
+          "scope"
+        ]
       }
     }
   },

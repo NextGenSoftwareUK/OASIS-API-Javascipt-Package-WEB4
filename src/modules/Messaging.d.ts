@@ -4,6 +4,9 @@ import type { OASISResponse } from '../core/types';
 export declare class MessagingModule {
   constructor(http: unknown);
 
+  /** POST api/messaging/groups/{conversationId}/accept */
+  acceptGroupInvitation(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** POST api/messaging/groups/{conversationId}/members */
   addGroupMembers(args?: Record<string, any>): Promise<OASISResponse>;
 
@@ -12,6 +15,9 @@ export declare class MessagingModule {
 
   /** POST api/messaging/groups */
   createGroup(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/messaging/groups/{conversationId}/decline */
+  declineGroupInvitation(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** DELETE api/messaging/push-subscriptions/{subscriptionId} */
   deletePushSubscription(args?: Record<string, any>): Promise<OASISResponse>;
@@ -36,6 +42,9 @@ export declare class MessagingModule {
 
   /** GET api/messaging/push-subscriptions/vapid-public-key */
   getPushVapidPublicKey(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** GET api/messaging/groups/invitations */
+  groupInvitations(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** GET api/messaging/groups/{conversationId}/messages */
   groupMessages(args?: Record<string, any>): Promise<OASISResponse>;

@@ -2,7 +2,7 @@
 
 Source controller: [`AvatarController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/AvatarController.cs)
 Route prefix: `api/avatar`
-134 operation(s).
+137 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -32,7 +32,10 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `authenticateTokenWithProvider` | POST | `api/avatar/authenticate-token/{JWTToken}/{providerType}/{setGlobally}` | `JWTToken`, `providerType`, `setGlobally` |
 | `avatarHasItem` | GET | `api/avatar/inventory/{itemId}/has` | `itemId` |
 | `avatarHasItemByName` | GET | `api/avatar/inventory/has-by-name` | – |
+| `changeEmail` | POST | `api/avatar/change-email` | – |
+| `changePassword` | POST | `api/avatar/change-password` | – |
 | `confirm` | POST | `api/avatar/mfa/confirm` | – |
+| `confirmEmailChange` | POST | `api/avatar/confirm-email-change` | – |
 | `createAvatarSession` | POST | `api/avatar/{avatarId}/sessions` | `avatarId` |
 | `delete` | DELETE | `api/avatar/{id:Guid}` | `id` |
 | `deleteByEmail` | DELETE | `api/avatar/delete-by-email/{email}` | `email` |
