@@ -82,16 +82,22 @@ class AuthModule {
     return { ...res, session };
   }
 
+  /**
+   * Cancels the session on the server and forgets it here. The local session is cleared whatever the server says;
+   * the result reports whether the server cancelled it.
+   */
   async logout() {
-    const token = this._tokenStore.getToken();
-    if (token) {
+    const refreshToken = this._tokenStore.getSession()?.refreshToken;
+    let res = { isError: false, message: null };
+    if (refreshToken) {
       try {
-        await this._avatar.revokeToken({ Token: token });
-      } catch {
-        // Best-effort - always clear the local session regardless of server response.
+        res = await this._avatar.revokeToken({ Token: refreshToken });
+      } catch (err) {
+        res = { isError: true, message: err.message };
       }
     }
     this._tokenStore.clear();
+    return res;
   }
 }
 
