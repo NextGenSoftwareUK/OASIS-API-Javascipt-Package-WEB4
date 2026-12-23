@@ -25,8 +25,8 @@ class KeysModule {
     this.decodePrivateWif = makeOperation(http, "api/keys", "POST", "decode-private-wif/{data}");
     // DELETE api/keys/{keyId}
     this.deleteKey = makeOperation(http, "api/keys", "DELETE", "{keyId}");
-    // POST api/keys/encode-signature/{source}
-    this.encodeSignature = makeOperation(http, "api/keys", "POST", "encode-signature/{source}");
+    // POST api/keys/encode-signature
+    this.encodeSignature = makeOperation(http, "api/keys", "POST", "encode-signature");
     // POST api/keys/generate-keypair-and-link-provider-keys-to-avatar-by-email
     this.generateKeyPairAndLinkProviderKeysToAvatarByAvatarEmail = makeOperation(http, "api/keys", "POST", "generate-keypair-and-link-provider-keys-to-avatar-by-email");
     // POST api/keys/generate-keypair-and-link-provider-keys-to-avatar-by-id

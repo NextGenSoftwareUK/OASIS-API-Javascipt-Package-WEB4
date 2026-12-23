@@ -19,7 +19,7 @@ export declare class KeysModule {
   /** DELETE api/keys/{keyId} */
   deleteKey(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/keys/encode-signature/{source} */
+  /** POST api/keys/encode-signature */
   encodeSignature(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/keys/generate-keypair-and-link-provider-keys-to-avatar-by-email */

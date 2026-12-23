@@ -43,10 +43,10 @@ export declare class AvatarModule {
   /** POST api/avatar/authenticate-mfa */
   authenticateMfa(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/avatar/authenticate-token/{JWTToken} */
+  /** POST api/avatar/authenticate-token */
   authenticateToken(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/avatar/authenticate-token/{JWTToken}/{providerType}/{setGlobally} */
+  /** POST api/avatar/authenticate-token/{providerType}/{setGlobally} */
   authenticateTokenWithProvider(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** GET api/avatar/inventory/{itemId}/has */
