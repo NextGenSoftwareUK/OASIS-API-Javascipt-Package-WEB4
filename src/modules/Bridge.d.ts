@@ -5,23 +5,23 @@ export declare class BridgeModule {
   constructor(http: unknown);
 
   /** GET api/v1/bridge/orders/{orderId:guid}/check-balance */
-  checkOrderBalance(args?: Record<string, any>): Promise<OASISResponse>;
+  checkOrderBalance(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/v1/bridge/orders */
-  createOrder(args?: Record<string, any>): Promise<OASISResponse>;
+  createOrder(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/v1/bridge/orders/private */
-  createPrivateOrder(args?: Record<string, any>): Promise<OASISResponse>;
+  createPrivateOrder(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/bridge/exchange-rate */
-  getExchangeRate(args?: Record<string, any>): Promise<OASISResponse>;
+  getExchangeRate(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/bridge/networks */
-  getSupportedNetworks(args?: Record<string, any>): Promise<OASISResponse>;
+  getSupportedNetworks(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/v1/bridge/viewing-keys/audit */
-  recordViewingKey(args?: Record<string, any>): Promise<OASISResponse>;
+  recordViewingKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/v1/bridge/proofs/verify */
-  verifyProof(args?: Record<string, any>): Promise<OASISResponse>;
+  verifyProof(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

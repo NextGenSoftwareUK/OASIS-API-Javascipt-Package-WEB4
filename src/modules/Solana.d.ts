@@ -5,8 +5,8 @@ export declare class SolanaModule {
   constructor(http: unknown);
 
   /** POST api/solana/Mint */
-  mintNft(args?: Record<string, any>): Promise<OASISResponse>;
+  mintNft(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/solana/Send */
-  sendTransaction(args?: Record<string, any>): Promise<OASISResponse>;
+  sendTransaction(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

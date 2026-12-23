@@ -5,125 +5,125 @@ export declare class WalletModule {
   constructor(http: unknown);
 
   /** POST api/wallet/burn-token */
-  burnToken(args?: Record<string, any>): Promise<OASISResponse>;
+  burnToken(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/create-token */
-  createToken(args?: Record<string, any>): Promise<OASISResponse>;
+  createToken(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/email/{email}/create-wallet */
-  createWalletForAvatarByEmailAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  createWalletForAvatarByEmailAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/{avatarId}/create-wallet */
-  createWalletForAvatarByIdAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  createWalletForAvatarByIdAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/username/{username}/create-wallet */
-  createWalletForAvatarByUsernameAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  createWalletForAvatarByUsernameAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/wallet/avatar/email/{email}/default-wallet */
-  getAvatarDefaultWalletByEmailAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  getAvatarDefaultWalletByEmailAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/wallet/avatar/{id}/default-wallet */
-  getAvatarDefaultWalletByIdAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  getAvatarDefaultWalletByIdAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/wallet/avatar/username/{username}/default-wallet/{showOnlyDefault}/{decryptPrivateKeys} */
-  getAvatarDefaultWalletByUsernameAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  getAvatarDefaultWalletByUsernameAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/wallet/current-avatar/summary */
-  getCurrentAvatarWalletSummary(args?: Record<string, any>): Promise<OASISResponse>;
+  getCurrentAvatarWalletSummary(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/wallet/avatar/{avatarId}/portfolio/value */
-  getPortfolioValueAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  getPortfolioValueAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/wallet/supported-chains */
-  getSupportedChains(args?: Record<string, any>): Promise<OASISResponse>;
+  getSupportedChains(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/wallet/avatar/{avatarId}/wallet/{walletId}/analytics */
-  getWalletAnalyticsAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  getWalletAnalyticsAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/wallet/avatar/{avatarId}/wallets/chain/{chain} */
-  getWalletsByChainAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  getWalletsByChainAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/wallet/find-wallet */
-  getWalletThatPublicKeyBelongsTo(args?: Record<string, any>): Promise<OASISResponse>;
+  getWalletThatPublicKeyBelongsTo(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/wallet/avatar/{avatarId}/wallet/{walletId}/tokens */
-  getWalletTokensAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  getWalletTokensAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/email/{email}/import/private-key */
-  importWalletUsingPrivateKeyByEmail(args?: Record<string, any>): Promise<OASISResponse>;
+  importWalletUsingPrivateKeyByEmail(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/{avatarId}/import/private-key */
-  importWalletUsingPrivateKeyById(args?: Record<string, any>): Promise<OASISResponse>;
+  importWalletUsingPrivateKeyById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/username/{username}/import/private-key */
-  importWalletUsingPrivateKeyByUsername(args?: Record<string, any>): Promise<OASISResponse>;
+  importWalletUsingPrivateKeyByUsername(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/email/{email}/import/public-key */
-  importWalletUsingPublicKeyByEmail(args?: Record<string, any>): Promise<OASISResponse>;
+  importWalletUsingPublicKeyByEmail(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/{avatarId}/import/public-key */
-  importWalletUsingPublicKeyById(args?: Record<string, any>): Promise<OASISResponse>;
+  importWalletUsingPublicKeyById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/username/{username}/import/public-key */
-  importWalletUsingPublicKeyByUsername(args?: Record<string, any>): Promise<OASISResponse>;
+  importWalletUsingPublicKeyByUsername(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/email/{email}/import/secret-phrase */
-  importWalletUsingSecretPhraseByEmail(args?: Record<string, any>): Promise<OASISResponse>;
+  importWalletUsingSecretPhraseByEmail(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/{avatarId}/import/secret-phrase */
-  importWalletUsingSecretPhraseById(args?: Record<string, any>): Promise<OASISResponse>;
+  importWalletUsingSecretPhraseById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/username/{username}/import/secret-phrase */
-  importWalletUsingSecretPhraseByUsername(args?: Record<string, any>): Promise<OASISResponse>;
+  importWalletUsingSecretPhraseByUsername(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/wallet/avatar/email/{email}/wallets/{showOnlyDefault}/{decryptPrivateKeys}/{providerType} */
-  loadProviderWalletsForAvatarByEmail(args?: Record<string, any>): Promise<OASISResponse>;
+  loadProviderWalletsForAvatarByEmail(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/wallet/avatar/email/{email}/wallets */
-  loadProviderWalletsForAvatarByEmailAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  loadProviderWalletsForAvatarByEmailAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/wallet/avatar/{id}/wallets/{showOnlyDefault}/{decryptPrivateKeys} */
-  loadProviderWalletsForAvatarByIdAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  loadProviderWalletsForAvatarByIdAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/wallet/avatar/username/{username}/wallets/{showOnlyDefault}/{decryptPrivateKeys} */
-  loadProviderWalletsForAvatarByUsernameAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  loadProviderWalletsForAvatarByUsernameAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/lock-token */
-  lockToken(args?: Record<string, any>): Promise<OASISResponse>;
+  lockToken(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/email/{email}/wallets */
-  saveProviderWalletsForAvatarByEmailAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  saveProviderWalletsForAvatarByEmailAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/{id}/wallets */
-  saveProviderWalletsForAvatarByIdAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  saveProviderWalletsForAvatarByIdAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/username/{username}/wallets */
-  saveProviderWalletsForAvatarByUsernameAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  saveProviderWalletsForAvatarByUsernameAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/send-token */
-  sendTokenAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  sendTokenAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/email/{email}/default-wallet/{walletId} */
-  setAvatarDefaultWalletByEmailAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  setAvatarDefaultWalletByEmailAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/{id}/default-wallet/{walletId} */
-  setAvatarDefaultWalletByIdAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  setAvatarDefaultWalletByIdAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/avatar/username/{username}/default-wallet/{walletId} */
-  setAvatarDefaultWalletByUsernameAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  setAvatarDefaultWalletByUsernameAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/transfer */
-  transferBetweenWalletsAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  transferBetweenWalletsAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/wallet/unlock-token */
-  unlockToken(args?: Record<string, any>): Promise<OASISResponse>;
+  unlockToken(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/wallet/avatar/email/{email}/wallet/{walletId} */
-  updateWalletForAvatarByEmailAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  updateWalletForAvatarByEmailAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/wallet/avatar/{avatarId}/wallet/{walletId} */
-  updateWalletForAvatarByIdAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  updateWalletForAvatarByIdAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/wallet/avatar/username/{username}/wallet/{walletId} */
-  updateWalletForAvatarByUsernameAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  updateWalletForAvatarByUsernameAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

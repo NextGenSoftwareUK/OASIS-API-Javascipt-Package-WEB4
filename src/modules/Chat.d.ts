@@ -5,14 +5,17 @@ export declare class ChatModule {
   constructor(http: unknown);
 
   /** POST api/chat/end-chat-session/{sessionId} */
-  endChatSession(args?: Record<string, any>): Promise<OASISResponse>;
+  endChatSession(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/chat/active-sessions */
-  getActiveSessions(args?: Record<string, any>): Promise<OASISResponse>;
+  getActiveSessions(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/chat/history/{sessionId} */
-  getChatHistory(args?: Record<string, any>): Promise<OASISResponse>;
+  getChatHistory(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
+
+  /** POST api/chat/send-message/{sessionId} */
+  sendMessage(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/chat/start-new-chat-session */
-  startNewChatSession(args?: Record<string, any>): Promise<OASISResponse>;
+  startNewChatSession(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

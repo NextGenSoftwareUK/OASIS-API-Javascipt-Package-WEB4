@@ -5,26 +5,26 @@ export declare class HerzIdModule {
   constructor(http: unknown);
 
   /** POST api/herzid/ghost-check/{herzId} */
-  ghostCheck(args?: Record<string, any>): Promise<OASISResponse>;
+  ghostCheck(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/herzid/profile */
-  profile(args?: Record<string, any>): Promise<OASISResponse>;
+  profile(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/herzid/register */
-  register(args?: Record<string, any>): Promise<OASISResponse>;
+  register(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/herzid/set-clearance */
-  setClearance(args?: Record<string, any>): Promise<OASISResponse>;
+  setClearance(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/herzid/verify/{herzId} */
-  verify(args?: Record<string, any>): Promise<OASISResponse>;
+  verify(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/herzid/vouch */
-  vouch(args?: Record<string, any>): Promise<OASISResponse>;
+  vouch(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/herzid/vouch-chain/{herzId} */
-  vouchChain(args?: Record<string, any>): Promise<OASISResponse>;
+  vouchChain(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/herzid/vouches-issued */
-  vouchesIssued(args?: Record<string, any>): Promise<OASISResponse>;
+  vouchesIssued(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

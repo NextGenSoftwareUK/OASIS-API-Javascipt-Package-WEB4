@@ -20,7 +20,7 @@ function toCamel(name) {
 }
 
 function parseOps(src) {
-  const opPattern = /this\.(\w+) = makeOperation\(http, "([^"]*)", "([A-Z]+)", "([^"]*)"(?:, undefined, \[[^\]]*\](?:, true)?)?\);/g;
+  const opPattern = /this\.(\w+) = makeOperation\(http, "([^"]*)", "([A-Z]+)", "([^"]*)"(?:, "[^"]*"|, undefined, \[[^\]]*\](?:, true)?)?\);/g;
   const ops = [];
   let m;
   while ((m = opPattern.exec(src))) {
@@ -89,7 +89,7 @@ for (const file of files) {
       let resultType = moduleName === 'Subscription' && op.verb === 'GET' &&
         op.route === 'app-owner/{appId}/settings' ? '<AppOwnerSettings>' : '';
       if (moduleName === 'Avatar' && op.route === 'version-purge') resultType = '<AvatarVersionPurgeSetting>';
-      return `  /** ${op.verb} ${op.prefix}/${op.route} */\n  ${op.jsName}(args?: Record<string, any>): Promise<OASISResponse${resultType}>;`;
+      return `  /** ${op.verb} ${op.prefix}/${op.route} */\n  ${op.jsName}(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse${resultType}>;`;
     })
     .join('\n\n');
 
@@ -161,7 +161,7 @@ export declare class AuthModule {
   isAuthenticated(): boolean;
   login(credentials: LoginCredentials): Promise<OASISResponse & { session?: OASISSession }>;
   register(data: RegisterData): Promise<OASISResponse & { session?: OASISSession }>;
-  logout(): Promise<void>;
+  logout(): Promise<OASISResponse>;
 }
 `
 );

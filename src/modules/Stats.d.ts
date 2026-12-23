@@ -5,29 +5,29 @@ export declare class StatsModule {
   constructor(http: unknown);
 
   /** GET api/stats/achievement-stats/{avatarId} */
-  getAchievementStats(args?: Record<string, any>): Promise<OASISResponse>;
+  getAchievementStats(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/stats/chat-stats/{avatarId} */
-  getChatStats(args?: Record<string, any>): Promise<OASISResponse>;
+  getChatStats(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/stats/gift-stats/{avatarId} */
-  getGiftStats(args?: Record<string, any>): Promise<OASISResponse>;
+  getGiftStats(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/stats/karma-history/{avatarId} */
-  getKarmaHistory(args?: Record<string, any>): Promise<OASISResponse>;
+  getKarmaHistory(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/stats/karma-stats/{avatarId} */
-  getKarmaStats(args?: Record<string, any>): Promise<OASISResponse>;
+  getKarmaStats(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/stats/key-stats/{avatarId} */
-  getKeyStats(args?: Record<string, any>): Promise<OASISResponse>;
+  getKeyStats(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/stats/leaderboard-stats/{avatarId} */
-  getLeaderboardStats(args?: Record<string, any>): Promise<OASISResponse>;
+  getLeaderboardStats(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/stats/get-stats-for-current-logged-in-avatar */
-  getStatsForCurrentLoggedInAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  getStatsForCurrentLoggedInAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/stats/system-stats */
-  getSystemStats(args?: Record<string, any>): Promise<OASISResponse>;
+  getSystemStats(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

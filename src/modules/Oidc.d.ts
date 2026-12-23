@@ -5,17 +5,17 @@ export declare class OidcModule {
   constructor(http: unknown);
 
   /** GET /oauth/authorize */
-  authorize(args?: Record<string, any>): Promise<OASISResponse>;
+  authorize(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET /.well-known/openid-configuration */
-  getDiscoveryDocument(args?: Record<string, any>): Promise<OASISResponse>;
+  getDiscoveryDocument(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET /oauth/jwks */
-  getJwks(args?: Record<string, any>): Promise<OASISResponse>;
+  getJwks(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET /oauth/userinfo */
-  getUserInfo(args?: Record<string, any>): Promise<OASISResponse>;
+  getUserInfo(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST /oauth/token */
-  token(args?: Record<string, any>): Promise<OASISResponse>;
+  token(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

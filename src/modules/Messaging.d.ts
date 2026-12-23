@@ -5,74 +5,77 @@ export declare class MessagingModule {
   constructor(http: unknown);
 
   /** POST api/messaging/groups/{conversationId}/members */
-  addGroupMembers(args?: Record<string, any>): Promise<OASISResponse>;
+  addGroupMembers(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/messaging/conversations */
-  conversations(args?: Record<string, any>): Promise<OASISResponse>;
+  conversations(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/messaging/groups */
-  createGroup(args?: Record<string, any>): Promise<OASISResponse>;
+  createGroup(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/messaging/push-subscriptions/{subscriptionId} */
-  deletePushSubscription(args?: Record<string, any>): Promise<OASISResponse>;
+  deletePushSubscription(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/messaging/conversation/{otherAvatarId} */
-  getConversation(args?: Record<string, any>): Promise<OASISResponse>;
+  getConversation(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/messaging/current-avatar/summary */
-  getCurrentAvatarMessageSummary(args?: Record<string, any>): Promise<OASISResponse>;
+  getCurrentAvatarMessageSummary(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/messaging/device-keys/{avatarId} */
-  getDeviceKeys(args?: Record<string, any>): Promise<OASISResponse>;
+  getDeviceKeys(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/messaging/messages */
-  getMessages(args?: Record<string, any>): Promise<OASISResponse>;
+  getMessages(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/messaging/notifications */
-  getNotifications(args?: Record<string, any>): Promise<OASISResponse>;
+  getNotifications(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/messaging/push-subscriptions */
-  getPushSubscriptions(args?: Record<string, any>): Promise<OASISResponse>;
+  getPushSubscriptions(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/messaging/push-subscriptions/vapid-public-key */
-  getPushVapidPublicKey(args?: Record<string, any>): Promise<OASISResponse>;
+  getPushVapidPublicKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/messaging/groups/{conversationId}/messages */
-  groupMessages(args?: Record<string, any>): Promise<OASISResponse>;
+  groupMessages(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/messaging/groups */
-  groups(args?: Record<string, any>): Promise<OASISResponse>;
+  groups(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/messaging/groups/{conversationId}/leave */
-  leaveGroup(args?: Record<string, any>): Promise<OASISResponse>;
+  leaveGroup(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/messaging/mark-messages-read */
-  markMessagesAsRead(args?: Record<string, any>): Promise<OASISResponse>;
+  markMessagesAsRead(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/messaging/mark-messages-delivered */
-  markMessagesDelivered(args?: Record<string, any>): Promise<OASISResponse>;
+  markMessagesDelivered(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/messaging/mark-notifications-read */
-  markNotificationsAsRead(args?: Record<string, any>): Promise<OASISResponse>;
+  markNotificationsAsRead(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/messaging/presence */
-  presence(args?: Record<string, any>): Promise<OASISResponse>;
+  presence(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/messaging/device-keys */
-  publishDeviceKey(args?: Record<string, any>): Promise<OASISResponse>;
+  publishDeviceKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/messaging/realtime-ticket */
-  realtimeTicket(args?: Record<string, any>): Promise<OASISResponse>;
+  realtimeTicket(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/messaging/push-subscriptions */
-  registerPushSubscription(args?: Record<string, any>): Promise<OASISResponse>;
+  registerPushSubscription(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/messaging/device-keys/{deviceId}/revoke */
-  revokeDeviceKey(args?: Record<string, any>): Promise<OASISResponse>;
+  revokeDeviceKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/messaging/send */
-  send(args?: Record<string, any>): Promise<OASISResponse>;
+  send(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
+
+  /** POST api/messaging/send-message-to-avatar/{toAvatarId} */
+  sendMessageToAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/messaging/sync */
-  sync(args?: Record<string, any>): Promise<OASISResponse>;
+  sync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

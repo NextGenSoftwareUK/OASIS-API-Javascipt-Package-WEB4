@@ -5,155 +5,155 @@ export declare class KeysModule {
   constructor(http: unknown);
 
   /** POST api/keys/base58-check-decode/{data} */
-  base58CheckDecode(args?: Record<string, any>): Promise<OASISResponse>;
+  base58CheckDecode(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/clear-cache */
-  clearCache(args?: Record<string, any>): Promise<OASISResponse>;
+  clearCache(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/create */
-  createKey(args?: Record<string, any>): Promise<OASISResponse>;
+  createKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/decode-private-wif/{data} */
-  decodePrivateWif(args?: Record<string, any>): Promise<OASISResponse>;
+  decodePrivateWif(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/keys/{keyId} */
-  deleteKey(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/encode-signature/{source} */
-  encodeSignature(args?: Record<string, any>): Promise<OASISResponse>;
+  encodeSignature(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/generate-keypair-and-link-provider-keys-to-avatar-by-email */
-  generateKeyPairAndLinkProviderKeysToAvatarByAvatarEmail(args?: Record<string, any>): Promise<OASISResponse>;
+  generateKeyPairAndLinkProviderKeysToAvatarByAvatarEmail(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/generate-keypair-and-link-provider-keys-to-avatar-by-id */
-  generateKeyPairAndLinkProviderKeysToAvatarByAvatarId(args?: Record<string, any>): Promise<OASISResponse>;
+  generateKeyPairAndLinkProviderKeysToAvatarByAvatarId(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/generate-keypair-and-link-provider-keys-to-avatar-by-username */
-  generateKeyPairAndLinkProviderKeysToAvatarByAvatarUsername(args?: Record<string, any>): Promise<OASISResponse>;
+  generateKeyPairAndLinkProviderKeysToAvatarByAvatarUsername(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/generate-keypair-for-provider/{providerType} */
-  generateKeyPairForProvider(args?: Record<string, any>): Promise<OASISResponse>;
+  generateKeyPairForProvider(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/generate-keypair-with-wallet-address-and-link-provider-keys-to-avatar-by-email */
-  generateKeyPairWithWalletAddressAndLinkProviderKeysToAvatarByEmail(args?: Record<string, any>): Promise<OASISResponse>;
+  generateKeyPairWithWalletAddressAndLinkProviderKeysToAvatarByEmail(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/generate-keypair-with-wallet-address-and-link-provider-keys-to-avatar-by-id */
-  generateKeyPairWithWalletAddressAndLinkProviderKeysToAvatarById(args?: Record<string, any>): Promise<OASISResponse>;
+  generateKeyPairWithWalletAddressAndLinkProviderKeysToAvatarById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/generate-keypair-with-wallet-address-and-link-provider-keys-to-avatar-by-username */
-  generateKeyPairWithWalletAddressAndLinkProviderKeysToAvatarByUsername(args?: Record<string, any>): Promise<OASISResponse>;
+  generateKeyPairWithWalletAddressAndLinkProviderKeysToAvatarByUsername(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/generate-keypair-with-wallet-address-for-provider/{providerType} */
-  generateKeyPairWithWalletAddressForProvider(args?: Record<string, any>): Promise<OASISResponse>;
+  generateKeyPairWithWalletAddressForProvider(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/all */
-  getAllKeysForAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllKeysForAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-all-provider-private-keys-for-avatar-by-id/{id} */
-  getAllProviderPrivateKeysForAvatarById(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllProviderPrivateKeysForAvatarById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-all-provider-private-keys-for-avatar-by-username/{username} */
-  getAllProviderPrivateKeysForAvatarByUsername(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllProviderPrivateKeysForAvatarByUsername(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-all-provider-public-keys-for-avatar-by-email/{email} */
-  getAllProviderPublicKeysForAvatarByEmail(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllProviderPublicKeysForAvatarByEmail(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-all-provider-public-keys-for-avatar-by-id/{id} */
-  getAllProviderPublicKeysForAvatarById(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllProviderPublicKeysForAvatarById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-all-provider-public-keys-for-avatar-by-username/{username} */
-  getAllProviderPublicKeysForAvatarByUsername(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllProviderPublicKeysForAvatarByUsername(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-all-provider-unique-storage-keys-for-avatar-by-email/{email} */
-  getAllProviderUniqueStorageKeysForAvatarByEmail(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllProviderUniqueStorageKeysForAvatarByEmail(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-all-provider-unique-storage-keys-for-avatar-by-id/{id} */
-  getAllProviderUniqueStorageKeysForAvatarById(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllProviderUniqueStorageKeysForAvatarById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-all-provider-unique-storage-keys-for-avatar-by-username/{username} */
-  getAllProviderUniqueStorageKeysForAvatarByUsername(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllProviderUniqueStorageKeysForAvatarByUsername(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-avatar-email-for-provider-public-key/{providerKey} */
-  getAvatarEmailForProviderPublicKey(args?: Record<string, any>): Promise<OASISResponse>;
+  getAvatarEmailForProviderPublicKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-avatar-email-for-provider-unique-storage-key/{providerKey} */
-  getAvatarEmailForProviderUniqueStorageKey(args?: Record<string, any>): Promise<OASISResponse>;
+  getAvatarEmailForProviderUniqueStorageKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-avatar-for-provider-public-key/{providerKey} */
-  getAvatarForProviderPublicKey(args?: Record<string, any>): Promise<OASISResponse>;
+  getAvatarForProviderPublicKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-avatar-for-provider-unique-storage-key/{providerKey} */
-  getAvatarForProviderUniqueStorageKey(args?: Record<string, any>): Promise<OASISResponse>;
+  getAvatarForProviderUniqueStorageKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-avatar-id-for-provider-public-key/{providerKey} */
-  getAvatarIdForProviderPublicKey(args?: Record<string, any>): Promise<OASISResponse>;
+  getAvatarIdForProviderPublicKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-avatar-id-for-provider-unique-storage-key/{providerKey} */
-  getAvatarIdForProviderUniqueStorageKey(args?: Record<string, any>): Promise<OASISResponse>;
+  getAvatarIdForProviderUniqueStorageKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-avatar-username-for-provider-public-key/{providerKey} */
-  getAvatarUsernameForProviderPublicKey(args?: Record<string, any>): Promise<OASISResponse>;
+  getAvatarUsernameForProviderPublicKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-avatar-username-for-provider-unique-storage-key/{providerKey} */
-  getAvatarUsernameForProviderUniqueStorageKey(args?: Record<string, any>): Promise<OASISResponse>;
+  getAvatarUsernameForProviderUniqueStorageKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/stats */
-  getKeyStats(args?: Record<string, any>): Promise<OASISResponse>;
+  getKeyStats(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/get-private-wifi/{source} */
-  getPrivateWif(args?: Record<string, any>): Promise<OASISResponse>;
+  getPrivateWif(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-provider-private-key-for-avatar-by-id */
-  getProviderPrivateKeyForAvatarById(args?: Record<string, any>): Promise<OASISResponse>;
+  getProviderPrivateKeyForAvatarById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-provider-private-key-for-avatar-by-username */
-  getProviderPrivateKeyForAvatarByUsername(args?: Record<string, any>): Promise<OASISResponse>;
+  getProviderPrivateKeyForAvatarByUsername(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-provider-public-keys-for-avatar-by-email */
-  getProviderPublicKeysForAvatarByEmail(args?: Record<string, any>): Promise<OASISResponse>;
+  getProviderPublicKeysForAvatarByEmail(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-provider-public-keys-for-avatar-by-id */
-  getProviderPublicKeysForAvatarById(args?: Record<string, any>): Promise<OASISResponse>;
+  getProviderPublicKeysForAvatarById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-provider-public-keys-for-avatar-by-username */
-  getProviderPublicKeysForAvatarByUsername(args?: Record<string, any>): Promise<OASISResponse>;
+  getProviderPublicKeysForAvatarByUsername(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-provider-unique-storage-key-for-avatar-by-email */
-  getProviderUniqueStorageKeyForAvatarByEmail(args?: Record<string, any>): Promise<OASISResponse>;
+  getProviderUniqueStorageKeyForAvatarByEmail(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-provider-unique-storage-key-for-avatar-by-id */
-  getProviderUniqueStorageKeyForAvatarById(args?: Record<string, any>): Promise<OASISResponse>;
+  getProviderUniqueStorageKeyForAvatarById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/keys/get-provider-unique-storage-key-for-avatar-by-username */
-  getProviderUniqueStorageKeyForAvatarByUsername(args?: Record<string, any>): Promise<OASISResponse>;
+  getProviderUniqueStorageKeyForAvatarByUsername(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/get-public-wifi */
-  getPublicWif(args?: Record<string, any>): Promise<OASISResponse>;
+  getPublicWif(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/link-provider-private-key-to-avatar-by-id */
-  linkProviderPrivateKeyToAvatarByAvatarId(args?: Record<string, any>): Promise<OASISResponse>;
+  linkProviderPrivateKeyToAvatarByAvatarId(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/link-provider-private-key-to-avatar-by-username */
-  linkProviderPrivateKeyToAvatarByUsername(args?: Record<string, any>): Promise<OASISResponse>;
+  linkProviderPrivateKeyToAvatarByUsername(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/link-provider-public-key-to-avatar-by-id */
-  linkProviderPublicKeyToAvatarByAvatarId(args?: Record<string, any>): Promise<OASISResponse>;
+  linkProviderPublicKeyToAvatarByAvatarId(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/link-provider-public-key-to-avatar-by-email */
-  linkProviderPublicKeyToAvatarByEmail(args?: Record<string, any>): Promise<OASISResponse>;
+  linkProviderPublicKeyToAvatarByEmail(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/link-provider-public-key-to-avatar-by-username */
-  linkProviderPublicKeyToAvatarByUsername(args?: Record<string, any>): Promise<OASISResponse>;
+  linkProviderPublicKeyToAvatarByUsername(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/link-provider-wallet-address-to-avatar-by-email */
-  linkProviderWalletAddressToAvatarByEmail(args?: Record<string, any>): Promise<OASISResponse>;
+  linkProviderWalletAddressToAvatarByEmail(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/link-provider-wallet-address-to-avatar-by-id */
-  linkProviderWalletAddressToAvatarById(args?: Record<string, any>): Promise<OASISResponse>;
+  linkProviderWalletAddressToAvatarById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/keys/link-provider-wallet-address-to-avatar-by-username */
-  linkProviderWalletAddressToAvatarByUsername(args?: Record<string, any>): Promise<OASISResponse>;
+  linkProviderWalletAddressToAvatarByUsername(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/keys/{keyId} */
-  updateKey(args?: Record<string, any>): Promise<OASISResponse>;
+  updateKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

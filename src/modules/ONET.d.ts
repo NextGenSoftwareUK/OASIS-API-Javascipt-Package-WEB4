@@ -5,41 +5,41 @@ export declare class ONETModule {
   constructor(http: unknown);
 
   /** POST api/v1/onet/network/broadcast */
-  broadcastMessage(args?: Record<string, any>): Promise<OASISResponse>;
+  broadcastMessage(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/v1/onet/network/connect */
-  connectToNode(args?: Record<string, any>): Promise<OASISResponse>;
+  connectToNode(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/v1/onet/network/disconnect */
-  disconnectFromNode(args?: Record<string, any>): Promise<OASISResponse>;
+  disconnectFromNode(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onet/network/nodes */
-  getConnectedNodes(args?: Record<string, any>): Promise<OASISResponse>;
+  getConnectedNodes(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onet/network/stats */
-  getNetworkStats(args?: Record<string, any>): Promise<OASISResponse>;
+  getNetworkStats(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onet/network/status */
-  getNetworkStatus(args?: Record<string, any>): Promise<OASISResponse>;
+  getNetworkStatus(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onet/network/topology */
-  getNetworkTopology(args?: Record<string, any>): Promise<OASISResponse>;
+  getNetworkTopology(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onet/config */
-  getONETConfig(args?: Record<string, any>): Promise<OASISResponse>;
+  getONETConfig(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onet/peers */
-  getPeers(args?: Record<string, any>): Promise<OASISResponse>;
+  getPeers(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/v1/onet/nodes/register */
-  registerNode(args?: Record<string, any>): Promise<OASISResponse>;
+  registerNode(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/v1/onet/network/start */
-  startNetwork(args?: Record<string, any>): Promise<OASISResponse>;
+  startNetwork(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/v1/onet/network/stop */
-  stopNetwork(args?: Record<string, any>): Promise<OASISResponse>;
+  stopNetwork(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/v1/onet/config */
-  updateONETConfig(args?: Record<string, any>): Promise<OASISResponse>;
+  updateONETConfig(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

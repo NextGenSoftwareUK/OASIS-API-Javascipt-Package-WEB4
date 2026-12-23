@@ -5,5 +5,5 @@ export declare class CqlSidecarsModule {
   constructor(http: unknown);
 
   /** GET api/admin/cql/sidecars/ */
-  getStatus(args?: Record<string, any>): Promise<OASISResponse>;
+  getStatus(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

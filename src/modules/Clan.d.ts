@@ -5,32 +5,32 @@ export declare class ClanModule {
   constructor(http: unknown);
 
   /** POST api/clan/{clanId:guid}/members/{avatarId:guid} */
-  addAvatarToClan(args?: Record<string, any>): Promise<OASISResponse>;
+  addAvatarToClan(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/clan/ */
-  create(args?: Record<string, any>): Promise<OASISResponse>;
+  create(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/clan/{clanId:guid} */
-  delete(args?: Record<string, any>): Promise<OASISResponse>;
+  delete(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/clan/{clanId:guid}/inventory */
-  getClanInventory(args?: Record<string, any>): Promise<OASISResponse>;
+  getClanInventory(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/clan/{clanId:guid}/members */
-  getMembers(args?: Record<string, any>): Promise<OASISResponse>;
+  getMembers(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/clan/ */
-  list(args?: Record<string, any>): Promise<OASISResponse>;
+  list(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/clan/{clanId:guid} */
-  load(args?: Record<string, any>): Promise<OASISResponse>;
+  load(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/clan/by-name */
-  loadByName(args?: Record<string, any>): Promise<OASISResponse>;
+  loadByName(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/clan/{clanId:guid}/members/{avatarId:guid} */
-  removeAvatarFromClan(args?: Record<string, any>): Promise<OASISResponse>;
+  removeAvatarFromClan(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/clan/{clanId:guid} */
-  update(args?: Record<string, any>): Promise<OASISResponse>;
+  update(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

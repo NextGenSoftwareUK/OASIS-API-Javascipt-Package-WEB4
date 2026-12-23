@@ -5,35 +5,35 @@ export declare class GardensModule {
   constructor(http: unknown);
 
   /** POST api/gardens/{id}/care */
-  care(args?: Record<string, any>): Promise<OASISResponse>;
+  care(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/gardens/history */
-  history(args?: Record<string, any>): Promise<OASISResponse>;
+  history(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/gardens/{id}/leave */
-  leave(args?: Record<string, any>): Promise<OASISResponse>;
+  leave(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/gardens/locations */
-  locations(args?: Record<string, any>): Promise<OASISResponse>;
+  locations(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/gardens/nearby */
-  nearby(args?: Record<string, any>): Promise<OASISResponse>;
+  nearby(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/gardens/plant */
-  plant(args?: Record<string, any>): Promise<OASISResponse>;
+  plant(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/gardens/refill */
-  refill(args?: Record<string, any>): Promise<OASISResponse>;
+  refill(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/gardens/species */
-  species(args?: Record<string, any>): Promise<OASISResponse>;
+  species(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/gardens/{id}/thank-you */
-  thankYou(args?: Record<string, any>): Promise<OASISResponse>;
+  thankYou(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/gardens/{id}/visit */
-  visit(args?: Record<string, any>): Promise<OASISResponse>;
+  visit(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/gardens/wallet */
-  wallet(args?: Record<string, any>): Promise<OASISResponse>;
+  wallet(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

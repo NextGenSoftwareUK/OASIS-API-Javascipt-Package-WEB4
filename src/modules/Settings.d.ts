@@ -5,59 +5,59 @@ export declare class SettingsModule {
   constructor(http: unknown);
 
   /** GET api/settings/get-all-settings-for-current-logged-in-avatar */
-  getAllSettingsForCurrentLoggedInAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllSettingsForCurrentLoggedInAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/settings/holon-storage-policy */
-  getHolonStoragePolicy(args?: Record<string, any>): Promise<OASISResponse>;
+  getHolonStoragePolicy(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/settings/hyperdrive-settings */
-  getHyperDriveSettings(args?: Record<string, any>): Promise<OASISResponse>;
+  getHyperDriveSettings(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/settings/notification-preferences */
-  getNotificationPreferences(args?: Record<string, any>): Promise<OASISResponse>;
+  getNotificationPreferences(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/settings/omniverse-preferences */
-  getOmniversePreferences(args?: Record<string, any>): Promise<OASISResponse>;
+  getOmniversePreferences(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/settings/privacy-settings */
-  getPrivacySettings(args?: Record<string, any>): Promise<OASISResponse>;
+  getPrivacySettings(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/settings/subscription-settings */
-  getSubscriptionSettings(args?: Record<string, any>): Promise<OASISResponse>;
+  getSubscriptionSettings(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/settings/system-config */
-  getSystemConfig(args?: Record<string, any>): Promise<OASISResponse>;
+  getSystemConfig(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/settings/system-settings */
-  getSystemSettings(args?: Record<string, any>): Promise<OASISResponse>;
+  getSystemSettings(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/settings/version */
-  getVersion(args?: Record<string, any>): Promise<OASISResponse>;
+  getVersion(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/settings/holon-storage-policy */
-  resetHolonStoragePolicy(args?: Record<string, any>): Promise<OASISResponse>;
+  resetHolonStoragePolicy(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/settings/holon-storage-policy */
-  updateHolonStoragePolicy(args?: Record<string, any>): Promise<OASISResponse>;
+  updateHolonStoragePolicy(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/settings/hyperdrive-settings */
-  updateHyperDriveSettings(args?: Record<string, any>): Promise<OASISResponse>;
+  updateHyperDriveSettings(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/settings/notification-preferences */
-  updateNotificationPreferences(args?: Record<string, any>): Promise<OASISResponse>;
+  updateNotificationPreferences(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/settings/omniverse-preferences */
-  updateOmniversePreferences(args?: Record<string, any>): Promise<OASISResponse>;
+  updateOmniversePreferences(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/settings/privacy-settings */
-  updatePrivacySettings(args?: Record<string, any>): Promise<OASISResponse>;
+  updatePrivacySettings(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/settings/update-settings */
-  updateSettings(args?: Record<string, any>): Promise<OASISResponse>;
+  updateSettings(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/settings/subscription-settings */
-  updateSubscriptionSettings(args?: Record<string, any>): Promise<OASISResponse>;
+  updateSubscriptionSettings(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/settings/system-settings */
-  updateSystemSettings(args?: Record<string, any>): Promise<OASISResponse>;
+  updateSystemSettings(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

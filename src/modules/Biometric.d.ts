@@ -5,17 +5,17 @@ export declare class BiometricModule {
   constructor(http: unknown);
 
   /** GET api/biometric/status */
-  status(args?: Record<string, any>): Promise<OASISResponse>;
+  status(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/biometric/voice */
-  voiceDelete(args?: Record<string, any>): Promise<OASISResponse>;
+  voiceDelete(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/biometric/voice/enroll */
-  voiceEnroll(args?: Record<string, any>): Promise<OASISResponse>;
+  voiceEnroll(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/biometric/voice/verify */
-  voiceVerify(args?: Record<string, any>): Promise<OASISResponse>;
+  voiceVerify(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/biometric/voice/verify/{avatarId} */
-  voiceVerifyByAvatarId(args?: Record<string, any>): Promise<OASISResponse>;
+  voiceVerifyByAvatarId(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

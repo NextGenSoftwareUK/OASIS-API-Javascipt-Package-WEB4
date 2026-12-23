@@ -5,23 +5,23 @@ export declare class GiftsModule {
   constructor(http: unknown);
 
   /** GET api/gifts/history */
-  getGiftHistory(args?: Record<string, any>): Promise<OASISResponse>;
+  getGiftHistory(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/gifts/stats */
-  getGiftStats(args?: Record<string, any>): Promise<OASISResponse>;
+  getGiftStats(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/gifts/my-gifts */
-  getMyGifts(args?: Record<string, any>): Promise<OASISResponse>;
+  getMyGifts(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/gifts/my-gifts/summary */
-  getMyGiftSummary(args?: Record<string, any>): Promise<OASISResponse>;
+  getMyGiftSummary(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/gifts/open-gift/{giftId} */
-  openGift(args?: Record<string, any>): Promise<OASISResponse>;
+  openGift(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/gifts/receive-gift/{giftId} */
-  receiveGift(args?: Record<string, any>): Promise<OASISResponse>;
+  receiveGift(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/gifts/send-gift/{toAvatarId} */
-  sendGift(args?: Record<string, any>): Promise<OASISResponse>;
+  sendGift(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

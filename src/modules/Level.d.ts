@@ -5,8 +5,8 @@ export declare class LevelModule {
   constructor(http: unknown);
 
   /** GET api/level/calculate/{karma} */
-  calculateLevelFromKarma(args?: Record<string, any>): Promise<OASISResponse>;
+  calculateLevelFromKarma(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/level/lookup */
-  getLevelLookup(args?: Record<string, any>): Promise<OASISResponse>;
+  getLevelLookup(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

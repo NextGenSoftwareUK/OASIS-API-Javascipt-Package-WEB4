@@ -5,11 +5,11 @@ export declare class SearchModule {
   constructor(http: unknown);
 
   /** GET api/search/{searchParams} */
-  get(args?: Record<string, any>): Promise<OASISResponse>;
+  get(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/search/{searchParams}/{providerType}/{setGlobally} */
-  getRootBySearchParamsProviderType(args?: Record<string, any>): Promise<OASISResponse>;
+  getRootBySearchParamsProviderType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/search/ */
-  search(args?: Record<string, any>): Promise<OASISResponse>;
+  search(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

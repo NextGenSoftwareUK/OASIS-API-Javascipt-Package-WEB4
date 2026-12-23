@@ -5,83 +5,83 @@ export declare class KarmaModule {
   constructor(http: unknown);
 
   /** POST api/karma/add-karma-to-avatar/{avatarId} */
-  addKarmaToAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  addKarmaToAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/karma/add-karma-to-avatar/{avatarId}/{providerType}/{setGlobally} */
-  addKarmaToAvatarByAvatarIdProviderType(args?: Record<string, any>): Promise<OASISResponse>;
+  addKarmaToAvatarByAvatarIdProviderType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/activity */
-  getActivityFeed(args?: Record<string, any>): Promise<OASISResponse>;
+  getActivityFeed(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/get-karma-akashic-records-for-avatar/{avatarId} */
-  getKarmaAkashicRecordsForAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  getKarmaAkashicRecordsForAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/get-karma-akashic-records-for-avatar/{avatarId}/{providerType}/{setGlobally} */
-  getKarmaAkashicRecordsForAvatarByAvatarIdProviderType(args?: Record<string, any>): Promise<OASISResponse>;
+  getKarmaAkashicRecordsForAvatarByAvatarIdProviderType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/get-karma-for-avatar/{avatarId} */
-  getKarmaForAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  getKarmaForAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/get-karma-for-avatar/{avatarId}/{providerType}/{setGlobally} */
-  getKarmaForAvatarByAvatarIdProviderType(args?: Record<string, any>): Promise<OASISResponse>;
+  getKarmaForAvatarByAvatarIdProviderType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/get-karma-history/{avatarId} */
-  getKarmaHistory(args?: Record<string, any>): Promise<OASISResponse>;
+  getKarmaHistory(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/get-karma-history/{avatarId}/{providerType}/{setGlobally} */
-  getKarmaHistoryByAvatarIdProviderType(args?: Record<string, any>): Promise<OASISResponse>;
+  getKarmaHistoryByAvatarIdProviderType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/get-karma-stats/{avatarId} */
-  getKarmaStats(args?: Record<string, any>): Promise<OASISResponse>;
+  getKarmaStats(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/get-karma-stats/{avatarId}/{providerType}/{setGlobally} */
-  getKarmaStatsByAvatarIdProviderType(args?: Record<string, any>): Promise<OASISResponse>;
+  getKarmaStatsByAvatarIdProviderType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/get-level-thresholds */
-  getLevelThresholds(args?: Record<string, any>): Promise<OASISResponse>;
+  getLevelThresholds(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/get-negative-karma-weighting/{karmaType} */
-  getNegativeKarmaWeighting(args?: Record<string, any>): Promise<OASISResponse>;
+  getNegativeKarmaWeighting(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/get-negative-karma-weighting/{karmaType}/{providerType}/{setGlobally} */
-  getNegativeKarmaWeightingByKarmaTypeProviderType(args?: Record<string, any>): Promise<OASISResponse>;
+  getNegativeKarmaWeightingByKarmaTypeProviderType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/get-positive-karma-weighting/{karmaType} */
-  getPositiveKarmaWeighting(args?: Record<string, any>): Promise<OASISResponse>;
+  getPositiveKarmaWeighting(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/get-positive-karma-weighting/{karmaType}/{providerType}/{setGlobally} */
-  getPositiveKarmaWeightingByKarmaTypeProviderType(args?: Record<string, any>): Promise<OASISResponse>;
+  getPositiveKarmaWeightingByKarmaTypeProviderType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/karma/weightings */
-  getWeightings(args?: Record<string, any>): Promise<OASISResponse>;
+  getWeightings(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/karma/remove-karma-from-avatar/{avatarId} */
-  removeKarmaFromAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  removeKarmaFromAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/karma/remove-karma-from-avatar/{avatarId}/{providerType}/{setGlobally} */
-  removeKarmaFromAvatarByAvatarIdProviderType(args?: Record<string, any>): Promise<OASISResponse>;
+  removeKarmaFromAvatarByAvatarIdProviderType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/karma/set-negative-karma-weighting/{karmaType}/{weighting} */
-  setNegativeKarmaWeighting(args?: Record<string, any>): Promise<OASISResponse>;
+  setNegativeKarmaWeighting(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/karma/set-negative-karma-weighting/{karmaType}/{weighting}/{providerType}/{setGlobally} */
-  setNegativeKarmaWeightingByKarmaTypeWeighting(args?: Record<string, any>): Promise<OASISResponse>;
+  setNegativeKarmaWeightingByKarmaTypeWeighting(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/karma/set-positive-karma-weighting/{karmaType}/{weighting} */
-  setPositiveKarmaWeighting(args?: Record<string, any>): Promise<OASISResponse>;
+  setPositiveKarmaWeighting(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/karma/set-positive-karma-weighting/{karmaType}/{weighting}/{providerType}/{setGlobally} */
-  setPositiveKarmaWeightingByKarmaTypeWeighting(args?: Record<string, any>): Promise<OASISResponse>;
+  setPositiveKarmaWeightingByKarmaTypeWeighting(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/karma/vote-for-negative-karma-weighting/{karmaType}/{weighting} */
-  voteForNegativeKarmaWeighting(args?: Record<string, any>): Promise<OASISResponse>;
+  voteForNegativeKarmaWeighting(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/karma/vote-for-negative-karma-weighting/{karmaType}/{weighting}/{providerType}/{setGlobally} */
-  voteForNegativeKarmaWeightingByKarmaTypeWeighting(args?: Record<string, any>): Promise<OASISResponse>;
+  voteForNegativeKarmaWeightingByKarmaTypeWeighting(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/karma/vote-for-positive-karma-weighting/{karmaType}/{weighting} */
-  voteForPositiveKarmaWeighting(args?: Record<string, any>): Promise<OASISResponse>;
+  voteForPositiveKarmaWeighting(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/karma/vote-for-positive-karma-weighting/{karmaType}/{weighting}/{providerType}/{setGlobally} */
-  voteForPositiveKarmaWeightingByKarmaTypeWeighting(args?: Record<string, any>): Promise<OASISResponse>;
+  voteForPositiveKarmaWeightingByKarmaTypeWeighting(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }
