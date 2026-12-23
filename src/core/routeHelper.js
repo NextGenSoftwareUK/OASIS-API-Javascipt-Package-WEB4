@@ -57,9 +57,10 @@ function resolveRoute(routeTemplate, args = {}) {
  * @param {string} route route template relative to routePrefix, e.g. "get-by-id/{id}"
  * @param {string} [bodyParam] declared controller body parameter; remaining args become query fields
  */
-function makeOperation(http, routePrefix, verb, route, bodyParam, queryNames) {
+function makeOperation(http, routePrefix, verb, route, bodyParam, queryNames, bodyIsArray) {
   return async function operation(args = {}) {
-    const { path, rest } = resolveRoute(route, args);
+    // A list-bodied operation also takes the list on its own.
+    const { path, rest } = resolveRoute(route, bodyIsArray && Array.isArray(args) ? { items: args } : args);
     const fullPath = path ? `${routePrefix}/${path}` : routePrefix;
     const hasBody = Object.keys(rest).length > 0;
 
@@ -77,8 +78,15 @@ function makeOperation(http, routePrefix, verb, route, bodyParam, queryNames) {
       const body = { ...rest };
       const query = {};
       for (const name of queryNames) {
-        if (body[name] !== undefined) query[name] = body[name];
-        delete body[name];
+        const key = Object.keys(body).find((k) => k.toLowerCase() === name.toLowerCase());
+        if (key === undefined) continue;
+        if (body[key] !== undefined) query[name] = body[key];
+        delete body[key];
+      }
+      if (bodyIsArray) {
+        const list = Object.values(body).find(Array.isArray);
+        if (!list) throw new Error(`${verb} ${fullPath} needs a list.`);
+        return http.request(verb, fullPath, { body: list, query: Object.keys(query).length ? query : undefined });
       }
       return http.request(verb, fullPath, {
         body: Object.keys(body).length ? body : undefined,

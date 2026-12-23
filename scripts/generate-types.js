@@ -20,7 +20,7 @@ function toCamel(name) {
 }
 
 function parseOps(src) {
-  const opPattern = /this\.(\w+) = makeOperation\(http, "([^"]*)", "([A-Z]+)", "([^"]*)"(?:, undefined, \[[^\]]*\])?\);/g;
+  const opPattern = /this\.(\w+) = makeOperation\(http, "([^"]*)", "([A-Z]+)", "([^"]*)"(?:, undefined, \[[^\]]*\](?:, true)?)?\);/g;
   const ops = [];
   let m;
   while ((m = opPattern.exec(src))) {

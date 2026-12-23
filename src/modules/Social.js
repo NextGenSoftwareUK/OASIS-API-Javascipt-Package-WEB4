@@ -20,9 +20,9 @@ class SocialModule {
     // GET api/social/social-feed
     this.getSocialFeed = makeOperation(http, "api/social", "GET", "social-feed");
     // POST api/social/register-social-provider
-    this.registerSocialProvider = makeOperation(http, "api/social", "POST", "register-social-provider");
+    this.registerSocialProvider = makeOperation(http, "api/social", "POST", "register-social-provider", undefined, ["providerName","accessToken"]);
     // POST api/social/share-holon
-    this.shareHolon = makeOperation(http, "api/social", "POST", "share-holon");
+    this.shareHolon = makeOperation(http, "api/social", "POST", "share-holon", undefined, ["holonId","message"], true);
   }
 }
 

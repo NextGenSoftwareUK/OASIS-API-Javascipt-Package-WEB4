@@ -23,6 +23,22 @@ function controllerToModuleName(filename) {
   return filename.replace(/Controller\.cs$/, '');
 }
 
+/** A controller parameter the server reads as a bare JSON list. */
+const LIST_BODY = /^(?:List|IList|IEnumerable|ICollection)<|^(?!byte\[)\w+\[\]$/;
+
+/** The trailing makeOperation arguments saying where the server reads each argument from. */
+function bindingArgs(op) {
+  if (op.bodyParam) return `, ${JSON.stringify(op.bodyParam)}`;
+  if (op.verb.toUpperCase() === 'GET') return '';
+  // A curated list wins; otherwise what the extractor saw outside the route and the body.
+  const query = op.query || (op.queryParams || [])
+    .filter((p) => p.type !== 'CancellationToken')
+    .map((p) => p.name);
+  const list = LIST_BODY.test(op.requestType || '');
+  if (list) return `, undefined, ${JSON.stringify(query)}, true`;
+  return query.length ? `, undefined, ${JSON.stringify(query)}` : '';
+}
+
 const manifest = [];
 
 for (const [filename, info] of Object.entries(endpoints)) {
@@ -39,7 +55,7 @@ for (const [filename, info] of Object.entries(endpoints)) {
     const routeLiteral = JSON.stringify(op.route || '');
     return `    // ${op.verb} ${routePrefix}/${op.route}\n    this.${jsName} = makeOperation(http, ${JSON.stringify(
       routePrefix
-    )}, ${JSON.stringify(op.verb.toUpperCase())}, ${routeLiteral}${op.bodyParam ? `, ${JSON.stringify(op.bodyParam)}` : op.query && op.verb.toUpperCase() !== 'GET' ? `, undefined, ${JSON.stringify(op.query)}` : ''});`;
+    )}, ${JSON.stringify(op.verb.toUpperCase())}, ${routeLiteral}${bindingArgs(op)});`;
   });
 
   const source = `'use strict';

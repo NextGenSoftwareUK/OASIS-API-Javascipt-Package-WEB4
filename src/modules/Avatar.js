@@ -184,7 +184,7 @@ class AvatarModule {
     // POST api/avatar/{avatarId}/sessions/logout-all
     this.logoutAllAvatarSessions = makeOperation(http, "api/avatar", "POST", "{avatarId}/sessions/logout-all");
     // POST api/avatar/{avatarId}/sessions/logout
-    this.logoutAvatarSessions = makeOperation(http, "api/avatar", "POST", "{avatarId}/sessions/logout");
+    this.logoutAvatarSessions = makeOperation(http, "api/avatar", "POST", "{avatarId}/sessions/logout", undefined, [], true);
     // POST api/avatar/refresh-token
     this.refreshToken = makeOperation(http, "api/avatar", "POST", "refresh-token");
     // POST api/avatar/refresh-token/{providerType}/{setGlobally}
@@ -230,7 +230,7 @@ class AvatarModule {
     // POST api/avatar/set-active-quest
     this.setActiveQuest = makeOperation(http, "api/avatar", "POST", "set-active-quest");
     // POST api/avatar/sharing/{target}
-    this.setSharing = makeOperation(http, "api/avatar", "POST", "sharing/{target}");
+    this.setSharing = makeOperation(http, "api/avatar", "POST", "sharing/{target}", undefined, ["avatarId"]);
     // GET api/avatar/mfa/status
     this.status = makeOperation(http, "api/avatar", "GET", "mfa/status");
     // POST api/avatar/update-by-id/{id}
