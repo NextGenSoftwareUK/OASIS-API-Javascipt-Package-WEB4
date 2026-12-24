@@ -153,6 +153,15 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `verifyEmailWithProvider` | GET | `api/avatar/verify-email/{providerType}/{setGlobally}` | `providerType`, `setGlobally` |
 | `versionPurge` | POST | `api/avatar/version-purge` | – |
 
+## Finding people
+
+The `getAllAvatarNames*` methods list every avatar and are for Wizards only. Everyone else uses `searchDirectory`:
+
+```js
+const found = await oasis.avatar.searchDirectory({ query: 'dav', page: 1 });
+// found.result: up to 20 of { id, username, name, picture }; picture is null unless its owner shares it
+```
+
 ## Example
 
 ```js

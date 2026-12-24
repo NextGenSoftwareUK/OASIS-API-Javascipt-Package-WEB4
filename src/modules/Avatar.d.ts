@@ -106,16 +106,16 @@ export declare class AvatarModule {
   /** GET api/avatar/get-all-avatar-details/{providerType}/{setGlobally} */
   getAllAvatarDetailsByProviderTypeSetGlobally(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** GET api/avatar/get-all-avatar-names/{includeUsernames}/{includeIds} */
+  /** GET api/avatar/get-all-avatar-names/{includeUsernames}/{includeIds} - Wizards only; use searchDirectory to find people. */
   getAllAvatarNames(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** GET api/avatar/get-all-avatar-names/{includeUsernames}/{includeIds}/{providerType}/{setGlobally} */
+  /** GET api/avatar/get-all-avatar-names/{includeUsernames}/{includeIds}/{providerType}/{setGlobally} - Wizards only; use searchDirectory to find people. */
   getAllAvatarNamesByIncludeUsernamesIncludeIds(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** GET api/avatar/get-all-avatar-names-grouped-by-name/{includeUsernames}/{includeIds} */
+  /** GET api/avatar/get-all-avatar-names-grouped-by-name/{includeUsernames}/{includeIds} - Wizards only; use searchDirectory to find people. */
   getAllAvatarNamesGroupedByName(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** GET api/avatar/get-all-avatar-names-grouped-by-name/{includeUsernames}/{includeIds}/{providerType}/{setGlobally} */
+  /** GET api/avatar/get-all-avatar-names-grouped-by-name/{includeUsernames}/{includeIds}/{providerType}/{setGlobally} - Wizards only; use searchDirectory to find people. */
   getAllAvatarNamesGroupedByNameByIncludeUsernamesIncludeIds(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** GET api/avatar/get-all-avatars/{providerType}/{setGlobally} */
@@ -316,7 +316,7 @@ export declare class AvatarModule {
   /** POST api/avatar/search/{providerType}/{setGlobally} */
   searchByProviderTypeSetGlobally(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** GET api/avatar/search-directory */
+  /** GET api/avatar/search-directory - any signed-in avatar. args: { query (2-80 chars), page? }. Returns pages of 20 {id, username, name, picture}. */
   searchDirectory(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/avatar/inventory/send-to-avatar */
