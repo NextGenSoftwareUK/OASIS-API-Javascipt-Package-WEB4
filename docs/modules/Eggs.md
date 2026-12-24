@@ -2,7 +2,7 @@
 
 Source controller: [`EggsController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/EggsController.cs)
 Route prefix: `api/eggs`
-6 operation(s).
+10 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -19,12 +19,16 @@ other fields become query parameters. See [body binding](../body-binding.md).
 
 | Method | HTTP | Route | Route params |
 | --- | --- | --- | --- |
+| `arena` | POST | `api/pets/arena` | – |
+| `care` | POST | `api/pets/care` | – |
+| `cleanup` | POST | `api/eggs/cleanup/{visitId:guid}` | `visitId` |
 | `discoverEgg` | POST | `api/eggs/discover` | – |
 | `getAllEggs` | GET | `api/eggs/get-all-eggs` | – |
 | `getCurrentEggQuestLeaderBoard` | GET | `api/eggs/get-current-egg-quest-leader-board` | – |
 | `getCurrentEggQuests` | GET | `api/eggs/get-current-egg-quests` | – |
 | `getMyEggs` | GET | `api/eggs/my-eggs` | – |
 | `hatchEgg` | POST | `api/eggs/hatch/{eggId}` | `eggId` |
+| `incubate` | POST | `api/eggs/incubate/{eggId:guid}` | `eggId` |
 
 ## Example
 
@@ -32,7 +36,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 const oasis = new OASISClient({ baseUrl: '...' });
 oasis.setToken(jwtToken); // or: await oasis.auth.login({ username, password })
 
-const { isError, message, result } = await oasis.eggs.discoverEgg({
+const { isError, message, result } = await oasis.eggs.arena({
     /* ...other fields per the request body */
   });
 if (isError) throw new Error(message);

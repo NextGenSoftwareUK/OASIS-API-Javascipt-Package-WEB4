@@ -2,7 +2,7 @@
 
 Source controller: [`PlacesController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/PlacesController.cs)
 Route prefix: `api/places`
-4 operation(s).
+5 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -16,6 +16,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 
 | Method | HTTP | Route | Route params |
 | --- | --- | --- | --- |
+| `crossTime` | POST | `api/places/cross-time` | – |
 | `nearby` | GET | `api/places/nearby` | – |
 | `observe` | POST | `api/places/observe` | – |
 | `presence` | GET | `api/places/presence` | – |
@@ -27,7 +28,9 @@ other fields become query parameters. See [body binding](../body-binding.md).
 const oasis = new OASISClient({ baseUrl: '...' });
 oasis.setToken(jwtToken); // or: await oasis.auth.login({ username, password })
 
-const { isError, message, result } = await oasis.places.nearby({});
+const { isError, message, result } = await oasis.places.crossTime({
+    /* ...other fields per the request body */
+  });
 if (isError) throw new Error(message);
 console.log(result);
 ```

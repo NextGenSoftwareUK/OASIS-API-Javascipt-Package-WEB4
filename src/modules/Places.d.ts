@@ -4,6 +4,9 @@ import type { OASISResponse } from '../core/types';
 export declare class PlacesModule {
   constructor(http: unknown);
 
+  /** POST api/places/cross-time */
+  crossTime(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** GET api/places/nearby */
   nearby(args?: Record<string, any>): Promise<OASISResponse>;
 
