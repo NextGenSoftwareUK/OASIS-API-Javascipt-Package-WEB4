@@ -158,9 +158,12 @@ class HttpClient {
     const opId = verb === 'GET' ? (operationId || idempotencyKey || newOperationId())
       : operationIdFor(operationId || idempotencyKey, body);
     const used = token || (auth ? this.tokenStore?.getToken() : null);
+    const owner = this.tokenStore?.getSession?.()?.avatarId;
     const first = await this._send(verb, path, options, used, opId);
     if (first.statusCode !== 401 || token || !used || SIGN_IN_ROUTES.test(path)) return first;
     if (!(await this._renew(used))) return first;
+    // Someone else signed in meanwhile: this call was the first avatar's and is not repeated as theirs.
+    if (this.tokenStore.getSession()?.avatarId !== owner) return first;
     // The same operation id: a write the server did apply is not applied again.
     return this._send(verb, path, options, this.tokenStore.getToken(), opId);
   }

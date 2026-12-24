@@ -89,3 +89,34 @@ test('a renewal that lands after sign-out does not sign back in', async () => {
   assert.strictEqual(await http.renew('old'), false);
   assert.strictEqual(tokenStore.getSession(), null);
 });
+
+const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+test('a slow sign-out does not clear the sign-in made after it', async () => {
+  const { OASISClient } = require('..');
+  let release;
+  const client = new OASISClient({ baseUrl: 'https://api.test', persistSession: false,
+    fetchImpl: () => new Promise((resolve) => { release = () => resolve(reply(200, { result: true })); }) });
+  client.tokenStore.setSession({ avatarId: 'a', jwtToken: 'one', refreshToken: 'r1' });
+  const signedOut = client.auth.logout();
+  client.tokenStore.setSession({ avatarId: 'a', jwtToken: 'two', refreshToken: 'r2' });
+  release();
+  await signedOut;
+  assert.strictEqual(client.tokenStore.getToken(), 'two');
+});
+
+test('a call is not repeated as an avatar that signed in meanwhile', async () => {
+  const { HttpClient } = require('../src/core/httpClient');
+  const { TokenStore } = require('../src/core/tokenStore');
+  const tokenStore = new TokenStore({ persist: false });
+  tokenStore.setSession({ avatarId: 'first', jwtToken: 'one', refreshToken: 'r1' });
+  let calls = 0;
+  const http = new HttpClient({ baseUrl: 'https://api.test', tokenStore, fetchImpl: async () => {
+    calls++;
+    tokenStore.setSession({ avatarId: 'second', jwtToken: 'two', refreshToken: 'r2' });
+    return reply(401, {});
+  } });
+  const result = await http.request('POST', 'api/data/save-holon', { body: {} });
+  assert.strictEqual(result.statusCode, 401);
+  assert.strictEqual(calls, 1);
+});
