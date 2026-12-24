@@ -5,35 +5,35 @@ export declare class HoloNETSandboxModule {
   constructor(http: unknown);
 
   /** POST api/sandbox/holonet/compare */
-  compare(args?: Record<string, any>): Promise<OASISResponse>;
+  compare(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/sandbox/holonet/data/{key} */
-  deleteData(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteData(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/sandbox/holonet/board */
-  getBoard(args?: Record<string, any>): Promise<OASISResponse>;
+  getBoard(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/sandbox/holonet/data */
-  getData(args?: Record<string, any>): Promise<OASISResponse>;
+  getData(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/sandbox/holonet/hypernet/{id} */
-  getHyperNET(args?: Record<string, any>): Promise<OASISResponse>;
+  getHyperNET(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/sandbox/holonet/status */
-  getStatus(args?: Record<string, any>): Promise<OASISResponse>;
+  getStatus(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/sandbox/holonet/board */
-  postToBoard(args?: Record<string, any>): Promise<OASISResponse>;
+  postToBoard(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/sandbox/holonet/demos/{name} */
-  runDemo(args?: Record<string, any>): Promise<OASISResponse>;
+  runDemo(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/sandbox/holonet/records */
-  saveAndReadRecord(args?: Record<string, any>): Promise<OASISResponse>;
+  saveAndReadRecord(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/sandbox/holonet/data/{key} */
-  saveData(args?: Record<string, any>): Promise<OASISResponse>;
+  saveData(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/sandbox/holonet/hypernet */
-  startHyperNET(args?: Record<string, any>): Promise<OASISResponse>;
+  startHyperNET(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

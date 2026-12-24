@@ -5,23 +5,23 @@ export declare class SandboxModule {
   constructor(http: unknown);
 
   /** POST api/sandbox/providers/{providerType}/online */
-  bringOnline(args?: Record<string, any>): Promise<OASISResponse>;
+  bringOnline(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/sandbox/session */
-  deleteSession(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteSession(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/sandbox/faults */
-  getFaults(args?: Record<string, any>): Promise<OASISResponse>;
+  getFaults(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/sandbox/refusals */
-  getRefusals(args?: Record<string, any>): Promise<OASISResponse>;
+  getRefusals(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/sandbox/native-demo */
-  seedNativeDemo(args?: Record<string, any>): Promise<OASISResponse>;
+  seedNativeDemo(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/sandbox/session */
-  startSession(args?: Record<string, any>): Promise<OASISResponse>;
+  startSession(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/sandbox/providers/{providerType}/offline */
-  takeOffline(args?: Record<string, any>): Promise<OASISResponse>;
+  takeOffline(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

@@ -10,6 +10,7 @@ name: publish
 on:
   push:
     branches: [main, master]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -28,6 +29,7 @@ jobs:
       - run: npm test
       - name: Is this version already on npm?
         id: check
+        if: github.event_name != 'pull_request'
         run: |
           NAME=$(node -p "require('./package.json').name")
           VERSION=$(node -p "require('./package.json').version")

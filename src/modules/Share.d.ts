@@ -5,26 +5,26 @@ export declare class ShareModule {
   constructor(http: unknown);
 
   /** POST api/share/backfill-share-index */
-  backfillShareIndex(args?: Record<string, any>): Promise<OASISResponse>;
+  backfillShareIndex(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/share/groups */
-  createGroup(args?: Record<string, any>): Promise<OASISResponse>;
+  createGroup(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/share/permissions/{holonId:guid} */
-  getPermissions(args?: Record<string, any>): Promise<OASISResponse>;
+  getPermissions(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/share/share-holon/{holonId}/many/{avatarIds} */
-  getShareHolonManyByHolonIdAvatarIds(args?: Record<string, any>): Promise<OASISResponse>;
+  getShareHolonManyByHolonIdAvatarIds(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/share/groups/{groupId:guid}/members */
-  setGroupMembers(args?: Record<string, any>): Promise<OASISResponse>;
+  setGroupMembers(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/share/permissions/{holonId:guid} */
-  setPermissions(args?: Record<string, any>): Promise<OASISResponse>;
+  setPermissions(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/share/shared-with-me */
-  sharedWithMe(args?: Record<string, any>): Promise<OASISResponse>;
+  sharedWithMe(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/share/share-holon/{holonId:guid}/{avatarId:guid} */
-  shareHolon(args?: Record<string, any>): Promise<OASISResponse>;
+  shareHolon(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

@@ -28,7 +28,7 @@ class HolochainModule {
     // GET api/holochain/get-holochain-agent-private-keys-for-avatar
     this.getHolochainAgentPrivateKeysForAvatar = makeOperation(http, "api/holochain", "GET", "get-holochain-agent-private-keys-for-avatar");
     // POST api/holochain/{avatarId}/{holochainAgentId}
-    this.linkHolochainAgentIdToAvatar = makeOperation(http, "api/holochain", "POST", "{avatarId}/{holochainAgentId}");
+    this.linkHolochainAgentIdToAvatar = makeOperation(http, "api/holochain", "POST", "{avatarId}/{holochainAgentId}", undefined, ["walletId","providerToLoadSaveAvatarTo"]);
   }
 }
 

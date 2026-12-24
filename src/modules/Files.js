@@ -28,7 +28,7 @@ class FilesModule {
     // PUT api/files/update-file-metadata/{fileId}
     this.updateFileMetadata = makeOperation(http, "api/files", "PUT", "update-file-metadata/{fileId}");
     // POST api/files/upload-file
-    this.uploadFile = makeOperation(http, "api/files", "POST", "upload-file");
+    this.uploadFile = makeOperation(http, "api/files", "POST", "upload-file", undefined, ["fileName","contentType","metadata"]);
   }
 }
 

@@ -32,7 +32,7 @@ class EOSIOModule {
     // GET api/eosio/get-eosio-account-private-key-for-avatar
     this.getTelosAccountPrivateKeyForAvatar = makeOperation(http, "api/eosio", "GET", "get-eosio-account-private-key-for-avatar");
     // POST api/eosio/{avatarId}/{eosioAccountName}
-    this.linkEOSIOAccountToAvatar = makeOperation(http, "api/eosio", "POST", "{avatarId}/{eosioAccountName}");
+    this.linkEOSIOAccountToAvatar = makeOperation(http, "api/eosio", "POST", "{avatarId}/{eosioAccountName}", undefined, ["walletId","walletAddress"]);
   }
 }
 

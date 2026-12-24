@@ -5,59 +5,59 @@ export declare class OLandModule {
   constructor(http: unknown);
 
   /** DELETE api/oLand/quotes/{orderId} */
-  cancelQuote(args?: Record<string, any>): Promise<OASISResponse>;
+  cancelQuote(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/oLand/orders/{orderId}/checkout */
-  checkout(args?: Record<string, any>): Promise<OASISResponse>;
+  checkout(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/oLand/checkout-return */
-  checkoutReturn(args?: Record<string, any>): Promise<OASISResponse>;
+  checkoutReturn(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/oLand/orders/{orderId}/confirm-payment */
-  confirmPayment(args?: Record<string, any>): Promise<OASISResponse>;
+  confirmPayment(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/oLand/delete-oland/{olandId} */
-  deleteOlandAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteOlandAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/oLand/orders/{orderId}/fulfil */
-  fulfil(args?: Record<string, any>): Promise<OASISResponse>;
+  fulfil(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/oLand/get-oland-price */
-  getOlandPrice(args?: Record<string, any>): Promise<OASISResponse>;
+  getOlandPrice(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/oLand/load-all-olands */
-  loadAllOlands(args?: Record<string, any>): Promise<OASISResponse>;
+  loadAllOlands(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/oLand/load-oland/{olandId} */
-  loadOlandAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  loadOlandAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/oLand/nft-metadata/{orderId} */
-  nftMetadata(args?: Record<string, any>): Promise<OASISResponse>;
+  nftMetadata(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/oLand/webhooks/stripe */
-  oLandStripeWebhook(args?: Record<string, any>): Promise<OASISResponse>;
+  oLandStripeWebhook(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/oLand/orders */
-  orderHistory(args?: Record<string, any>): Promise<OASISResponse>;
+  orderHistory(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/oLand/orders/{orderId} */
-  orderStatus(args?: Record<string, any>): Promise<OASISResponse>;
+  orderStatus(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/oLand/parcel-grid */
-  parcelGrid(args?: Record<string, any>): Promise<OASISResponse>;
+  parcelGrid(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/oLand/purchase-oland */
-  purchaseOland(args?: Record<string, any>): Promise<OASISResponse>;
+  purchaseOland(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/oLand/purchase-options */
-  purchaseOptions(args?: Record<string, any>): Promise<OASISResponse>;
+  purchaseOptions(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/oLand/quotes */
-  quote(args?: Record<string, any>): Promise<OASISResponse>;
+  quote(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/oLand/save-oland */
-  saveOlandAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  saveOlandAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/oLand/update-oland */
-  updateOlandAsync(args?: Record<string, any>): Promise<OASISResponse>;
+  updateOlandAsync(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

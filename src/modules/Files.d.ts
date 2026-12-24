@@ -5,23 +5,23 @@ export declare class FilesModule {
   constructor(http: unknown);
 
   /** DELETE api/files/delete-file/{fileId} */
-  deleteFile(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteFile(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/files/download-file/{fileId} */
-  downloadFile(args?: Record<string, any>): Promise<OASISResponse>;
+  downloadFile(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/files/get-all-files-stored-for-current-logged-in-avatar */
-  getAllFilesStoredForCurrentLoggedInAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllFilesStoredForCurrentLoggedInAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/files/get-file-count-for-current-logged-in-avatar */
-  getFileCountForCurrentLoggedInAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  getFileCountForCurrentLoggedInAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/files/file-metadata/{fileId} */
-  getFileMetadata(args?: Record<string, any>): Promise<OASISResponse>;
+  getFileMetadata(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/files/update-file-metadata/{fileId} */
-  updateFileMetadata(args?: Record<string, any>): Promise<OASISResponse>;
+  updateFileMetadata(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/files/upload-file */
-  uploadFile(args?: Record<string, any>): Promise<OASISResponse>;
+  uploadFile(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

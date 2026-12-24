@@ -20,11 +20,11 @@ class WalletModule {
     // POST api/wallet/create-token
     this.createToken = makeOperation(http, "api/wallet", "POST", "create-token");
     // POST api/wallet/avatar/email/{email}/create-wallet
-    this.createWalletForAvatarByEmailAsync = makeOperation(http, "api/wallet", "POST", "avatar/email/{email}/create-wallet");
+    this.createWalletForAvatarByEmailAsync = makeOperation(http, "api/wallet", "POST", "avatar/email/{email}/create-wallet", undefined, ["providerTypeToLoadSave"]);
     // POST api/wallet/avatar/{avatarId}/create-wallet
-    this.createWalletForAvatarByIdAsync = makeOperation(http, "api/wallet", "POST", "avatar/{avatarId}/create-wallet");
+    this.createWalletForAvatarByIdAsync = makeOperation(http, "api/wallet", "POST", "avatar/{avatarId}/create-wallet", undefined, ["providerTypeToLoadSave"]);
     // POST api/wallet/avatar/username/{username}/create-wallet
-    this.createWalletForAvatarByUsernameAsync = makeOperation(http, "api/wallet", "POST", "avatar/username/{username}/create-wallet");
+    this.createWalletForAvatarByUsernameAsync = makeOperation(http, "api/wallet", "POST", "avatar/username/{username}/create-wallet", undefined, ["providerTypeToLoadSave"]);
     // GET api/wallet/avatar/email/{email}/default-wallet
     this.getAvatarDefaultWalletByEmailAsync = makeOperation(http, "api/wallet", "GET", "avatar/email/{email}/default-wallet");
     // GET api/wallet/avatar/{id}/default-wallet
@@ -46,17 +46,17 @@ class WalletModule {
     // GET api/wallet/avatar/{avatarId}/wallets/chain/{chain}
     this.getWalletsByChainAsync = makeOperation(http, "api/wallet", "GET", "avatar/{avatarId}/wallets/chain/{chain}");
     // POST api/wallet/avatar/email/{email}/import/private-key
-    this.importWalletUsingPrivateKeyByEmail = makeOperation(http, "api/wallet", "POST", "avatar/email/{email}/import/private-key");
+    this.importWalletUsingPrivateKeyByEmail = makeOperation(http, "api/wallet", "POST", "avatar/email/{email}/import/private-key", undefined, ["key","providerToImportTo"]);
     // POST api/wallet/avatar/{avatarId}/import/private-key
-    this.importWalletUsingPrivateKeyById = makeOperation(http, "api/wallet", "POST", "avatar/{avatarId}/import/private-key");
+    this.importWalletUsingPrivateKeyById = makeOperation(http, "api/wallet", "POST", "avatar/{avatarId}/import/private-key", undefined, ["key","providerToImportTo"]);
     // POST api/wallet/avatar/username/{username}/import/private-key
-    this.importWalletUsingPrivateKeyByUsername = makeOperation(http, "api/wallet", "POST", "avatar/username/{username}/import/private-key");
+    this.importWalletUsingPrivateKeyByUsername = makeOperation(http, "api/wallet", "POST", "avatar/username/{username}/import/private-key", undefined, ["key","providerToImportTo"]);
     // POST api/wallet/avatar/email/{email}/import/public-key
-    this.importWalletUsingPublicKeyByEmail = makeOperation(http, "api/wallet", "POST", "avatar/email/{email}/import/public-key");
+    this.importWalletUsingPublicKeyByEmail = makeOperation(http, "api/wallet", "POST", "avatar/email/{email}/import/public-key", undefined, ["key","walletAddress","providerToImportTo"]);
     // POST api/wallet/avatar/{avatarId}/import/public-key
-    this.importWalletUsingPublicKeyById = makeOperation(http, "api/wallet", "POST", "avatar/{avatarId}/import/public-key");
+    this.importWalletUsingPublicKeyById = makeOperation(http, "api/wallet", "POST", "avatar/{avatarId}/import/public-key", undefined, ["key","walletAddress","providerToImportTo"]);
     // POST api/wallet/avatar/username/{username}/import/public-key
-    this.importWalletUsingPublicKeyByUsername = makeOperation(http, "api/wallet", "POST", "avatar/username/{username}/import/public-key");
+    this.importWalletUsingPublicKeyByUsername = makeOperation(http, "api/wallet", "POST", "avatar/username/{username}/import/public-key", undefined, ["key","walletAddress","providerToImportTo"]);
     // POST api/wallet/avatar/email/{email}/import/secret-phrase
     this.importWalletUsingSecretPhraseByEmail = makeOperation(http, "api/wallet", "POST", "avatar/email/{email}/import/secret-phrase");
     // POST api/wallet/avatar/{avatarId}/import/secret-phrase
@@ -74,29 +74,29 @@ class WalletModule {
     // POST api/wallet/lock-token
     this.lockToken = makeOperation(http, "api/wallet", "POST", "lock-token");
     // POST api/wallet/avatar/email/{email}/wallets
-    this.saveProviderWalletsForAvatarByEmailAsync = makeOperation(http, "api/wallet", "POST", "avatar/email/{email}/wallets");
+    this.saveProviderWalletsForAvatarByEmailAsync = makeOperation(http, "api/wallet", "POST", "avatar/email/{email}/wallets", undefined, ["providerType"]);
     // POST api/wallet/avatar/{id}/wallets
-    this.saveProviderWalletsForAvatarByIdAsync = makeOperation(http, "api/wallet", "POST", "avatar/{id}/wallets");
+    this.saveProviderWalletsForAvatarByIdAsync = makeOperation(http, "api/wallet", "POST", "avatar/{id}/wallets", undefined, ["providerType"]);
     // POST api/wallet/avatar/username/{username}/wallets
-    this.saveProviderWalletsForAvatarByUsernameAsync = makeOperation(http, "api/wallet", "POST", "avatar/username/{username}/wallets");
+    this.saveProviderWalletsForAvatarByUsernameAsync = makeOperation(http, "api/wallet", "POST", "avatar/username/{username}/wallets", undefined, ["providerType"]);
     // POST api/wallet/send-token
     this.sendTokenAsync = makeOperation(http, "api/wallet", "POST", "send-token");
     // POST api/wallet/avatar/email/{email}/default-wallet/{walletId}
-    this.setAvatarDefaultWalletByEmailAsync = makeOperation(http, "api/wallet", "POST", "avatar/email/{email}/default-wallet/{walletId}");
+    this.setAvatarDefaultWalletByEmailAsync = makeOperation(http, "api/wallet", "POST", "avatar/email/{email}/default-wallet/{walletId}", undefined, ["providerType"]);
     // POST api/wallet/avatar/{id}/default-wallet/{walletId}
-    this.setAvatarDefaultWalletByIdAsync = makeOperation(http, "api/wallet", "POST", "avatar/{id}/default-wallet/{walletId}");
+    this.setAvatarDefaultWalletByIdAsync = makeOperation(http, "api/wallet", "POST", "avatar/{id}/default-wallet/{walletId}", undefined, ["providerType"]);
     // POST api/wallet/avatar/username/{username}/default-wallet/{walletId}
-    this.setAvatarDefaultWalletByUsernameAsync = makeOperation(http, "api/wallet", "POST", "avatar/username/{username}/default-wallet/{walletId}");
+    this.setAvatarDefaultWalletByUsernameAsync = makeOperation(http, "api/wallet", "POST", "avatar/username/{username}/default-wallet/{walletId}", undefined, ["providerType"]);
     // POST api/wallet/transfer
     this.transferBetweenWalletsAsync = makeOperation(http, "api/wallet", "POST", "transfer");
     // POST api/wallet/unlock-token
     this.unlockToken = makeOperation(http, "api/wallet", "POST", "unlock-token");
     // PUT api/wallet/avatar/email/{email}/wallet/{walletId}
-    this.updateWalletForAvatarByEmailAsync = makeOperation(http, "api/wallet", "PUT", "avatar/email/{email}/wallet/{walletId}");
+    this.updateWalletForAvatarByEmailAsync = makeOperation(http, "api/wallet", "PUT", "avatar/email/{email}/wallet/{walletId}", undefined, ["providerTypeToLoadSave"]);
     // PUT api/wallet/avatar/{avatarId}/wallet/{walletId}
-    this.updateWalletForAvatarByIdAsync = makeOperation(http, "api/wallet", "PUT", "avatar/{avatarId}/wallet/{walletId}");
+    this.updateWalletForAvatarByIdAsync = makeOperation(http, "api/wallet", "PUT", "avatar/{avatarId}/wallet/{walletId}", undefined, ["providerTypeToLoadSave"]);
     // PUT api/wallet/avatar/username/{username}/wallet/{walletId}
-    this.updateWalletForAvatarByUsernameAsync = makeOperation(http, "api/wallet", "PUT", "avatar/username/{username}/wallet/{walletId}");
+    this.updateWalletForAvatarByUsernameAsync = makeOperation(http, "api/wallet", "PUT", "avatar/username/{username}/wallet/{walletId}", undefined, ["providerTypeToLoadSave"]);
   }
 }
 

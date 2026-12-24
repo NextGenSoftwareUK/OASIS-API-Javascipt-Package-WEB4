@@ -5,281 +5,281 @@ export declare class DataModule {
   constructor(http: unknown);
 
   /** POST api/data/query-cql/ask */
-  ask(args?: Record<string, any>): Promise<OASISResponse>;
+  ask(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/query-cql/capabilities */
-  capabilities(args?: Record<string, any>): Promise<OASISResponse>;
+  capabilities(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/complete-chunked-file */
-  completeChunkedFile(args?: Record<string, any>): Promise<OASISResponse>;
+  completeChunkedFile(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/query-cql/composition */
-  composition(args?: Record<string, any>): Promise<OASISResponse>;
+  composition(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/copy-holon */
-  copyHolon(args?: Record<string, any>): Promise<OASISResponse>;
+  copyHolon(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/delete-chunked-file */
-  deleteChunkedFile(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteChunkedFile(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/data/delete-holon */
-  deleteHolon(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteHolon(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/data/delete-holon/{id} */
-  deleteHolonById(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteHolonById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/data/delete-holon/{id}/{softDelete} */
-  deleteHolonByIdSoftDelete(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteHolonByIdSoftDelete(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/data/delete-holon/{id}/{softDelete}/{providerType}/{setGlobally} */
-  deleteHolonByIdSoftDelete2(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteHolonByIdSoftDelete2(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/data/delete-holon/{id}/{softDelete}/{providerType}/{setGlobally}/{autoReplicationMode}/{autoFailOverMode}/{autoLoadBalanceMode}/{autoReplicationProviders}/{autoFailOverProviders}/{autoLoadBalanceProviders}/{waitForAutoReplicationResult}/{showDetailedSettings} */
-  deleteHolonByIdSoftDelete3(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteHolonByIdSoftDelete3(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/data/delete-holon-by-providerkey/{providerKey} */
-  deleteHolonByProviderKey(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteHolonByProviderKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/query-cql/demo-identities */
-  demoIdentities(args?: Record<string, any>): Promise<OASISResponse>;
+  demoIdentities(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/query-cql/federation */
-  federation(args?: Record<string, any>): Promise<OASISResponse>;
+  federation(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/access-log */
-  getAccessLog(args?: Record<string, any>): Promise<OASISResponse>;
+  getAccessLog(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/current-avatar/holon-count */
-  getCurrentAvatarHolonCount(args?: Record<string, any>): Promise<OASISResponse>;
+  getCurrentAvatarHolonCount(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/holon-access-log/{id} */
-  getHolonAccessLog(args?: Record<string, any>): Promise<OASISResponse>;
+  getHolonAccessLog(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/holon-audit-trail/{id} */
-  getHolonAuditTrail(args?: Record<string, any>): Promise<OASISResponse>;
+  getHolonAuditTrail(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/copy-holon/providers */
-  getHolonCopyProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  getHolonCopyProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/holon-purge/status/{id} */
-  getHolonPurgeStatus(args?: Record<string, any>): Promise<OASISResponse>;
+  getHolonPurgeStatus(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-all-holons/{holonType} */
-  getLoadAllHolonsByHolonType(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadAllHolonsByHolonType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-all-holons/{holonType}/{loadChildren}/{recursive}/{maxChildDepth}/{continueOnError}/{version} */
-  getLoadAllHolonsByHolonTypeLoadChildren(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadAllHolonsByHolonTypeLoadChildren(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-all-holons/{holonType}/{loadChildren}/{recursive}/{maxChildDepth}/{continueOnError}/{version}/{providerType}/{setGlobally} */
-  getLoadAllHolonsByHolonTypeLoadChildren2(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadAllHolonsByHolonTypeLoadChildren2(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-all-holons/{holonType}/{loadChildren}/{recursive}/{maxChildDepth}/{continueOnError}/{version}/{providerType}/{setGlobally}/{autoReplicationMode}/{autoFailOverMode}/{autoLoadBalanceMode}/{autoReplicationProviders}/{autoFailOverProviders}/{autoLoadBalanceProviders}/{waitForAutoReplicationResult}/{showDetailedSettings} */
-  getLoadAllHolonsByHolonTypeLoadChildren3(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadAllHolonsByHolonTypeLoadChildren3(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-data/{key}/{value} */
-  getLoadDataByKeyValue(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadDataByKeyValue(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-data/{key}/{value}/{providerType}/{setGlobally} */
-  getLoadDataByKeyValue2(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadDataByKeyValue2(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-data/{key}/{value}/{providerType}/{setGlobally}/{autoReplicationMode}/{autoFailOverMode}/{autoLoadBalanceMode}/{autoReplicationProviders}/{autoFailOverProviders}/{autoLoadBalanceProviders}/{waitForAutoReplicationResult}/{showDetailedSettings} */
-  getLoadDataByKeyValue3(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadDataByKeyValue3(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-file/{id} */
-  getLoadFileById(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadFileById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-file/{id}/{providerType}/{setGlobally} */
-  getLoadFileByIdProviderType(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadFileByIdProviderType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-file/{id}/{providerType}/{setGlobally}/{autoReplicationMode}/{autoFailOverMode}/{autoLoadBalanceMode}/{autoReplicationProviders}/{autoFailOverProviders}/{autoLoadBalanceProviders}/{waitForAutoReplicationResult}/{showDetailedSettings} */
-  getLoadFileByIdProviderType2(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadFileByIdProviderType2(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holon/{id} */
-  getLoadHolonById(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holon/{id}/{loadChildren}/{recursive}/{maxChildDepth}/{continueOnError}/{version} */
-  getLoadHolonByIdLoadChildren(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonByIdLoadChildren(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holon/{id}/{loadChildren}/{recursive}/{maxChildDepth}/{continueOnError}/{version}/{providerType}/{setGlobally} */
-  getLoadHolonByIdLoadChildren2(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonByIdLoadChildren2(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holon/{id}/{loadChildren}/{recursive}/{maxChildDepth}/{continueOnError}/{version}/{providerType}/{setGlobally}/{autoReplicationMode}/{autoFailOverMode}/{autoLoadBalanceMode}/{autoReplicationProviders}/{autoFailOverProviders}/{autoLoadBalanceProviders}/{waitForAutoReplicationResult}/{showDetailedSettings} */
-  getLoadHolonByIdLoadChildren3(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonByIdLoadChildren3(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holon-by-metadata/{metaKey}/{metaValue} */
-  getLoadHolonByMetadataByMetaKeyMetaValue(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonByMetadataByMetaKeyMetaValue(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holon-by-metadata/{metaKey}/{metaValue}/{holonType} */
-  getLoadHolonByMetadataByMetaKeyMetaValue2(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonByMetadataByMetaKeyMetaValue2(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holon-by-metadata/{metaKey}/{metaValue}/{holonType}/{loadChildren}/{recursive}/{maxChildDepth}/{continueOnError}/{version} */
-  getLoadHolonByMetadataByMetaKeyMetaValue3(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonByMetadataByMetaKeyMetaValue3(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holons-by-metadata/{metaKey}/{metaValue} */
-  getLoadHolonsByMetadataByMetaKeyMetaValue(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonsByMetadataByMetaKeyMetaValue(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holons-by-metadata/{metaKey}/{metaValue}/{holonType} */
-  getLoadHolonsByMetadataByMetaKeyMetaValue2(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonsByMetadataByMetaKeyMetaValue2(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holons-by-metadata/{metaKey}/{metaValue}/{holonType}/{loadChildren}/{recursive}/{maxChildDepth}/{continueOnError}/{version} */
-  getLoadHolonsByMetadataByMetaKeyMetaValue3(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonsByMetadataByMetaKeyMetaValue3(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holons-for-parent/{id}/{holonType} */
-  getLoadHolonsForParentByIdHolonType(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonsForParentByIdHolonType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holons-for-parent/{id}/{holonType}/{loadChildren}/{recursive}/{maxChildDepth}/{continueOnError}/{version} */
-  getLoadHolonsForParentByIdHolonType2(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonsForParentByIdHolonType2(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holons-for-parent/{id}/{holonType}/{loadChildren}/{recursive}/{maxChildDepth}/{continueOnError}/{version}/{providerType}/{setGlobally} */
-  getLoadHolonsForParentByIdHolonType3(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonsForParentByIdHolonType3(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holons-for-parent/{id}/{holonType}/{loadChildren}/{recursive}/{maxChildDepth}/{continueOnError}/{version}/{providerType}/{setGlobally}/{autoReplicationMode}/{autoFailOverMode}/{autoLoadBalanceMode}/{autoReplicationProviders}/{autoFailOverProviders}/{autoLoadBalanceProviders}/{waitForAutoReplicationResult}/{showDetailedSettings} */
-  getLoadHolonsForParentByIdHolonType4(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonsForParentByIdHolonType4(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holons-for-parent-by-providerkey/{providerKey}/{holonType} */
-  getLoadHolonsForParentByProviderkeyByProviderKeyHolonType(args?: Record<string, any>): Promise<OASISResponse>;
+  getLoadHolonsForParentByProviderkeyByProviderKeyHolonType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/save-data/{key}/{value} */
-  getSaveDataByKeyValue(args?: Record<string, any>): Promise<OASISResponse>;
+  getSaveDataByKeyValue(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/save-data/{key}/{value}/{providerType}/{setGlobally} */
-  getSaveDataByKeyValue2(args?: Record<string, any>): Promise<OASISResponse>;
+  getSaveDataByKeyValue2(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/save-data/{key}/{value}/{providerType}/{setGlobally}/{autoReplicationMode}/{autoFailOverMode}/{autoLoadBalanceMode}/{autoReplicationProviders}/{autoFailOverProviders}/{autoLoadBalanceProviders}/{waitForAutoReplicationResult}/{showDetailedSettings} */
-  getSaveDataByKeyValue3(args?: Record<string, any>): Promise<OASISResponse>;
+  getSaveDataByKeyValue3(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/save-file/{data} */
-  getSaveFileByData(args?: Record<string, any>): Promise<OASISResponse>;
+  getSaveFileByData(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/save-file/{data}/{providerType}/{setGlobally} */
-  getSaveFileByDataProviderType(args?: Record<string, any>): Promise<OASISResponse>;
+  getSaveFileByDataProviderType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/save-file/{data}/{providerType}/{setGlobally}/{autoReplicationMode}/{autoFailOverMode}/{autoLoadBalanceMode}/{autoReplicationProviders}/{autoFailOverProviders}/{autoLoadBalanceProviders}/{waitForAutoReplicationResult}/{showDetailedSettings} */
-  getSaveFileByDataProviderType2(args?: Record<string, any>): Promise<OASISResponse>;
+  getSaveFileByDataProviderType2(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/search-holons/{searchTerm} */
-  getSearchHolonsBySearchTerm(args?: Record<string, any>): Promise<OASISResponse>;
+  getSearchHolonsBySearchTerm(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/search-holons/{searchTerm}/{holonType} */
-  getSearchHolonsBySearchTermHolonType(args?: Record<string, any>): Promise<OASISResponse>;
+  getSearchHolonsBySearchTermHolonType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/query-cql/grouped */
-  grouped(args?: Record<string, any>): Promise<OASISResponse>;
+  grouped(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/query-cql/indexed */
-  indexed(args?: Record<string, any>): Promise<OASISResponse>;
+  indexed(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/query-cql/indexed/scalar */
-  indexedScalar(args?: Record<string, any>): Promise<OASISResponse>;
+  indexedScalar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/query-cql/join */
-  join(args?: Record<string, any>): Promise<OASISResponse>;
+  join(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/load-all-holons */
-  loadAllHolons(args?: Record<string, any>): Promise<OASISResponse>;
+  loadAllHolons(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/load-data */
-  loadData(args?: Record<string, any>): Promise<OASISResponse>;
+  loadData(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/load-file */
-  loadFile(args?: Record<string, any>): Promise<OASISResponse>;
+  loadFile(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/load-file-chunk */
-  loadFileChunk(args?: Record<string, any>): Promise<OASISResponse>;
+  loadFileChunk(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/load-file-info */
-  loadFileInfo(args?: Record<string, any>): Promise<OASISResponse>;
+  loadFileInfo(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/load-holon */
-  loadHolon(args?: Record<string, any>): Promise<OASISResponse>;
+  loadHolon(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/load-holon-by-metadata */
-  loadHolonByMetaData(args?: Record<string, any>): Promise<OASISResponse>;
+  loadHolonByMetaData(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holon-by-providerkey/{providerKey} */
-  loadHolonByProviderKey(args?: Record<string, any>): Promise<OASISResponse>;
+  loadHolonByProviderKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/load-holons-by-metadata */
-  loadHolonsByMetaData(args?: Record<string, any>): Promise<OASISResponse>;
+  loadHolonsByMetaData(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/load-holons-for-parent */
-  loadHolonsForParent(args?: Record<string, any>): Promise<OASISResponse>;
+  loadHolonsForParent(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/load-holons-for-parent-by-providerkey/{providerKey} */
-  loadHolonsForParentByProviderKey(args?: Record<string, any>): Promise<OASISResponse>;
+  loadHolonsForParentByProviderKey(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/query-cql/projection/mixed */
-  mixedProjection(args?: Record<string, any>): Promise<OASISResponse>;
+  mixedProjection(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/holon-audit-trail/{id} */
-  postHolonAuditTrail(args?: Record<string, any>): Promise<OASISResponse>;
+  postHolonAuditTrail(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/query-cql/projection */
-  projection(args?: Record<string, any>): Promise<OASISResponse>;
+  projection(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/query-cql/providers */
-  providers(args?: Record<string, any>): Promise<OASISResponse>;
+  providers(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/data/purge-holon/{id} */
-  purgeHolon(args?: Record<string, any>): Promise<OASISResponse>;
+  purgeHolon(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/purge-holons */
-  purgeHolons(args?: Record<string, any>): Promise<OASISResponse>;
+  purgeHolons(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/query-cql */
-  query(args?: Record<string, any>): Promise<OASISResponse>;
+  query(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/recover-conditional-operation */
-  recoverConditionalOperation(args?: Record<string, any>): Promise<OASISResponse>;
+  recoverConditionalOperation(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/data/holon-purge-hold/{id} */
-  releaseHolonPurgeHold(args?: Record<string, any>): Promise<OASISResponse>;
+  releaseHolonPurgeHold(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/save-data */
-  saveData(args?: Record<string, any>): Promise<OASISResponse>;
+  saveData(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/save-file */
-  saveFile(args?: Record<string, any>): Promise<OASISResponse>;
+  saveFile(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/save-file-chunk */
-  saveFileChunk(args?: Record<string, any>): Promise<OASISResponse>;
+  saveFileChunk(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/save-holon */
-  saveHolon(args?: Record<string, any>): Promise<OASISResponse>;
+  saveHolon(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/save-holon/{holon} */
-  saveHolonByHolon(args?: Record<string, any>): Promise<OASISResponse>;
+  saveHolonByHolon(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/save-holon/{saveChildren}/{recursive}/{maxChildDepth}/{continueOnError} */
-  saveHolonBySaveChildrenRecursive(args?: Record<string, any>): Promise<OASISResponse>;
+  saveHolonBySaveChildrenRecursive(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/save-holon/{saveChildren}/{recursive}/{maxChildDepth}/{continueOnError}/{providerType}/{setGlobally} */
-  saveHolonBySaveChildrenRecursive2(args?: Record<string, any>): Promise<OASISResponse>;
+  saveHolonBySaveChildrenRecursive2(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/save-holon/{saveChildren}/{recursive}/{maxChildDepth}/{continueOnError}/{providerType}/{setGlobally}/{autoReplicationMode}/{autoFailOverMode}/{autoLoadBalanceMode}/{autoReplicationProviders}/{autoFailOverProviders}/{AutoLoadBalanceProviders}/{waitForAutoReplicationResult}/{showDetailedSettings} */
-  saveHolonBySaveChildrenRecursive3(args?: Record<string, any>): Promise<OASISResponse>;
+  saveHolonBySaveChildrenRecursive3(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/save-holon-off-chain */
-  saveHolonOffChain(args?: Record<string, any>): Promise<OASISResponse>;
+  saveHolonOffChain(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/save-holons */
-  saveHolons(args?: Record<string, any>): Promise<OASISResponse>;
+  saveHolons(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/query-cql/scalar */
-  scalar(args?: Record<string, any>): Promise<OASISResponse>;
+  scalar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/search-holons */
-  searchHolons(args?: Record<string, any>): Promise<OASISResponse>;
+  searchHolons(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/query-cql/set */
-  set(args?: Record<string, any>): Promise<OASISResponse>;
+  set(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/holon-purge-hold/{id} */
-  setHolonPurgeHold(args?: Record<string, any>): Promise<OASISResponse>;
+  setHolonPurgeHold(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/data/query-cql/sql */
-  sql(args?: Record<string, any>): Promise<OASISResponse>;
+  sql(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/data/holon-seal/verify/{id} */
-  verifyHolonSeal(args?: Record<string, any>): Promise<OASISResponse>;
+  verifyHolonSeal(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

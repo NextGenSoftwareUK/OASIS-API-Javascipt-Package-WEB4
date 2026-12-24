@@ -5,5 +5,5 @@ export declare class HyperDriveSyncModule {
   constructor(http: unknown);
 
   /** POST api/hyperdrive/sync/exchange */
-  exchange(args?: Record<string, any>): Promise<OASISResponse>;
+  exchange(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

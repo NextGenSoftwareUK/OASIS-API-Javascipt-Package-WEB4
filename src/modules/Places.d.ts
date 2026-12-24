@@ -5,14 +5,14 @@ export declare class PlacesModule {
   constructor(http: unknown);
 
   /** GET api/places/nearby */
-  nearby(args?: Record<string, any>): Promise<OASISResponse>;
+  nearby(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/places/observe */
-  observe(args?: Record<string, any>): Promise<OASISResponse>;
+  observe(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/places/presence */
-  presence(args?: Record<string, any>): Promise<OASISResponse>;
+  presence(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/places/visits */
-  visits(args?: Record<string, any>): Promise<OASISResponse>;
+  visits(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

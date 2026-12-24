@@ -5,8 +5,11 @@ export declare class VideoModule {
   constructor(http: unknown);
 
   /** POST api/video/end-call/{callId} */
-  endVideoCall(args?: Record<string, any>): Promise<OASISResponse>;
+  endVideoCall(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
+
+  /** POST api/video/join-call/{callId} */
+  joinVideoCall(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/video/start-video-call */
-  startVideoCall(args?: Record<string, any>): Promise<OASISResponse>;
+  startVideoCall(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

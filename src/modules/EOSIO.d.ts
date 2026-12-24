@@ -5,29 +5,29 @@ export declare class EOSIOModule {
   constructor(http: unknown);
 
   /** GET api/eosio/get-avatar-for-eosio-account-name */
-  getAvatarForEOSIOAccountName(args?: Record<string, any>): Promise<OASISResponse>;
+  getAvatarForEOSIOAccountName(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/eosio/get-avatar-id-for-eosio-account-name */
-  getAvatarIdForEOSIOAccountName(args?: Record<string, any>): Promise<OASISResponse>;
+  getAvatarIdForEOSIOAccountName(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/eosio/get-balance-for-avatar */
-  getBalanceForAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  getBalanceForAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/eosio/get-balance-for-eosio-account */
-  getBalanceForEOSIOAccount(args?: Record<string, any>): Promise<OASISResponse>;
+  getBalanceForEOSIOAccount(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/eosio/get-eosio-account */
-  getEOSIOAccount(args?: Record<string, any>): Promise<OASISResponse>;
+  getEOSIOAccount(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/eosio/get-eosio-account-for-avatar */
-  getEOSIOAccountForAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  getEOSIOAccountForAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/eosio/get-eosio-account-name-for-avatar */
-  getEOSIOAccountNamesForAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  getEOSIOAccountNamesForAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/eosio/get-eosio-account-private-key-for-avatar */
-  getTelosAccountPrivateKeyForAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  getTelosAccountPrivateKeyForAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/eosio/{avatarId}/{eosioAccountName} */
-  linkEOSIOAccountToAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  linkEOSIOAccountToAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

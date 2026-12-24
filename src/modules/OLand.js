@@ -24,7 +24,7 @@ class OLandModule {
     // POST api/oLand/orders/{orderId}/confirm-payment
     this.confirmPayment = makeOperation(http, "api/oLand", "POST", "orders/{orderId}/confirm-payment");
     // POST api/oLand/delete-oland/{olandId}
-    this.deleteOlandAsync = makeOperation(http, "api/oLand", "POST", "delete-oland/{olandId}");
+    this.deleteOlandAsync = makeOperation(http, "api/oLand", "POST", "delete-oland/{olandId}", undefined, ["avatarId"]);
     // POST api/oLand/orders/{orderId}/fulfil
     this.fulfil = makeOperation(http, "api/oLand", "POST", "orders/{orderId}/fulfil");
     // GET api/oLand/get-oland-price

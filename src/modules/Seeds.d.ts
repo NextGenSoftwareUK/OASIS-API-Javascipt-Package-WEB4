@@ -5,11 +5,11 @@ export declare class SeedsModule {
   constructor(http: unknown);
 
   /** GET api/seeds/me/transactions */
-  getMySeedTransactions(args?: Record<string, any>): Promise<OASISResponse>;
+  getMySeedTransactions(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/seeds/avatar/{avatarId}/transactions */
-  getSeedTransactionsForAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+  getSeedTransactionsForAvatar(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/seeds/save-seed-transaction */
-  saveSeedTransaction(args?: Record<string, any>): Promise<OASISResponse>;
+  saveSeedTransaction(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

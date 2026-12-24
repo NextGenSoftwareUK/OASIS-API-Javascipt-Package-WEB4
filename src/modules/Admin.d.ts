@@ -5,5 +5,5 @@ export declare class AdminModule {
   constructor(http: unknown);
 
   /** POST api/admin/cql/sources/{provider}/recover */
-  recover(args?: Record<string, any>): Promise<OASISResponse>;
+  recover(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

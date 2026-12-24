@@ -5,14 +5,14 @@ export declare class SocialModule {
   constructor(http: unknown);
 
   /** GET api/social/registered-providers */
-  getRegisteredProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  getRegisteredProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/social/social-feed */
-  getSocialFeed(args?: Record<string, any>): Promise<OASISResponse>;
+  getSocialFeed(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/social/register-social-provider */
-  registerSocialProvider(args?: Record<string, any>): Promise<OASISResponse>;
+  registerSocialProvider(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/social/share-holon */
-  shareHolon(args?: Record<string, any>): Promise<OASISResponse>;
+  shareHolon(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

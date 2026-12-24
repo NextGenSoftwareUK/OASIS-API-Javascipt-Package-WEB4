@@ -5,95 +5,95 @@ export declare class ProviderModule {
   constructor(http: unknown);
 
   /** POST api/provider/activate-provider/{providerType} */
-  activateProvider(args?: Record<string, any>): Promise<OASISResponse>;
+  activateProvider(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/deactivate-provider/{providerType} */
-  deActivateProvider(args?: Record<string, any>): Promise<OASISResponse>;
+  deActivateProvider(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/provider/get-all-registered-network-providers */
-  getAllRegisteredNetworkProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllRegisteredNetworkProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/provider/get-all-registered-providers */
-  getAllRegisteredProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllRegisteredProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/provider/get-all-registered-providers-for-category/{category} */
-  getAllRegisteredProvidersForCategory(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllRegisteredProvidersForCategory(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/provider/get-all-registered-provider-types */
-  getAllRegisteredProviderTypes(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllRegisteredProviderTypes(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/provider/get-all-registered-renderer-providers */
-  getAllRegisteredRendererProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllRegisteredRendererProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/provider/get-all-registered-storage-providers */
-  getAllRegisteredStorageProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  getAllRegisteredStorageProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/provider/get-current-storage-provider */
-  getCurrentStorageProvider(args?: Record<string, any>): Promise<OASISResponse>;
+  getCurrentStorageProvider(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/provider/get-current-storage-provider-type */
-  getCurrentStorageProviderType(args?: Record<string, any>): Promise<OASISResponse>;
+  getCurrentStorageProviderType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/provider/get-providers-that-are-auto-replicating */
-  getProvidersThatAreAutoReplicating(args?: Record<string, any>): Promise<OASISResponse>;
+  getProvidersThatAreAutoReplicating(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/provider/get-providers-that-have-auto-fail-over-enabled */
-  getProvidersThatHaveAutoFailOverEnabled(args?: Record<string, any>): Promise<OASISResponse>;
+  getProvidersThatHaveAutoFailOverEnabled(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/provider/get-providers-that-have-auto-load-balance-enabled */
-  getProvidersThatHaveAutoLoadBalanceEnabled(args?: Record<string, any>): Promise<OASISResponse>;
+  getProvidersThatHaveAutoLoadBalanceEnabled(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/provider/get-registered-provider/{providerType} */
-  getRegisteredProvider(args?: Record<string, any>): Promise<OASISResponse>;
+  getRegisteredProvider(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/provider/is-provider-registered/{providerType} */
-  isProviderRegistered(args?: Record<string, any>): Promise<OASISResponse>;
+  isProviderRegistered(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/register-provider/{provider} */
-  registerProvider(args?: Record<string, any>): Promise<OASISResponse>;
+  registerProvider(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/register-providers/{providers} */
-  registerProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  registerProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/register-provider-type/{providerType} */
-  registerProviderType(args?: Record<string, any>): Promise<OASISResponse>;
+  registerProviderType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/register-provider-types/{providerTypes} */
-  registerProviderTypes(args?: Record<string, any>): Promise<OASISResponse>;
+  registerProviderTypes(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/set-and-activate-current-storage-provider/{providerType}/{setGlobally} */
-  setAndActivateCurrentStorageProvider(args?: Record<string, any>): Promise<OASISResponse>;
+  setAndActivateCurrentStorageProvider(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/set-auto-fail-over-for-all-providers/{addToFailOverList} */
-  setAutoFailOverForAllProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  setAutoFailOverForAllProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/set-auto-fail-over-for-list-of-providers/{addToFailOverList}/{providerTypes} */
-  setAutoFailOverForListOfProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  setAutoFailOverForListOfProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/set-auto-load-balance-for-all-providers/{addToLoadBalanceList} */
-  setAutoLoadBalanceForAllProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  setAutoLoadBalanceForAllProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/set-auto-load-balance-for-list-of-providers/{addToLoadBalanceList}/{providerTypes} */
-  setAutoLoadBalanceForListOfProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  setAutoLoadBalanceForListOfProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/set-auto-replicate-for-all-providers/{autoReplicate} */
-  setAutoReplicateForAllProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  setAutoReplicateForAllProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/set-auto-replicate-for-list-of-providers/{autoReplicate}/{providerTypes} */
-  setAutoReplicateForListOfProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  setAutoReplicateForListOfProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/set-provider-config/{providerType}/{connectionString} */
-  setProviderConfig(args?: Record<string, any>): Promise<OASISResponse>;
+  setProviderConfig(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/unregister-provider/{provider} */
-  unRegisterProvider(args?: Record<string, any>): Promise<OASISResponse>;
+  unRegisterProvider(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/unregister-providers/{providers} */
-  unRegisterProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  unRegisterProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/unregister-provider-type/{providerType} */
-  unRegisterProviderType(args?: Record<string, any>): Promise<OASISResponse>;
+  unRegisterProviderType(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/provider/unregister-provider-types/{providerTypes} */
-  unRegisterProviderTypes(args?: Record<string, any>): Promise<OASISResponse>;
+  unRegisterProviderTypes(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

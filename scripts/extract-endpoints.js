@@ -442,16 +442,55 @@ function withoutExcluded(parsed, exclusions) {
   return skipped;
 }
 
+/**
+ * The public route list: every "verb route" (with parameter names) the SDK covers, sorted and without duplicates. It is
+ * committed as routes.json, so this repo can test endpoints.json without the OASIS source; the OASIS repo's CI regenerates
+ * it from the controllers (--check-route-list) and fails when the committed list is out of date.
+ */
+function routeListFromParsed(parsed) {
+  const keys = new Set();
+  for (const [, ctrl] of parsed) for (const [, op] of ctrl.ops) keys.add(routeKey(op.verb, ctrl.route_prefix, op.route));
+  return [...keys].sort();
+}
+
+function routeListFromEndpoints(endpoints) {
+  const keys = new Set();
+  for (const ctrl of Object.values(endpoints)) for (const op of Object.values(ctrl.ops)) keys.add(routeKey(op.verb, ctrl.route_prefix, op.route));
+  return [...keys].sort();
+}
+
 function countOps(endpoints) {
   return Object.values(endpoints).reduce((n, c) => n + Object.keys(c.ops).length, 0);
 }
 
-module.exports = { extractControllers, mergeIntoCurated, routeKey, countOps, sdkExclusions, withoutExcluded };
+module.exports = { extractControllers, mergeIntoCurated, routeKey, countOps, sdkExclusions, withoutExcluded, routeListFromParsed, routeListFromEndpoints };
 
 if (require.main === module) {
   const check = process.argv.includes('--check');
   const parsed = extractControllers(controllersDir);
   for (const s of withoutExcluded(parsed, sdkExclusions(controllersDir))) console.log(`excluded by api_surface_allowlist.json: ${s}`);
+
+  const listFlag = process.argv.find((a) => a.startsWith('--route-list=') || a.startsWith('--check-route-list='));
+  if (listFlag) {
+    const [flag, file] = [listFlag.slice(0, listFlag.indexOf('=')), listFlag.slice(listFlag.indexOf('=') + 1)];
+    const declared = routeListFromParsed(parsed);
+    if (!declared.length) {
+      console.error(`No routes parsed from ${controllersDir}.`);
+      process.exit(1);
+    }
+    if (flag === '--route-list') {
+      fs.writeFileSync(file, JSON.stringify(declared, null, 2) + '\n');
+      console.log(`${declared.length} routes -> ${file}`);
+      process.exit(0);
+    }
+    const committed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const missing = declared.filter((r) => !committed.includes(r));
+    const stale = committed.filter((r) => !declared.includes(r));
+    for (const r of missing) console.log(`+ ${r}`);
+    for (const r of stale) console.log(`- ${r}`);
+    console.log(`${declared.length} routes declared; ${missing.length} missing from and ${stale.length} stale in ${file}`);
+    process.exit(missing.length || stale.length ? 1 : 0);
+  }
   const curated = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, 'utf8')) : {};
   const { merged, added, removed } = mergeIntoCurated(curated, parsed);
   const total = countOps(merged);

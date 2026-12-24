@@ -24,10 +24,18 @@
 Isomorphic (Node 18+ and browser) JavaScript/TypeScript-friendly client for the
 **WEB 4 OASIS API** - full coverage of the OASIS ONODE WebAPI: Avatar, Karma,
 Data, Wallet, NFT, Holochain, HyperDrive, Keys, Map, Provider and every other
-controller (32 modules, 483 operations).
+controller (44 modules, 873 operations).
 
 Zero dependencies. Wraps the global `fetch`. Works the same in Node and the
 browser.
+
+A browser app that needs only a few calls can import just those modules:
+
+```js
+const { HttpClient } = require('@oasisomniverse/web4-api/client/http');
+const { KarmaModule } = require('@oasisomniverse/web4-api/modules/Karma');
+const karma = new KarmaModule(new HttpClient({ baseUrl }));
+```
 
 ## About WEB 4
 
@@ -287,43 +295,55 @@ See [cross-app places and recorded routes](docs/place-visits.md) for generated P
 
 ## Module reference
 
-32 modules, 483 operations in total. Full per-method tables live in
+44 modules, 873 operations in total. Full per-method tables live in
 [`docs/`](./docs/README.md).
 
 | Client property | Route prefix | Operations |
 | --- | --- | --- |
-| `oasis.avatar` | `api/avatar` | 61 |
+| `oasis.avatar` | `api/avatar` | 134 |
 | `oasis.bridge` | `api/v1/bridge` | 7 |
-| `oasis.chat` | `api/chat` | 3 |
+| `oasis.chat` | `api/chat` | 5 |
 | `oasis.clan` | `api/clan` | 10 |
-| `oasis.competition` | `api/competition` | 9 |
-| `oasis.data` | `api/data` | 10 |
+| `oasis.data` | `api/data` | 93 |
 | `oasis.eOSIO` | `api/eosio` | 9 |
 | `oasis.eggs` | `api/eggs` | 6 |
-| `oasis.files` | `api/files` | 6 |
-| `oasis.gifts` | `api/gifts` | 6 |
+| `oasis.files` | `api/files` | 7 |
+| `oasis.gifts` | `api/gifts` | 7 |
 | `oasis.health` | `api/health` | 2 |
 | `oasis.holochain` | `api/holochain` | 7 |
-| `oasis.hyperDrive` | `api/hyperDrive` | 77 |
-| `oasis.karma` | `api/karma` | 12 |
-| `oasis.keys` | `api/keys` | 59 |
-| `oasis.map` | `api/map` | 22 |
-| `oasis.messaging` | `api/messaging` | 6 |
-| `oasis.nft` | `api/nft` | 32 |
-| `oasis.oLand` | `api/oLand` | 7 |
-| `oasis.oNET` | `api/v1/onet` | 11 |
-| `oasis.oNODE` | `api/v1/onode` | 13 |
+| `oasis.hyperDrive` | `api/hyperDrive` | 80 |
+| `oasis.karma` | `api/karma` | 27 |
+| `oasis.keys` | `api/keys` | 51 |
+| `oasis.map` | `api/map` | 27 |
+| `oasis.messaging` | `api/messaging` | 25 |
+| `oasis.nft` | `api/nft` | 50 |
+| `oasis.oLand` | `api/oLand` | 19 |
+| `oasis.oNET` | `api/v1/onet` | 13 |
+| `oasis.oNODE` | `api/v1/onode` | 24 |
 | `oasis.provider` | `api/provider` | 31 |
-| `oasis.search` | `api/search` | 1 |
+| `oasis.search` | `api/search` | 3 |
 | `oasis.seeds` | `api/seeds` | 3 |
-| `oasis.settings` | `api/settings` | 13 |
-| `oasis.share` | `api/share` | 1 |
+| `oasis.settings` | `api/settings` | 19 |
+| `oasis.share` | `api/share` | 8 |
 | `oasis.social` | `api/social` | 4 |
 | `oasis.solana` | `api/solana` | 2 |
-| `oasis.stats` | `api/stats` | 8 |
-| `oasis.subscription` | `api/subscription` | 10 |
+| `oasis.stats` | `api/stats` | 9 |
+| `oasis.subscription` | `api/subscription` | 71 |
 | `oasis.video` | `api/video` | 3 |
-| `oasis.wallet` | `api/wallet` | 32 |
+| `oasis.wallet` | `api/wallet` | 41 |
+| `oasis.admin` | `api/admin` | 1 |
+| `oasis.biometric` | `api/biometric` | 5 |
+| `oasis.level` | `api/level` | 2 |
+| `oasis.nativeData` | `api/native-data` | 15 |
+| `oasis.sandbox` | `api/sandbox` | 7 |
+| `oasis.herzId` | `api/herzid` | 8 |
+| `oasis.hyperDriveSync` | `api/hyperdrive/sync` | 1 |
+| `oasis.oidc` | `` | 5 |
+| `oasis.olandUnit` | `api/admin/olandunit` | 5 |
+| `oasis.gardens` | `api/gardens` | 11 |
+| `oasis.places` | `api/places` | 4 |
+| `oasis.cqlSidecars` | `api/admin/cql/sidecars` | 1 |
+| `oasis.holoNETSandbox` | `api/sandbox/holonet` | 11 |
 
 See [`docs/README.md`](./docs/README.md) for the full generated reference,
 or [`docs/modules/`](./docs/modules) for per-module method tables with
@@ -354,7 +374,7 @@ npm test
 
 - **[docs/getting-started.md](./docs/getting-started.md)** - install, client options, the calling convention, response shape.
 - **[docs/auth.md](./docs/auth.md)** - login/register/logout, session handling in the browser vs. serverless/Node.
-- **[docs/README.md](./docs/README.md)** - full module reference: every one of the 32 modules / 483 operations, with HTTP verb, route, route params, and an example call for each.
+- **[docs/README.md](./docs/README.md)** - full module reference: every one of the 44 modules / 873 operations, with HTTP verb, route, route params, and an example call for each.
 - **[docs/troubleshooting.md](./docs/troubleshooting.md)** - common errors and fixes.
 
 Docs are generated from the actual code (`scripts/generate-docs.js` parses

@@ -5,17 +5,17 @@ export declare class OlandUnitModule {
   constructor(http: unknown);
 
   /** POST api/admin/olandunit/ */
-  create(args?: Record<string, any>): Promise<OASISResponse>;
+  create(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/admin/olandunit/{id} */
-  delete(args?: Record<string, any>): Promise<OASISResponse>;
+  delete(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/admin/olandunit/GetAll */
-  getAll(args?: Record<string, any>): Promise<OASISResponse>;
+  getAll(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/admin/olandunit/{id} */
-  getById(args?: Record<string, any>): Promise<OASISResponse>;
+  getById(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/admin/olandunit/{id} */
-  update(args?: Record<string, any>): Promise<OASISResponse>;
+  update(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

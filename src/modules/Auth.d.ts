@@ -24,5 +24,5 @@ export declare class AuthModule {
   isAuthenticated(): boolean;
   login(credentials: LoginCredentials): Promise<OASISResponse & { session?: OASISSession }>;
   register(data: RegisterData): Promise<OASISResponse & { session?: OASISSession }>;
-  logout(): Promise<void>;
+  logout(): Promise<OASISResponse>;
 }

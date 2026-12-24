@@ -43,7 +43,7 @@ function parseModuleFile(filePath) {
   const classMatch = src.match(/class (\w+) \{/);
   const routePrefixMatch = src.match(/Generated wrapper for (\S+)/);
   const sourceFileMatch = src.match(/source: ONODE WebAPI (\S+)\)/);
-  const opPattern = /this\.(\w+) = makeOperation\(http, "([^"]*)", "([A-Z]+)", "([^"]*)"(?:, "([^"]*)")?\);/g;
+  const opPattern = /this\.(\w+) = makeOperation\(http, "([^"]*)", "([A-Z]+)", "([^"]*)"(?:, "([^"]*)"|, undefined, \[[^\]]*\](?:, true)?)?\);/g;
 
   const ops = [];
   let m;

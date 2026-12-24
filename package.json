@@ -19,6 +19,13 @@
       "import": "./messaging/index.mjs",
       "require": "./messaging/index.js"
     },
+    "./client/http": {
+      "default": "./src/core/httpClient.js"
+    },
+    "./modules/*": {
+      "types": "./src/modules/*.d.ts",
+      "default": "./src/modules/*.js"
+    },
     "./package.json": "./package.json"
   },
   "engines": {
@@ -36,7 +43,7 @@
     "generate": "node scripts/generate-modules.js",
     "docs": "node scripts/generate-docs.js",
     "types": "node scripts/generate-types.js",
-    "test": "node --test test/smoke.test.js test/body-binding.test.js test/cql-sidecars.test.js test/cql-text.test.js test/messaging.test.js test/endpoints-coverage.test.js test/sandbox-delete-session.test.js test/path-escaping.test.js test/holonet-sandbox.test.js",
+    "test": "node --test test/smoke.test.js test/body-binding.test.js test/cql-sidecars.test.js test/cql-text.test.js test/messaging.test.js test/endpoints-coverage.test.js test/sandbox-delete-session.test.js test/path-escaping.test.js test/holonet-sandbox.test.js test/session.test.js test/argument-binding.test.js test/package-shape.test.js",
     "publish-all": "node scripts/publish-all.mjs",
     "build:messaging": "node scripts/build-messaging.js",
     "test:messaging": "tsc -p messaging-src/tsconfig.test.json && node --test .messaging-test/test/"
@@ -135,5 +142,6 @@
     "jsdom": "^24.0.0",
     "@types/node": "^18.19.0",
     "@types/jsdom": "^21.1.0"
-  }
+  },
+  "sideEffects": false
 }

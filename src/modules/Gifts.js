@@ -28,7 +28,7 @@ class GiftsModule {
     // POST api/gifts/receive-gift/{giftId}
     this.receiveGift = makeOperation(http, "api/gifts", "POST", "receive-gift/{giftId}");
     // POST api/gifts/send-gift/{toAvatarId}
-    this.sendGift = makeOperation(http, "api/gifts", "POST", "send-gift/{toAvatarId}");
+    this.sendGift = makeOperation(http, "api/gifts", "POST", "send-gift/{toAvatarId}", undefined, ["giftType","message"]);
   }
 }
 

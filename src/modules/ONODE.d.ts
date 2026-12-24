@@ -5,74 +5,74 @@ export declare class ONODEModule {
   constructor(http: unknown);
 
   /** PUT api/v1/onode/providers/{providerType}/disable */
-  disableProvider(args?: Record<string, any>): Promise<OASISResponse>;
+  disableProvider(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/v1/onode/providers/{providerType}/enable */
-  enableProvider(args?: Record<string, any>): Promise<OASISResponse>;
+  enableProvider(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onode/active-nodes */
-  getActiveNodes(args?: Record<string, any>): Promise<OASISResponse>;
+  getActiveNodes(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onode/audit */
-  getAuditLog(args?: Record<string, any>): Promise<OASISResponse>;
+  getAuditLog(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onode/commands/{commandId} */
-  getCommand(args?: Record<string, any>): Promise<OASISResponse>;
+  getCommand(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onode/peers */
-  getConnectedPeers(args?: Record<string, any>): Promise<OASISResponse>;
+  getConnectedPeers(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onode/config */
-  getNodeConfig(args?: Record<string, any>): Promise<OASISResponse>;
+  getNodeConfig(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onode/info */
-  getNodeInfo(args?: Record<string, any>): Promise<OASISResponse>;
+  getNodeInfo(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onode/logs */
-  getNodeLogs(args?: Record<string, any>): Promise<OASISResponse>;
+  getNodeLogs(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onode/metrics */
-  getNodeMetrics(args?: Record<string, any>): Promise<OASISResponse>;
+  getNodeMetrics(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onode/node-state/{nodeId} */
-  getNodeState(args?: Record<string, any>): Promise<OASISResponse>;
+  getNodeState(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onode/stats */
-  getNodeStats(args?: Record<string, any>): Promise<OASISResponse>;
+  getNodeStats(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onode/status */
-  getNodeStatus(args?: Record<string, any>): Promise<OASISResponse>;
+  getNodeStatus(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onode/commands/pending/{nodeId} */
-  getPendingCommands(args?: Record<string, any>): Promise<OASISResponse>;
+  getPendingCommands(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onode/providers */
-  getProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  getProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/v1/onode/public-config */
-  getPublicNodeConfig(args?: Record<string, any>): Promise<OASISResponse>;
+  getPublicNodeConfig(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/v1/onode/commands */
-  postCommand(args?: Record<string, any>): Promise<OASISResponse>;
+  postCommand(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/v1/onode/node-state/{nodeId} */
-  pushNodeState(args?: Record<string, any>): Promise<OASISResponse>;
+  pushNodeState(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/v1/onode/restart */
-  restartNode(args?: Record<string, any>): Promise<OASISResponse>;
+  restartNode(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/v1/onode/providers/{providerType}/priority */
-  setProviderPriority(args?: Record<string, any>): Promise<OASISResponse>;
+  setProviderPriority(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/v1/onode/start */
-  startNode(args?: Record<string, any>): Promise<OASISResponse>;
+  startNode(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/v1/onode/stop */
-  stopNode(args?: Record<string, any>): Promise<OASISResponse>;
+  stopNode(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PATCH api/v1/onode/commands/{commandId} */
-  updateCommand(args?: Record<string, any>): Promise<OASISResponse>;
+  updateCommand(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/v1/onode/config */
-  updateNodeConfig(args?: Record<string, any>): Promise<OASISResponse>;
+  updateNodeConfig(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

@@ -5,47 +5,47 @@ export declare class NativeDataModule {
   constructor(http: unknown);
 
   /** DELETE api/native-data/{providerType}/connections/{name} */
-  deleteConnection(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteConnection(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/native-data/{providerType}/sources/{sourceName}/mapping */
-  deleteMapping(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteMapping(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/native-data/{providerType}/connections */
-  getConnections(args?: Record<string, any>): Promise<OASISResponse>;
+  getConnections(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/native-data/{providerType}/mappings */
-  getMappings(args?: Record<string, any>): Promise<OASISResponse>;
+  getMappings(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/native-data/providers */
-  getProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  getProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/native-data/{providerType}/sources */
-  getSources(args?: Record<string, any>): Promise<OASISResponse>;
+  getSources(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/native-data/{providerType}/sources/{sourceName}/import */
-  import(args?: Record<string, any>): Promise<OASISResponse>;
+  import(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/native-data/{providerType}/import-all */
-  importAll(args?: Record<string, any>): Promise<OASISResponse>;
+  importAll(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/native-data/{providerType}/sources */
-  postSources(args?: Record<string, any>): Promise<OASISResponse>;
+  postSources(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/native-data/{providerType}/virtual-mappings/prepare */
-  prepareVirtualMapping(args?: Record<string, any>): Promise<OASISResponse>;
+  prepareVirtualMapping(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/native-data/{providerType}/virtual-mappings/{id}/snapshot/prepare */
-  prepareVirtualSnapshot(args?: Record<string, any>): Promise<OASISResponse>;
+  prepareVirtualSnapshot(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/native-data/{providerType}/sources/{sourceName}/preview */
-  preview(args?: Record<string, any>): Promise<OASISResponse>;
+  preview(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/native-data/{providerType}/virtual-mappings/{id}/query */
-  queryVirtualMapping(args?: Record<string, any>): Promise<OASISResponse>;
+  queryVirtualMapping(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/native-data/{providerType}/connections/{name} */
-  saveConnection(args?: Record<string, any>): Promise<OASISResponse>;
+  saveConnection(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/native-data/{providerType}/sources/{sourceName}/mapping */
-  saveMapping(args?: Record<string, any>): Promise<OASISResponse>;
+  saveMapping(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

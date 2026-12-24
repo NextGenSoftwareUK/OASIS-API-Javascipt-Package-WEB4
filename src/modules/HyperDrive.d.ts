@@ -5,239 +5,242 @@ export declare class HyperDriveModule {
   constructor(http: unknown);
 
   /** POST api/hyperDrive/sync/onet-peer-binding */
-  bindOnetPeer(args?: Record<string, any>): Promise<OASISResponse>;
+  bindOnetPeer(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/quota/status */
-  checkQuotaStatus(args?: Record<string, any>): Promise<OASISResponse>;
+  checkQuotaStatus(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/failover/triggers */
-  createFailoverTrigger(args?: Record<string, any>): Promise<OASISResponse>;
+  createFailoverTrigger(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/subscription/quota-notifications */
-  createQuotaNotification(args?: Record<string, any>): Promise<OASISResponse>;
+  createQuotaNotification(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/replication/triggers */
-  createReplicationTrigger(args?: Record<string, any>): Promise<OASISResponse>;
+  createReplicationTrigger(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/subscription/usage-alerts */
-  createUsageAlert(args?: Record<string, any>): Promise<OASISResponse>;
+  createUsageAlert(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/hyperDrive/failover/triggers/{id} */
-  deleteFailoverTrigger(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteFailoverTrigger(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/hyperDrive/subscription/quota-notifications/{id} */
-  deleteQuotaNotification(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteQuotaNotification(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/hyperDrive/replication/triggers/{id} */
-  deleteReplicationTrigger(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteReplicationTrigger(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** DELETE api/hyperDrive/subscription/usage-alerts/{id} */
-  deleteUsageAlert(args?: Record<string, any>): Promise<OASISResponse>;
+  deleteUsageAlert(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/intelligent-mode/disable */
-  disableIntelligentMode(args?: Record<string, any>): Promise<OASISResponse>;
+  disableIntelligentMode(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/intelligent-mode/enable */
-  enableIntelligentMode(args?: Record<string, any>): Promise<OASISResponse>;
+  enableIntelligentMode(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/ai/recommendations */
-  getAIRecommendations(args?: Record<string, any>): Promise<OASISResponse>;
+  getAIRecommendations(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/analytics/report */
-  getAnalyticsReport(args?: Record<string, any>): Promise<OASISResponse>;
+  getAnalyticsReport(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/best-provider */
-  getBestProvider(args?: Record<string, any>): Promise<OASISResponse>;
+  getBestProvider(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/config */
-  getConfiguration(args?: Record<string, any>): Promise<OASISResponse>;
+  getConfiguration(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/connections */
-  getConnectionCounts(args?: Record<string, any>): Promise<OASISResponse>;
+  getConnectionCounts(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/costs/history */
-  getCostHistory(args?: Record<string, any>): Promise<OASISResponse>;
+  getCostHistory(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/analytics/cost-optimization */
-  getCostOptimizationRecommendations(args?: Record<string, any>): Promise<OASISResponse>;
+  getCostOptimizationRecommendations(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/replication/cost-optimization */
-  getCostOptimizationRule(args?: Record<string, any>): Promise<OASISResponse>;
+  getCostOptimizationRule(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/costs/projections */
-  getCostProjections(args?: Record<string, any>): Promise<OASISResponse>;
+  getCostProjections(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/costs/current */
-  getCurrentCosts(args?: Record<string, any>): Promise<OASISResponse>;
+  getCurrentCosts(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/quota/usage */
-  getCurrentUsage(args?: Record<string, any>): Promise<OASISResponse>;
+  getCurrentUsage(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/dashboard */
-  getDashboardData(args?: Record<string, any>): Promise<OASISResponse>;
+  getDashboardData(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/data-permissions */
-  getDataPermissions(args?: Record<string, any>): Promise<OASISResponse>;
+  getDataPermissions(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/replication/data-type-rules */
-  getDataTypeReplicationRules(args?: Record<string, any>): Promise<OASISResponse>;
+  getDataTypeReplicationRules(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/failover/escalation-rules */
-  getEscalationRules(args?: Record<string, any>): Promise<OASISResponse>;
+  getEscalationRules(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/failover/rules */
-  getFailoverRules(args?: Record<string, any>): Promise<OASISResponse>;
+  getFailoverRules(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/failover/predictions */
-  getFailurePredictions(args?: Record<string, any>): Promise<OASISResponse>;
+  getFailurePredictions(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/providers/free */
-  getFreeProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  getFreeProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/mode */
-  getHyperDriveMode(args?: Record<string, any>): Promise<OASISResponse>;
+  getHyperDriveMode(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/intelligent-mode */
-  getIntelligentMode(args?: Record<string, any>): Promise<OASISResponse>;
+  getIntelligentMode(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/providers/low-cost */
-  getLowCostProviders(args?: Record<string, any>): Promise<OASISResponse>;
+  getLowCostProviders(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/metrics */
-  getMetrics(args?: Record<string, any>): Promise<OASISResponse>;
+  getMetrics(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/analytics/performance-optimization */
-  getPerformanceOptimizationRecommendations(args?: Record<string, any>): Promise<OASISResponse>;
+  getPerformanceOptimizationRecommendations(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/analytics/predictive/{providerType} */
-  getPredictiveAnalytics(args?: Record<string, any>): Promise<OASISResponse>;
+  getPredictiveAnalytics(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/failover/provider-rules */
-  getProviderFailoverRules(args?: Record<string, any>): Promise<OASISResponse>;
+  getProviderFailoverRules(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/metrics/{providerType} */
-  getProviderMetrics(args?: Record<string, any>): Promise<OASISResponse>;
+  getProviderMetrics(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/replication/provider-rules */
-  getProviderReplicationRules(args?: Record<string, any>): Promise<OASISResponse>;
+  getProviderReplicationRules(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/quota/limits */
-  getQuotaLimits(args?: Record<string, any>): Promise<OASISResponse>;
+  getQuotaLimits(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/subscription/quota-notifications */
-  getQuotaNotifications(args?: Record<string, any>): Promise<OASISResponse>;
+  getQuotaNotifications(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/replication/rules */
-  getReplicationRules(args?: Record<string, any>): Promise<OASISResponse>;
+  getReplicationRules(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/replication/schedule-rules */
-  getScheduleRules(args?: Record<string, any>): Promise<OASISResponse>;
+  getScheduleRules(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/recommendations/security */
-  getSecurityRecommendations(args?: Record<string, any>): Promise<OASISResponse>;
+  getSecurityRecommendations(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/recommendations/smart */
-  getSmartRecommendations(args?: Record<string, any>): Promise<OASISResponse>;
+  getSmartRecommendations(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/status */
-  getStatus(args?: Record<string, any>): Promise<OASISResponse>;
+  getStatus(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/subscription/config */
-  getSubscriptionConfig(args?: Record<string, any>): Promise<OASISResponse>;
+  getSubscriptionConfig(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/subscription/usage-alerts */
-  getUsageAlerts(args?: Record<string, any>): Promise<OASISResponse>;
+  getUsageAlerts(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/failover/preventive */
-  initiatePreventiveFailover(args?: Record<string, any>): Promise<OASISResponse>;
+  initiatePreventiveFailover(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/sync/offline-session-grant */
-  issueOfflineSessionGrant(args?: Record<string, any>): Promise<OASISResponse>;
+  issueOfflineSessionGrant(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** GET api/hyperDrive/sync/deliveries */
-  readDeliveries(args?: Record<string, any>): Promise<OASISResponse>;
+  readDeliveries(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/analytics/record */
-  recordAnalyticsData(args?: Record<string, any>): Promise<OASISResponse>;
+  recordAnalyticsData(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/record-connection */
-  recordConnection(args?: Record<string, any>): Promise<OASISResponse>;
+  recordConnection(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/failover/record-failure */
-  recordFailureEvent(args?: Record<string, any>): Promise<OASISResponse>;
+  recordFailureEvent(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/ai/record-performance */
-  recordPerformanceData(args?: Record<string, any>): Promise<OASISResponse>;
+  recordPerformanceData(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/record-request */
-  recordRequest(args?: Record<string, any>): Promise<OASISResponse>;
+  recordRequest(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/metrics/reset-all */
-  resetAllMetrics(args?: Record<string, any>): Promise<OASISResponse>;
+  resetAllMetrics(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/config/reset */
-  resetConfiguration(args?: Record<string, any>): Promise<OASISResponse>;
+  resetConfiguration(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/metrics/{providerType}/reset */
-  resetProviderMetrics(args?: Record<string, any>): Promise<OASISResponse>;
+  resetProviderMetrics(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/costs/limits */
-  setCostLimits(args?: Record<string, any>): Promise<OASISResponse>;
+  setCostLimits(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
+
+  /** PUT api/hyperDrive/mode */
+  setHyperDriveMode(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/config */
-  updateConfiguration(args?: Record<string, any>): Promise<OASISResponse>;
+  updateConfiguration(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/cost/{providerType} */
-  updateCostAnalysis(args?: Record<string, any>): Promise<OASISResponse>;
+  updateCostAnalysis(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/replication/cost-optimization */
-  updateCostOptimizationRule(args?: Record<string, any>): Promise<OASISResponse>;
+  updateCostOptimizationRule(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/data-permissions */
-  updateDataPermissions(args?: Record<string, any>): Promise<OASISResponse>;
+  updateDataPermissions(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/replication/data-type-rules */
-  updateDataTypeReplicationRule(args?: Record<string, any>): Promise<OASISResponse>;
+  updateDataTypeReplicationRule(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/failover/escalation-rules */
-  updateEscalationRule(args?: Record<string, any>): Promise<OASISResponse>;
+  updateEscalationRule(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/failover/rules */
-  updateFailoverRules(args?: Record<string, any>): Promise<OASISResponse>;
+  updateFailoverRules(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/failover/triggers/{id} */
-  updateFailoverTrigger(args?: Record<string, any>): Promise<OASISResponse>;
+  updateFailoverTrigger(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/geographic/{providerType} */
-  updateGeographicInfo(args?: Record<string, any>): Promise<OASISResponse>;
+  updateGeographicInfo(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/intelligent-mode */
-  updateIntelligentMode(args?: Record<string, any>): Promise<OASISResponse>;
+  updateIntelligentMode(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/failover/provider-rules */
-  updateProviderFailoverRule(args?: Record<string, any>): Promise<OASISResponse>;
+  updateProviderFailoverRule(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/replication/provider-rules */
-  updateProviderReplicationRule(args?: Record<string, any>): Promise<OASISResponse>;
+  updateProviderReplicationRule(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/subscription/quota-notifications/{id} */
-  updateQuotaNotification(args?: Record<string, any>): Promise<OASISResponse>;
+  updateQuotaNotification(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/replication/rules */
-  updateReplicationRules(args?: Record<string, any>): Promise<OASISResponse>;
+  updateReplicationRules(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/replication/triggers/{id} */
-  updateReplicationTrigger(args?: Record<string, any>): Promise<OASISResponse>;
+  updateReplicationTrigger(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/replication/schedule-rules */
-  updateScheduleRule(args?: Record<string, any>): Promise<OASISResponse>;
+  updateScheduleRule(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/subscription/config */
-  updateSubscriptionConfig(args?: Record<string, any>): Promise<OASISResponse>;
+  updateSubscriptionConfig(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** PUT api/hyperDrive/subscription/usage-alerts/{id} */
-  updateUsageAlert(args?: Record<string, any>): Promise<OASISResponse>;
+  updateUsageAlert(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 
   /** POST api/hyperDrive/config/validate */
-  validateConfiguration(args?: Record<string, any>): Promise<OASISResponse>;
+  validateConfiguration(args?: Record<string, any>, options?: { operationId?: string; timeoutMs?: number; signal?: AbortSignal; token?: string }): Promise<OASISResponse>;
 }

@@ -801,13 +801,22 @@
         "verb": "POST",
         "route": "inventory",
         "routeParams": [],
-        "queryParams": [],
+        "queryParams": [
+          {
+            "name": "catalogueItemId",
+            "type": "Guid",
+            "optional": true
+          }
+        ],
         "requestType": "InventoryItem",
         "responseType": {
           "wrapper": "OASISHttpResponseMessage",
           "inner": "IInventoryItem"
         },
-        "summary": "Adds an item to the avatar's inventory. Quantity (default 1): amount to add; if item with same name exists and Stack is true, this is added to existing Quantity. Stack (default true): if true and item exists by name, increment Quantity; if false and item exists, returns error \"Item already exists\". Accepts InventoryItem with Name, Description, optional Quantity, optional Stack, and optional MetaData."
+        "summary": "Adds an item to the avatar's inventory. Quantity (default 1): amount to add; if item with same name exists and Stack is true, this is added to existing Quantity. Stack (default true): if true and item exists by name, increment Quantity; if false and item exists, returns error \"Item already exists\". Accepts InventoryItem with Name, Description, optional Quantity, optional Stack, and optional MetaData. Optional catalogueItemId grants a STARNET inventory catalogue item: send only Quantity and Stack.",
+        "query": [
+          "catalogueItemId"
+        ]
       },
       "RemoveItemFromAvatarInventory": {
         "verb": "DELETE",
