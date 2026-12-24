@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `nft.countNFTsForAvatarAsync`, `nft.countGeoNFTsForAvatarAsync`, `avatar.getAvatarNames({ ids })`; the NFT and GeoNFT lists take `limit` and `offset`.
+
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
 - `scripts/extract-endpoints.js` leaves out the routes the OASIS repo's `Scripts/api_surface_allowlist.json` excludes from the SDK (internal service routes such as `POST api/subscription/usage/allowance-delegated`), so the coverage check and that file agree.
 
