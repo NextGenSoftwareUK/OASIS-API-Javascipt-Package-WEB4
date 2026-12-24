@@ -76,3 +76,16 @@ test('logout revokes the refresh token and clears the session', async () => {
   assert.strictEqual(revoked, 'r1');
   assert.strictEqual(tokenStore.getSession(), null);
 });
+
+test('a renewal that lands after sign-out does not sign back in', async () => {
+  const { HttpClient } = require('../src/core/httpClient');
+  const { TokenStore } = require('../src/core/tokenStore');
+  const tokenStore = new TokenStore({ persist: false });
+  tokenStore.setSession({ jwtToken: 'old', refreshToken: 'signed-out-while-in-flight' });
+  const http = new HttpClient({ baseUrl: 'https://api.test', tokenStore, fetchImpl: async () => {
+    tokenStore.clear();
+    return new Response(JSON.stringify({ result: { jwtToken: 'new', refreshToken: 'r2' } }), { headers: { 'Content-Type': 'application/json' } });
+  } });
+  assert.strictEqual(await http.renew('old'), false);
+  assert.strictEqual(tokenStore.getSession(), null);
+});

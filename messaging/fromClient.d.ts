@@ -4,24 +4,13 @@ interface OASISClientLike {
     http: {
         baseUrl: string;
         _customFetch?: typeof fetch | null;
+        renew?(expired: string): Promise<boolean>;
     };
     tokenStore: {
         getToken(): string | null;
-        getSession?(): {
-            refreshToken?: string;
-        } & Record<string, unknown> | null;
-    };
-    setToken?(jwt: string, extras?: Record<string, unknown>): void;
-    avatar?: {
-        refreshToken?(args: {
-            refreshToken: string;
-        }): Promise<{
-            isError?: boolean;
-            result?: {
-                jwtToken?: string;
-                refreshToken?: string;
-            };
-        }>;
+        getSession?(): ({
+            avatarId?: string;
+        } & Record<string, unknown>) | null;
     };
 }
 /**
@@ -31,6 +20,9 @@ interface OASISClientLike {
  *   await oasis.auth.login({ username, password });
  *   const chat = messagingFromClient(oasis, oasis.auth.getSession().avatarId);
  *   await chat.start();
+ *
+ * The chat only ever uses a session of its own avatar: if another tab signs in as someone else, it stops sending.
+ * An expired JWT is renewed by the client's own shared renewal, so the single-use refresh token is spent once.
  */
 export declare function messagingFromClient(client: OASISClientLike, avatarId: string, extras?: Partial<Omit<MessagingConnection, 'baseUrl' | 'avatarId' | 'getToken'>>): import("./controller").MessagingController & {
     dispose(): void;

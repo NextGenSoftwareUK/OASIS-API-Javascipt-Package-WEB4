@@ -418,6 +418,8 @@ var MessagingController = class {
     this.paused = false;
     this.cached = null;
     this.identity = null;
+    this.signIn = 0;
+    this.refreshing = null;
     // ---- persistence ---------------------------------------------------------------
     /** False after a failed read: nothing is written until the history has been read, or it would be lost. */
     this.loaded = true;
@@ -687,18 +689,14 @@ var MessagingController = class {
    * Anything else (including a failed refresh) propagates to the caller.
    */
   async withAuth(call) {
+    const signIn = this.signIn;
     try {
       const value = await call();
       this.authRequired = false;
       return value;
     } catch (e) {
       if (!(e instanceof MessagingApiError) || !e.auth) throw e;
-      let refreshed = false;
-      try {
-        refreshed = await this.options.onAuthRequired?.() === true;
-      } catch {
-        refreshed = false;
-      }
+      const refreshed = signIn !== this.signIn || await this.refreshSignIn();
       if (!refreshed) {
         this.authRequired = true;
         throw e;
@@ -707,6 +705,22 @@ var MessagingController = class {
       this.authRequired = false;
       return value;
     }
+  }
+  refreshSignIn() {
+    if (!this.refreshing) {
+      this.refreshing = (async () => {
+        try {
+          if (await this.options.onAuthRequired?.() !== true) return false;
+          this.signIn++;
+          return true;
+        } catch {
+          return false;
+        }
+      })().finally(() => {
+        this.refreshing = null;
+      });
+    }
+    return this.refreshing;
   }
   async mergeServerConversations() {
     const list = await this.withAuth(() => this.api.conversations());
@@ -1582,24 +1596,21 @@ function createMessagingController(connection) {
 
 // messaging-src/fromClient.ts
 function messagingFromClient(client, avatarId, extras = {}) {
+  const ownToken = () => {
+    const owner = client.tokenStore.getSession?.()?.avatarId;
+    return owner && owner.toLowerCase() !== avatarId.toLowerCase() ? null : client.tokenStore.getToken();
+  };
   return createMessagingController({
     ...extras,
     baseUrl: client.http.baseUrl,
     fetch: extras.fetch ?? client.http._customFetch ?? void 0,
     avatarId,
-    getToken: () => client.tokenStore.getToken(),
-    onAuthRequired: extras.onAuthRequired ?? (() => refreshSession(client))
+    getToken: ownToken,
+    onAuthRequired: extras.onAuthRequired ?? (async () => {
+      const expired = ownToken();
+      return !!expired && !!client.http.renew && client.http.renew(expired);
+    })
   });
-}
-async function refreshSession(client) {
-  const session = client.tokenStore.getSession?.();
-  const refresh = session?.refreshToken;
-  if (!refresh || !client.avatar?.refreshToken || !client.setToken) return false;
-  const response = await client.avatar.refreshToken({ refreshToken: refresh });
-  const jwt = response?.result?.jwtToken;
-  if (response?.isError || !jwt) return false;
-  client.setToken(jwt, { ...session, refreshToken: response.result?.refreshToken ?? refresh });
-  return true;
 }
 
 // messaging-src/push.ts

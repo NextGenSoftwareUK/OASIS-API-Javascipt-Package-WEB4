@@ -127,6 +127,9 @@ export declare class MessagingController {
      * Anything else (including a failed refresh) propagates to the caller.
      */
     private withAuth;
+    private signIn;
+    private refreshing;
+    private refreshSignIn;
     private mergeServerConversations;
     private mergeServerMessage;
     private get encryptionMode();

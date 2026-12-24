@@ -49,6 +49,8 @@ class MessagingController {
         this.paused = false;
         this.cached = null;
         this.identity = null;
+        this.signIn = 0;
+        this.refreshing = null;
         // ---- persistence ---------------------------------------------------------------
         /** False after a failed read: nothing is written until the history has been read, or it would be lost. */
         this.loaded = true;
@@ -314,6 +316,7 @@ class MessagingController {
      * Anything else (including a failed refresh) propagates to the caller.
      */
     async withAuth(call) {
+        const signIn = this.signIn;
         try {
             const value = await call();
             this.authRequired = false;
@@ -322,13 +325,8 @@ class MessagingController {
         catch (e) {
             if (!(e instanceof api_1.MessagingApiError) || !e.auth)
                 throw e;
-            let refreshed = false;
-            try {
-                refreshed = (await this.options.onAuthRequired?.()) === true;
-            }
-            catch {
-                refreshed = false;
-            }
+            // Calls made together fail together: one refresh serves them all, including those that fail after it.
+            const refreshed = signIn !== this.signIn || await this.refreshSignIn();
             if (!refreshed) {
                 this.authRequired = true;
                 throw e;
@@ -337,6 +335,22 @@ class MessagingController {
             this.authRequired = false;
             return value;
         }
+    }
+    refreshSignIn() {
+        if (!this.refreshing) {
+            this.refreshing = (async () => {
+                try {
+                    if ((await this.options.onAuthRequired?.()) !== true)
+                        return false;
+                    this.signIn++;
+                    return true;
+                }
+                catch {
+                    return false;
+                }
+            })().finally(() => { this.refreshing = null; });
+        }
+        return this.refreshing;
     }
     async mergeServerConversations() {
         const list = await this.withAuth(() => this.api.conversations());

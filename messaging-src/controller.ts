@@ -345,19 +345,36 @@ export class MessagingController {
    * Anything else (including a failed refresh) propagates to the caller.
    */
   private async withAuth<T>(call: () => Promise<T>): Promise<T> {
+    const signIn = this.signIn;
     try {
       const value = await call();
       this.authRequired = false;
       return value;
     } catch (e) {
       if (!(e instanceof MessagingApiError) || !e.auth) throw e;
-      let refreshed = false;
-      try { refreshed = (await this.options.onAuthRequired?.()) === true; } catch { refreshed = false; }
+      // Calls made together fail together: one refresh serves them all, including those that fail after it.
+      const refreshed = signIn !== this.signIn || await this.refreshSignIn();
       if (!refreshed) { this.authRequired = true; throw e; }
       const value = await call();
       this.authRequired = false;
       return value;
     }
+  }
+
+  private signIn = 0;
+  private refreshing: Promise<boolean> | null = null;
+
+  private refreshSignIn(): Promise<boolean> {
+    if (!this.refreshing) {
+      this.refreshing = (async () => {
+        try {
+          if ((await this.options.onAuthRequired?.()) !== true) return false;
+          this.signIn++;
+          return true;
+        } catch { return false; }
+      })().finally(() => { this.refreshing = null; });
+    }
+    return this.refreshing;
   }
 
   private async mergeServerConversations() {

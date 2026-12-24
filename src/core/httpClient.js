@@ -165,7 +165,11 @@ class HttpClient {
     return this._send(verb, path, options, this.tokenStore.getToken(), opId);
   }
 
-  /** True when a newer sign-in than `expired` is now stored. */
+  /** Renews the sign-in that `expired` belongs to, once however many callers ask. True when a newer one is stored. */
+  renew(expired) {
+    return this._renew(expired);
+  }
+
   async _renew(expired) {
     const session = this.tokenStore?.getSession?.();
     if (!session) return false;
@@ -179,6 +183,8 @@ class HttpClient {
         const res = await this._send('POST', 'api/avatar/refresh-token', { body: { refreshToken } }, null, newOperationId());
         const jwtToken = res.result?.jwtToken;
         if (res.isError || !jwtToken) return false;
+        // Signed out, or signed in as someone else, while this was in flight: that stands.
+        if (this.tokenStore.getSession()?.refreshToken !== refreshToken) return false;
         this.tokenStore.setSession({ ...session, jwtToken, refreshToken: res.result.refreshToken || refreshToken });
         return true;
       })().finally(() => renewals.delete(refreshToken));
