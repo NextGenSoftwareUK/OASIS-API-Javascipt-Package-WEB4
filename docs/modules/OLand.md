@@ -22,6 +22,8 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `confirmPayment` | POST | `api/oLand/orders/{orderId}/confirm-payment` | `orderId` |
 | `deleteOlandAsync` | POST | `api/oLand/delete-oland/{olandId}` | `olandId` |
 | `fulfil` | POST | `api/oLand/orders/{orderId}/fulfil` | `orderId` |
+| `retryMint` | POST | `api/oLand/orders/{orderId}/mint-retry` | `orderId` |
+| `recordMintCheck` | POST | `api/oLand/orders/{orderId}/parcels/{parcelId}/mint-check` | `orderId`, `parcelId` |
 | `getOlandPrice` | GET | `api/oLand/get-oland-price` | – |
 | `loadAllOlands` | GET | `api/oLand/load-all-olands` | – |
 | `loadOlandAsync` | GET | `api/oLand/load-oland/{olandId}` | `olandId` |
