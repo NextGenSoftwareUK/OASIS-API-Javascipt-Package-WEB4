@@ -19,6 +19,8 @@ class FilesModule {
     this.deleteFile = makeOperation(http, "api/files", "DELETE", "delete-file/{fileId}");
     // GET api/files/download-file/{fileId}
     this.downloadFile = makeOperation(http, "api/files", "GET", "download-file/{fileId}");
+    // GET api/files/download-file-content/{fileId}
+    this.downloadFileContent = makeOperation(http, "api/files", "GET", "download-file-content/{fileId}");
     // GET api/files/get-all-files-stored-for-current-logged-in-avatar
     this.getAllFilesStoredForCurrentLoggedInAvatar = makeOperation(http, "api/files", "GET", "get-all-files-stored-for-current-logged-in-avatar");
     // GET api/files/get-file-count-for-current-logged-in-avatar
@@ -29,6 +31,8 @@ class FilesModule {
     this.updateFileMetadata = makeOperation(http, "api/files", "PUT", "update-file-metadata/{fileId}");
     // POST api/files/upload-file
     this.uploadFile = makeOperation(http, "api/files", "POST", "upload-file");
+    // POST api/files/upload-file-content
+    this.uploadFileContent = makeOperation(http, "api/files", "POST", "upload-file-content");
   }
 }
 

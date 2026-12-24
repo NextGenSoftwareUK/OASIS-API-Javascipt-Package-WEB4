@@ -5071,6 +5071,41 @@
         "requestType": null,
         "responseType": null,
         "summary": "GET /api/files/get-file-count-for-current-logged-in-avatar"
+      },
+      "UploadFileContent": {
+        "verb": "POST",
+        "route": "upload-file-content",
+        "routeParams": [],
+        "queryParams": [
+          {
+            "name": "description",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "requestType": "IFormFile",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "StoredFile"
+        },
+        "summary": "Upload a file as multipart form data (field \"file\"), without base64 in the request."
+      },
+      "DownloadFileContent": {
+        "verb": "GET",
+        "route": "download-file-content/{fileId}",
+        "routeParams": [
+          {
+            "name": "fileId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "A file's bytes. Always sent as an attachment of unknown type, so an uploaded page or script never runs on this origin."
       }
     }
   },
@@ -8638,6 +8673,18 @@
           "inner": "bool"
         },
         "summary": "Removes one of the current avatar's push subscriptions (for example on sign-out)."
+      },
+      "LookupDeviceKeys": {
+        "verb": "POST",
+        "route": "device-keys/lookup",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "List<Guid>",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "List<MessagingDeviceKey>"
+        },
+        "summary": "Active public device keys of up to 100 avatars in one call, for sending to a group."
       }
     }
   },

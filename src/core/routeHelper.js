@@ -59,6 +59,10 @@ function resolveRoute(routeTemplate, args = {}) {
  */
 function makeOperation(http, routePrefix, verb, route, bodyParam) {
   return async function operation(args = {}) {
+    // A multipart upload is sent as it is.
+    if (typeof FormData !== 'undefined' && args instanceof FormData) {
+      return http.request(verb, `${routePrefix}/${route}`, { body: args });
+    }
     const { path, rest } = resolveRoute(route, args);
     const fullPath = path ? `${routePrefix}/${path}` : routePrefix;
     const hasBody = Object.keys(rest).length > 0;

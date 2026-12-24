@@ -173,6 +173,11 @@ class HttpClient {
       return { isError: true, message: `Network error calling ${url}: ${err.message}`, exception: err };
     }
 
+    // A file comes back as its bytes, not as an OASIS envelope.
+    if (res.ok && res.headers?.get?.('content-type')?.startsWith('application/octet-stream')) {
+      return { isError: false, message: null, result: new Uint8Array(await res.arrayBuffer()), statusCode: res.status };
+    }
+
     const text = await res.text();
     let json;
     try {

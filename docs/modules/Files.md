@@ -2,7 +2,7 @@
 
 Source controller: [`FilesController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/FilesController.cs)
 Route prefix: `api/files`
-7 operation(s).
+9 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -18,11 +18,13 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | --- | --- | --- | --- |
 | `deleteFile` | DELETE | `api/files/delete-file/{fileId}` | `fileId` |
 | `downloadFile` | GET | `api/files/download-file/{fileId}` | `fileId` |
+| `downloadFileContent` | GET | `api/files/download-file-content/{fileId}` | `fileId` |
 | `getAllFilesStoredForCurrentLoggedInAvatar` | GET | `api/files/get-all-files-stored-for-current-logged-in-avatar` | – |
 | `getFileCountForCurrentLoggedInAvatar` | GET | `api/files/get-file-count-for-current-logged-in-avatar` | – |
 | `getFileMetadata` | GET | `api/files/file-metadata/{fileId}` | `fileId` |
 | `updateFileMetadata` | PUT | `api/files/update-file-metadata/{fileId}` | `fileId` |
 | `uploadFile` | POST | `api/files/upload-file` | – |
+| `uploadFileContent` | POST | `api/files/upload-file-content` | – |
 
 ## Example
 
