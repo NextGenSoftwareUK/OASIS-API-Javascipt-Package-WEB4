@@ -109,6 +109,14 @@ class MessagingApi {
     async deviceKeys(avatarId) {
         return this.call('GET', `device-keys/${pathSegment('avatarId', avatarId)}`);
     }
+    /** The active keys of several avatars at once. The server takes up to 100 ids a call, so longer lists are split. */
+    async lookupDeviceKeys(avatarIds) {
+        const chunks = [];
+        for (let i = 0; i < avatarIds.length; i += 100)
+            chunks.push(avatarIds.slice(i, i + 100));
+        const found = await Promise.all(chunks.map(ids => this.call('POST', 'device-keys/lookup', ids)));
+        return found.flat();
+    }
     /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
     pushVapidKey() { return this.call('GET', 'push-subscriptions/vapid-public-key'); }
     /** Registers a browser's `PushSubscription` for "new message" pushes while the app is closed. Same endpoint again replaces it. */

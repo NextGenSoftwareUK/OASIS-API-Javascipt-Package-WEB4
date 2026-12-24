@@ -477,23 +477,18 @@ class MessagingController {
             ? [m.toAvatarId]
             : (this.conversations.get(m.conversationId)?.participantIds ?? []).filter(id => id !== this.avatarId);
         const identity = await this.deviceIdentity();
+        // One lookup for everyone, the sender included so their own history can be read elsewhere.
         const recipients = [];
-        let missing = !others.length;
-        // Together, not one after another: a group send waits for the slowest lookup, not the sum of them.
-        for (const keys of await Promise.all(others.map(avatar => this.withAuth(() => this.api.deviceKeys(avatar))))) {
-            if (!keys.length)
-                missing = true;
-            recipients.push(...keys);
-        }
-        if (missing) {
+        const found = others.length
+            ? await this.withAuth(() => this.api.lookupDeviceKeys([...others, this.avatarId])) : [];
+        recipients.push(...found);
+        const published = new Set(found.map(key => key.avatarId.toLowerCase()));
+        if (!others.length || others.some(id => !published.has(id.toLowerCase()))) {
             if (this.encryptionMode === 'required') {
                 throw new api_1.MessagingApiError('Not sent: the recipient has not set up encrypted messaging yet.', { network: false });
             }
             return m.content;
         }
-        // Include the sender's devices so their own history can be read elsewhere.
-        for (const key of await this.withAuth(() => this.api.deviceKeys(this.avatarId)))
-            recipients.push(key);
         if (!recipients.some(r => r.deviceId.toLowerCase() === identity.deviceId.toLowerCase()))
             recipients.push(identity);
         return (0, crypto_1.encryptContent)(m.content, { messageId: m.id, fromAvatarId: this.avatarId }, identity.deviceId, recipients);
