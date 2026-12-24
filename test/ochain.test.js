@@ -20,12 +20,16 @@ test('oChain calls the verify, proof and anchor routes', async () => {
   await client.oChain.getAnchor({ anchorId: id, checkChains: true });
   await client.oChain.getAnchorProof({ holonId: id, version: 0, anchorId: id });
   await client.oChain.anchorNow({ holonId: id });
+  await client.oChain.retryAnchor({ anchorId: id });
+  await client.oChain.verify({ holonId: id, knownCommitment: 'ab'.repeat(32) });
   assert.deepEqual(calls.map((c) => c.route), [
     `GET api/ochain/verify/${id}?includeReplicas=true`,
     `GET api/ochain/proof/${id}/3?rootHolonId=${id}`,
     'GET api/ochain/anchors/2026122310',
     `GET api/ochain/anchor/${id}?checkChains=true`,
     `GET api/ochain/anchor-proof/${id}/0?anchorId=${id}`,
-    `POST api/ochain/anchor/${id}`
+    `POST api/ochain/anchor/${id}`,
+    `POST api/ochain/anchor/${id}/retry`,
+    `GET api/ochain/verify/${id}?knownCommitment=${'ab'.repeat(32)}`
   ]);
 });

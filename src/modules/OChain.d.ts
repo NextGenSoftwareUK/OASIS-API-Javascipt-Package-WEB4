@@ -19,6 +19,9 @@ export declare class OChainModule {
   /** GET api/ochain/proof/{holonId}/{version} */
   getProof(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** POST api/ochain/anchor/{anchorId}/retry */
+  retryAnchor(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** GET api/ochain/verify/{holonId} */
   verify(args?: Record<string, any>): Promise<OASISResponse>;
 }

@@ -2,7 +2,7 @@
 
 Source controller: [`OChainController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/OChainController.cs)
 Route prefix: `api/ochain`
-6 operation(s).
+7 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -21,6 +21,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `getAnchorProof` | GET | `api/ochain/anchor-proof/{holonId}/{version}` | `holonId`, `version` |
 | `getAnchors` | GET | `api/ochain/anchors/{window}` | `window` |
 | `getProof` | GET | `api/ochain/proof/{holonId}/{version}` | `holonId`, `version` |
+| `retryAnchor` | POST | `api/ochain/anchor/{anchorId}/retry` | `anchorId` |
 | `verify` | GET | `api/ochain/verify/{holonId}` | `holonId` |
 
 ## Example

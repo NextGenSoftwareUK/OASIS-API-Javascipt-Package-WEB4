@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- New module `oChain` (`api/ochain`): `verify` checks a holon, everything below it and its versions against their OCHAIN stamps; `getProof` returns a proof of one saved version; `getAnchors`, `getAnchor` and `getAnchorProof` read the hourly anchors and prove a version up to a chain; `anchorNow` (Wizard only) anchors a holon at once.
+- New module `oChain` (`api/ochain`): `verify` checks a holon, everything below it and its versions against their OCHAIN stamps; `getProof` returns a proof of one saved version; `getAnchors`, `getAnchor` and `getAnchorProof` read the hourly anchors and prove a version up to a chain; `anchorNow` (Wizard only) anchors a holon at once. `retryAnchor` (Wizard only) tries one that is not final yet again. `verify` takes `knownCommitment` and `knownRoot`, values you saw earlier, to find a holon that was put back to an older version.
 - The CQL request bodies accept `includeProofs`, which adds each row's OCHAIN stamp check.
 - `keys.getPrivateWif`, `keys.decodePrivateWif` and `keys.base58CheckDecode` send the key in the request body (`{ source }` / `{ data }`), never in the URL. The old URL routes are gone from the API, so older SDK versions get a 404 for these three.
 - New: `avatar.changeEmail`, `avatar.confirmEmailChange`, `avatar.changePassword`, `messaging.groupInvitations`, `messaging.acceptGroupInvitation`, `messaging.declineGroupInvitation` and `oidc.authorizeClient`.

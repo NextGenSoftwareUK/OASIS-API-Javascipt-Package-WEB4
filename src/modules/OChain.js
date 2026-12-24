@@ -25,6 +25,8 @@ class OChainModule {
     this.getAnchors = makeOperation(http, "api/ochain", "GET", "anchors/{window}");
     // GET api/ochain/proof/{holonId}/{version}
     this.getProof = makeOperation(http, "api/ochain", "GET", "proof/{holonId}/{version}");
+    // POST api/ochain/anchor/{anchorId}/retry
+    this.retryAnchor = makeOperation(http, "api/ochain", "POST", "anchor/{anchorId}/retry");
     // GET api/ochain/verify/{holonId}
     this.verify = makeOperation(http, "api/ochain", "GET", "verify/{holonId}");
   }
