@@ -105,6 +105,8 @@ class AvatarModule {
     this.getAvatarInventoryCount = makeOperation(http, "api/avatar", "GET", "inventory/count");
     // GET api/avatar/inventory/{itemId}
     this.getAvatarInventoryItem = makeOperation(http, "api/avatar", "GET", "inventory/{itemId}");
+    // POST api/avatar/names
+    this.getAvatarNames = makeOperation(http, "api/avatar", "POST", "names", "ids");
     // GET api/avatar/get-avatar-portrait-by-email/{email}
     this.getAvatarPortraitByEmail = makeOperation(http, "api/avatar", "GET", "get-avatar-portrait-by-email/{email}");
     // GET api/avatar/get-avatar-portrait-by-email/{email}/{providerType}/{setGlobally}

@@ -16,6 +16,12 @@ export declare class NftModule {
   /** POST api/nft/collect-nft */
   collectNFTAsync(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** GET api/nft/count-geo-nfts-for-avatar/{avatarId} */
+  countGeoNFTsForAvatarAsync(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** GET api/nft/count-nfts-for-avatar/{avatarId} */
+  countNFTsForAvatarAsync(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** POST api/nft/create-web4-nft-collection */
   createWeb4NFTCollectionAsync(args?: Record<string, any>): Promise<OASISResponse>;
 

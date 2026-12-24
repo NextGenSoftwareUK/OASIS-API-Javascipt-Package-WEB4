@@ -2201,6 +2201,19 @@
         "requestType": null,
         "responseType": null,
         "summary": "GET /api/avatar/verify-email/{providerType}/{setGlobally}"
+      },
+      "GetAvatarNames": {
+        "verb": "POST",
+        "route": "names",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "IEnumerable<AvatarName>"
+        },
+        "summary": "Usernames of up to 100 avatar ids. Pass { ids: [...] }.",
+        "bodyParam": "ids"
       }
     }
   },
@@ -8698,7 +8711,18 @@
             "type": "Guid"
           }
         ],
-        "queryParams": [],
+        "queryParams": [
+          {
+            "name": "limit",
+            "type": "int",
+            "optional": true
+          },
+          {
+            "name": "offset",
+            "type": "int",
+            "optional": true
+          }
+        ],
         "requestType": null,
         "responseType": {
           "wrapper": "OASISResult",
@@ -8732,7 +8756,18 @@
             "type": "Guid"
           }
         ],
-        "queryParams": [],
+        "queryParams": [
+          {
+            "name": "limit",
+            "type": "int",
+            "optional": true
+          },
+          {
+            "name": "offset",
+            "type": "int",
+            "optional": true
+          }
+        ],
         "requestType": null,
         "responseType": {
           "wrapper": "OASISResult",
@@ -9571,6 +9606,40 @@
         "requestType": null,
         "responseType": null,
         "summary": "POST /api/Nft/update-web4-nft/{providerType}/{setGlobally}"
+      },
+      "CountNFTsForAvatarAsync": {
+        "verb": "GET",
+        "route": "count-nfts-for-avatar/{avatarId}",
+        "routeParams": [
+          {
+            "name": "avatarId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "int"
+        },
+        "summary": "How many NFTs the avatar has."
+      },
+      "CountGeoNFTsForAvatarAsync": {
+        "verb": "GET",
+        "route": "count-geo-nfts-for-avatar/{avatarId}",
+        "routeParams": [
+          {
+            "name": "avatarId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "int"
+        },
+        "summary": "How many GeoNFTs the avatar has."
       }
     }
   },
