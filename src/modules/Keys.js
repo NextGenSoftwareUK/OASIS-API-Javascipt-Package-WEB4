@@ -15,14 +15,14 @@ class KeysModule {
   constructor(http) {
     this._http = http;
 
-    // POST api/keys/base58-check-decode/{data}
-    this.base58CheckDecode = makeOperation(http, "api/keys", "POST", "base58-check-decode/{data}");
+    // POST api/keys/base58-check-decode
+    this.base58CheckDecode = makeOperation(http, "api/keys", "POST", "base58-check-decode");
     // POST api/keys/clear-cache
     this.clearCache = makeOperation(http, "api/keys", "POST", "clear-cache");
     // POST api/keys/create
     this.createKey = makeOperation(http, "api/keys", "POST", "create");
-    // POST api/keys/decode-private-wif/{data}
-    this.decodePrivateWif = makeOperation(http, "api/keys", "POST", "decode-private-wif/{data}");
+    // POST api/keys/decode-private-wif
+    this.decodePrivateWif = makeOperation(http, "api/keys", "POST", "decode-private-wif");
     // DELETE api/keys/{keyId}
     this.deleteKey = makeOperation(http, "api/keys", "DELETE", "{keyId}");
     // POST api/keys/encode-signature/{source}
@@ -79,8 +79,8 @@ class KeysModule {
     this.getAvatarUsernameForProviderUniqueStorageKey = makeOperation(http, "api/keys", "GET", "get-avatar-username-for-provider-unique-storage-key/{providerKey}");
     // GET api/keys/stats
     this.getKeyStats = makeOperation(http, "api/keys", "GET", "stats");
-    // POST api/keys/get-private-wifi/{source}
-    this.getPrivateWif = makeOperation(http, "api/keys", "POST", "get-private-wifi/{source}");
+    // POST api/keys/get-private-wifi
+    this.getPrivateWif = makeOperation(http, "api/keys", "POST", "get-private-wifi");
     // GET api/keys/get-provider-private-key-for-avatar-by-id
     this.getProviderPrivateKeyForAvatarById = makeOperation(http, "api/keys", "GET", "get-provider-private-key-for-avatar-by-id");
     // GET api/keys/get-provider-private-key-for-avatar-by-username

@@ -17,6 +17,8 @@ class OidcModule {
 
     // GET /oauth/authorize
     this.authorize = makeOperation(http, "", "GET", "oauth/authorize");
+    // GET /oauth/authorize/client
+    this.authorizeClient = makeOperation(http, "", "GET", "oauth/authorize/client");
     // GET /.well-known/openid-configuration
     this.getDiscoveryDocument = makeOperation(http, "", "GET", ".well-known/openid-configuration");
     // GET /oauth/jwks
