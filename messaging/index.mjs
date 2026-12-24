@@ -125,6 +125,13 @@ var MessagingApi = class {
   async deviceKeys(avatarId) {
     return this.call("GET", `device-keys/${pathSegment("avatarId", avatarId)}`);
   }
+  /** The active keys of several avatars at once. The server takes up to 100 ids a call, so longer lists are split. */
+  async lookupDeviceKeys(avatarIds) {
+    const chunks = [];
+    for (let i = 0; i < avatarIds.length; i += 100) chunks.push(avatarIds.slice(i, i + 100));
+    const found = await Promise.all(chunks.map((ids) => this.call("POST", "device-keys/lookup", ids)));
+    return found.flat();
+  }
   /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
   pushVapidKey() {
     return this.call("GET", "push-subscriptions/vapid-public-key");
@@ -858,18 +865,15 @@ var MessagingController = class {
     const others = m.toAvatarId ? [m.toAvatarId] : (this.conversations.get(m.conversationId)?.participantIds ?? []).filter((id) => id !== this.avatarId);
     const identity = await this.deviceIdentity();
     const recipients = [];
-    let missing = !others.length;
-    for (const keys of await Promise.all(others.map((avatar) => this.withAuth(() => this.api.deviceKeys(avatar))))) {
-      if (!keys.length) missing = true;
-      recipients.push(...keys);
-    }
-    if (missing) {
+    const found = others.length ? await this.withAuth(() => this.api.lookupDeviceKeys([...others, this.avatarId])) : [];
+    recipients.push(...found);
+    const published = new Set(found.map((key) => key.avatarId.toLowerCase()));
+    if (!others.length || others.some((id) => !published.has(id.toLowerCase()))) {
       if (this.encryptionMode === "required") {
         throw new MessagingApiError("Not sent: the recipient has not set up encrypted messaging yet.", { network: false });
       }
       return m.content;
     }
-    for (const key of await this.withAuth(() => this.api.deviceKeys(this.avatarId))) recipients.push(key);
     if (!recipients.some((r) => r.deviceId.toLowerCase() === identity.deviceId.toLowerCase())) recipients.push(identity);
     return encryptContent(m.content, { messageId: m.id, fromAvatarId: this.avatarId }, identity.deviceId, recipients);
   }

@@ -123,6 +123,15 @@ export class MessagingApi {
     return this.call('GET', `device-keys/${pathSegment('avatarId', avatarId)}`);
   }
 
+  /** The active keys of several avatars at once. The server takes up to 100 ids a call, so longer lists are split. */
+  async lookupDeviceKeys(avatarIds: string[]): Promise<{ avatarId: string; deviceId: string; publicKey: string }[]> {
+    const chunks: string[][] = [];
+    for (let i = 0; i < avatarIds.length; i += 100) chunks.push(avatarIds.slice(i, i + 100));
+    const found = await Promise.all(chunks.map(ids =>
+      this.call<{ avatarId: string; deviceId: string; publicKey: string }[]>('POST', 'device-keys/lookup', ids)));
+    return found.flat();
+  }
+
   /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
   pushVapidKey(): Promise<PushVapidKey> { return this.call('GET', 'push-subscriptions/vapid-public-key'); }
 

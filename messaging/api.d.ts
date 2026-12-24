@@ -51,6 +51,12 @@ export declare class MessagingApi {
         publicKey: string;
         createdDate?: string;
     }[]>;
+    /** The active keys of several avatars at once. The server takes up to 100 ids a call, so longer lists are split. */
+    lookupDeviceKeys(avatarIds: string[]): Promise<{
+        avatarId: string;
+        deviceId: string;
+        publicKey: string;
+    }[]>;
     /** Whether this server sends push, and the VAPID key a browser needs to subscribe (`applicationServerKey`). */
     pushVapidKey(): Promise<PushVapidKey>;
     /** Registers a browser's `PushSubscription` for "new message" pushes while the app is closed. Same endpoint again replaces it. */

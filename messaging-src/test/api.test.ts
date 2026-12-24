@@ -92,3 +92,16 @@ test('query numbers are encoded, so a string limit cannot add query fields', asy
   assert.equal(urls[0], 'https://api.test/api/messaging/groups/g-1/messages?limit=5%26x%3D1&offset=0');
   assert.equal(urls[1], 'https://api.test/api/messaging/sync?limit=7%26y%3D2');
 });
+
+test('the bulk key lookup sends at most 100 ids a call and joins the answers', async () => {
+  const sizes: number[] = [];
+  const a = api(async (url: string, init: any) => {
+    assert.equal(url, 'https://api.test/api/messaging/device-keys/lookup');
+    const ids: string[] = JSON.parse(init.body);
+    sizes.push(ids.length);
+    return ok(ids.map(avatarId => ({ avatarId, deviceId: 'd', publicKey: 'k' })));
+  });
+  const found = await a.lookupDeviceKeys(Array.from({ length: 150 }, (_, i) => `avatar-${i}`));
+  assert.deepEqual(sizes, [100, 50]);
+  assert.equal(found.length, 150);
+});

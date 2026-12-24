@@ -24,6 +24,12 @@ export class FakeApi {
     return true;
   }
   async deviceKeys(avatarId: string) { this.guard(); return this.keys.get(avatarId) ?? []; }
+  lookups: string[][] = [];
+  async lookupDeviceKeys(avatarIds: string[]) {
+    this.guard();
+    this.lookups.push(avatarIds);
+    return avatarIds.flatMap(avatarId => (this.keys.get(avatarId) ?? []).map(key => ({ ...key, avatarId })));
+  }
   revoked: string[] = [];
   async revokeDeviceKey(deviceId: string, owner = 'me') {
     this.guard();
