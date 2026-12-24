@@ -49,10 +49,10 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `getAll` | GET | `api/avatar/get-all-avatars` | – |
 | `getAllAvatarDetails` | GET | `api/avatar/get-all-avatar-details` | – |
 | `getAllAvatarDetailsByProviderTypeSetGlobally` | GET | `api/avatar/get-all-avatar-details/{providerType}/{setGlobally}` | `providerType`, `setGlobally` |
-| `getAllAvatarNames` | GET | `api/avatar/get-all-avatar-names/{includeUsernames}/{includeIds}` | `includeUsernames`, `includeIds` |
-| `getAllAvatarNamesByIncludeUsernamesIncludeIds` | GET | `api/avatar/get-all-avatar-names/{includeUsernames}/{includeIds}/{providerType}/{setGlobally}` | `includeUsernames`, `includeIds`, `providerType`, `setGlobally` |
-| `getAllAvatarNamesGroupedByName` | GET | `api/avatar/get-all-avatar-names-grouped-by-name/{includeUsernames}/{includeIds}` | `includeUsernames`, `includeIds` |
-| `getAllAvatarNamesGroupedByNameByIncludeUsernamesIncludeIds` | GET | `api/avatar/get-all-avatar-names-grouped-by-name/{includeUsernames}/{includeIds}/{providerType}/{setGlobally}` | `includeUsernames`, `includeIds`, `providerType`, `setGlobally` |
+| `getAllAvatarNames` | GET | `api/avatar/get-all-avatar-names/{includeUsernames}/{includeIds}` (Wizard only) | `includeUsernames`, `includeIds` |
+| `getAllAvatarNamesByIncludeUsernamesIncludeIds` | GET | `api/avatar/get-all-avatar-names/{includeUsernames}/{includeIds}/{providerType}/{setGlobally}` (Wizard only) | `includeUsernames`, `includeIds`, `providerType`, `setGlobally` |
+| `getAllAvatarNamesGroupedByName` | GET | `api/avatar/get-all-avatar-names-grouped-by-name/{includeUsernames}/{includeIds}` (Wizard only) | `includeUsernames`, `includeIds` |
+| `getAllAvatarNamesGroupedByNameByIncludeUsernamesIncludeIds` | GET | `api/avatar/get-all-avatar-names-grouped-by-name/{includeUsernames}/{includeIds}/{providerType}/{setGlobally}` (Wizard only) | `includeUsernames`, `includeIds`, `providerType`, `setGlobally` |
 | `getAllAvatarsByProviderTypeSetGlobally` | GET | `api/avatar/get-all-avatars/{providerType}/{setGlobally}` | `providerType`, `setGlobally` |
 | `getAvatarDetail` | GET | `api/avatar/get-avatar-detail-by-id/{id:guid}` | `id` |
 | `getAvatarDetailByEmail` | GET | `api/avatar/get-avatar-detail-by-email/{email}` | `email` |

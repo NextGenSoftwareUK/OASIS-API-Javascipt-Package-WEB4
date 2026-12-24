@@ -106,16 +106,16 @@ export declare class AvatarModule {
   /** GET api/avatar/get-all-avatar-details/{providerType}/{setGlobally} */
   getAllAvatarDetailsByProviderTypeSetGlobally(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** GET api/avatar/get-all-avatar-names/{includeUsernames}/{includeIds} */
+  /** GET api/avatar/get-all-avatar-names/{includeUsernames}/{includeIds} (Wizard only) */
   getAllAvatarNames(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** GET api/avatar/get-all-avatar-names/{includeUsernames}/{includeIds}/{providerType}/{setGlobally} */
+  /** GET api/avatar/get-all-avatar-names/{includeUsernames}/{includeIds}/{providerType}/{setGlobally} (Wizard only) */
   getAllAvatarNamesByIncludeUsernamesIncludeIds(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** GET api/avatar/get-all-avatar-names-grouped-by-name/{includeUsernames}/{includeIds} */
+  /** GET api/avatar/get-all-avatar-names-grouped-by-name/{includeUsernames}/{includeIds} (Wizard only) */
   getAllAvatarNamesGroupedByName(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** GET api/avatar/get-all-avatar-names-grouped-by-name/{includeUsernames}/{includeIds}/{providerType}/{setGlobally} */
+  /** GET api/avatar/get-all-avatar-names-grouped-by-name/{includeUsernames}/{includeIds}/{providerType}/{setGlobally} (Wizard only) */
   getAllAvatarNamesGroupedByNameByIncludeUsernamesIncludeIds(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** GET api/avatar/get-all-avatars/{providerType}/{setGlobally} */
