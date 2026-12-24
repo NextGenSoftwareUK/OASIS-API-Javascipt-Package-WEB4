@@ -35,10 +35,10 @@ class AvatarModule {
     this.authenticateDid = makeOperation(http, "api/avatar", "POST", "authenticate-did");
     // POST api/avatar/authenticate-mfa
     this.authenticateMfa = makeOperation(http, "api/avatar", "POST", "authenticate-mfa");
-    // POST api/avatar/authenticate-token/{JWTToken}
-    this.authenticateToken = makeOperation(http, "api/avatar", "POST", "authenticate-token/{JWTToken}");
-    // POST api/avatar/authenticate-token/{JWTToken}/{providerType}/{setGlobally}
-    this.authenticateTokenWithProvider = makeOperation(http, "api/avatar", "POST", "authenticate-token/{JWTToken}/{providerType}/{setGlobally}");
+    // POST api/avatar/authenticate-token
+    this.authenticateToken = makeOperation(http, "api/avatar", "POST", "authenticate-token");
+    // POST api/avatar/authenticate-token/{providerType}/{setGlobally}
+    this.authenticateTokenWithProvider = makeOperation(http, "api/avatar", "POST", "authenticate-token/{providerType}/{setGlobally}");
     // GET api/avatar/inventory/{itemId}/has
     this.avatarHasItem = makeOperation(http, "api/avatar", "GET", "inventory/{itemId}/has");
     // GET api/avatar/inventory/has-by-name

@@ -2082,26 +2082,17 @@
       },
       "AuthenticateToken": {
         "verb": "POST",
-        "route": "authenticate-token/{JWTToken}",
-        "routeParams": [
-          {
-            "name": "JWTToken",
-            "type": "string"
-          }
-        ],
+        "route": "authenticate-token",
+        "routeParams": [],
         "queryParams": [],
         "requestType": null,
         "responseType": null,
-        "summary": "POST /api/avatar/authenticate-token/{JWTToken}"
+        "summary": "POST /api/avatar/authenticate-token"
       },
       "AuthenticateTokenWithProvider": {
         "verb": "POST",
-        "route": "authenticate-token/{JWTToken}/{providerType}/{setGlobally}",
+        "route": "authenticate-token/{providerType}/{setGlobally}",
         "routeParams": [
-          {
-            "name": "JWTToken",
-            "type": "string"
-          },
           {
             "name": "providerType",
             "type": "string"
@@ -2114,7 +2105,7 @@
         "queryParams": [],
         "requestType": null,
         "responseType": null,
-        "summary": "POST /api/avatar/authenticate-token/{JWTToken}/{providerType}/{setGlobally}"
+        "summary": "POST /api/avatar/authenticate-token/{providerType}/{setGlobally}"
       },
       "GetDidChallenge": {
         "verb": "GET",
@@ -7594,13 +7585,8 @@
       },
       "EncodeSignature": {
         "verb": "POST",
-        "route": "encode-signature/{source}",
-        "routeParams": [
-          {
-            "name": "source",
-            "type": "byte[]"
-          }
-        ],
+        "route": "encode-signature",
+        "routeParams": [],
         "queryParams": [],
         "requestType": null,
         "responseType": {

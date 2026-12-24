@@ -7,6 +7,9 @@
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
 - `scripts/extract-endpoints.js` leaves out the routes the OASIS repo's `Scripts/api_surface_allowlist.json` excludes from the SDK (internal service routes such as `POST api/subscription/usage/allowance-delegated`), so the coverage check and that file agree.
 
+- `avatar.authenticateToken`, `avatar.authenticateTokenWithProvider` and `keys.encodeSignature` send `JWTToken` / `source` in
+  the request body instead of the URL, matching the WEB4 routes. The call arguments are unchanged.
+
 Security hardening (path parameters and response keys).
 
 - Route path parameters are percent-encoded and checked: a value that is empty, `.` or `..`, or that contains `/` or `\`
