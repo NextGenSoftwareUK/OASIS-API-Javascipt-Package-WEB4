@@ -716,28 +716,37 @@ export class MessagingController {
 
   // ---- persistence ---------------------------------------------------------------
 
+  /** False after a failed read: nothing is written until the history has been read, or it would be lost. */
+  private loaded = true;
+
   private async load() {
     let raw: string | null = null;
-    try { raw = await this.storage.get(this.storageKey); } catch { raw = null; }
-    if (!raw) return;
     let records: string[] = [];
-    if (keepsRecords(this.storage)) {
-      try { records = await this.storage.loadRecords(this.storageKey); }
-      catch (e) { this.warnNotSaved(e); }
+    try {
+      raw = await this.storage.get(this.storageKey);
+      if (raw && keepsRecords(this.storage)) records = await this.storage.loadRecords(this.storageKey);
+    } catch (e) {
+      this.loaded = false;
+      this.warnNotSaved(e);
+      return;
     }
+    this.loaded = true;
+    if (!raw) return;
     let data: Persisted;
     try { data = JSON.parse(raw) as Persisted; } catch { return; }
     if (data.v !== 1) return;
-    this.cursor = data.cursor;
-    data.messages.forEach(m => this.upsert(m));
+    // A later read than the first one may find newer copies already here from the server; those stay.
+    this.cursor = this.cursor ?? data.cursor;
+    const unknown = (m: ChatMessage) => !this.messageIndex.has(m.id);
+    data.messages.filter(unknown).forEach(m => this.upsert(m));
     for (const record of records) {
       const message = JSON.parse(record) as ChatMessage;
       this.savedRecords.set(message.id, record);
-      this.upsert(message);
+      if (unknown(message)) this.upsert(message);
     }
-    data.conversations.forEach(c => this.conversations.set(c.id, c));
-    this.pendingDelivered = new Set(data.pendingDelivered);
-    this.pendingRead = new Set(data.pendingRead);
+    data.conversations.filter(c => !this.conversations.has(c.id)).forEach(c => this.conversations.set(c.id, c));
+    data.pendingDelivered.forEach(id => this.pendingDelivered.add(id));
+    data.pendingRead.forEach(id => this.pendingRead.add(id));
     // A message that was mid-send when the app closed is retried; the server dedupes by id.
     this.messageIndex.forEach(m => { if (m.isOwn && m.state === 'sending') m.state = 'queued'; });
   }
@@ -759,18 +768,19 @@ export class MessagingController {
   }
 
   private persist(): Promise<void> {
-    const storage = this.storage;
-    const saved = this.savedMessages();
-    const records = keepsRecords(storage) ? new Map(saved.map(m => [m.id, JSON.stringify(m)])) : null;
-    const snapshot: Persisted = {
-      v: 1, cursor: this.cursor,
-      messages: records ? [] : saved,
-      conversations: Array.from(this.conversations.values()),
-      pendingDelivered: Array.from(this.pendingDelivered),
-      pendingRead: Array.from(this.pendingRead)
-    };
-    const json = JSON.stringify(snapshot);
     this.persistChain = this.persistChain.then(async () => {
+      if (!this.loaded) await this.load();
+      if (!this.loaded) return;
+      const storage = this.storage;
+      const saved = this.savedMessages();
+      const records = keepsRecords(storage) ? new Map(saved.map(m => [m.id, JSON.stringify(m)])) : null;
+      const snapshot: Persisted = {
+        v: 1, cursor: this.cursor,
+        messages: records ? [] : saved,
+        conversations: Array.from(this.conversations.values()),
+        pendingDelivered: Array.from(this.pendingDelivered),
+        pendingRead: Array.from(this.pendingRead)
+      };
       // Messages first: the sync position is saved only once what it covers is.
       if (records && keepsRecords(storage)) {
         const put = Array.from(records).filter(([id, value]) => this.savedRecords.get(id) !== value).map(([id, value]) => ({ id, value }));
@@ -779,7 +789,9 @@ export class MessagingController {
         for (const record of put) this.savedRecords.set(record.id, record.value);
         for (const id of remove) this.savedRecords.delete(id);
       }
-      await storage.set(this.storageKey, json);
+      await storage.set(this.storageKey, JSON.stringify(snapshot));
+      // The old plain text copy of the history is no longer needed and would keep localStorage full.
+      if (keepsRecords(storage)) await storage.forgetEarlier?.(this.storageKey);
       if (this.storageWarning) { this.storageWarning = undefined; this.emit(); }
     }).catch(e => this.warnNotSaved(e));
     return this.persistChain;

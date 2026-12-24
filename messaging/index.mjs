@@ -197,8 +197,20 @@ var done = (request) => new Promise((resolve, reject) => {
   request.onsuccess = () => resolve(request.result);
   request.onerror = () => reject(request.error);
 });
+var earlierValues = {
+  async get(key) {
+    const s = globalThis.localStorage;
+    return s ? s.getItem(key) : null;
+  },
+  async set(key, value) {
+    globalThis.localStorage.setItem(key, value);
+  },
+  async remove(key) {
+    globalThis.localStorage?.removeItem(key);
+  }
+};
 var IndexedDbStorage = class {
-  constructor(factory = globalThis.indexedDB, keyRange = globalThis.IDBKeyRange, earlier = new BrowserStorage(), name = "oasis-messaging") {
+  constructor(factory = globalThis.indexedDB, keyRange = globalThis.IDBKeyRange, earlier = earlierValues, name = "oasis-messaging") {
     this.factory = factory;
     this.keyRange = keyRange;
     this.earlier = earlier;
@@ -212,15 +224,31 @@ var IndexedDbStorage = class {
         request.result.createObjectStore("values");
         request.result.createObjectStore("records");
       };
-      this.database = done(request);
-      this.database.catch(() => {
+      const opening = done(request).then((database) => {
+        database.onclose = () => {
+          if (this.database === opening) this.database = null;
+        };
+        return database;
+      });
+      this.database = opening;
+      opening.catch(() => {
         this.database = null;
       });
     }
     return this.database;
   }
+  async transaction(store, mode) {
+    const database = await this.open();
+    try {
+      return database.transaction(store, mode);
+    } catch (e) {
+      if (e?.name !== "InvalidStateError") throw e;
+      this.database = null;
+      return (await this.open()).transaction(store, mode);
+    }
+  }
   async write(store, work) {
-    const transaction = (await this.open()).transaction(store, "readwrite");
+    const transaction = await this.transaction(store, "readwrite");
     await new Promise((resolve, reject) => {
       transaction.oncomplete = () => resolve();
       transaction.onerror = transaction.onabort = () => reject(transaction.error);
@@ -228,11 +256,18 @@ var IndexedDbStorage = class {
     });
   }
   async read(store, request) {
-    return done(request((await this.open()).transaction(store, "readonly").objectStore(store)));
+    return done(request((await this.transaction(store, "readonly")).objectStore(store)));
   }
   async get(key) {
     const value = await this.read("values", (s) => s.get(key));
-    return value ?? this.earlier.get(key);
+    if (value !== void 0) return value;
+    const old = await this.earlier.get(key);
+    if (old !== null) await this.set(key, old).catch(() => {
+    });
+    return old;
+  }
+  async forgetEarlier(key) {
+    if (await this.read("values", (s) => s.get(key)) !== void 0) await this.earlier.remove(key);
   }
   async set(key, value) {
     await this.write("values", (s) => s.put(value, key));
@@ -383,6 +418,9 @@ var MessagingController = class {
     this.paused = false;
     this.cached = null;
     this.identity = null;
+    // ---- persistence ---------------------------------------------------------------
+    /** False after a failed read: nothing is written until the history has been read, or it would be lost. */
+    this.loaded = true;
     this.options = options;
     this.api = options.api;
     this.avatarId = options.avatarId;
@@ -1033,23 +1071,19 @@ var MessagingController = class {
       lastActivity: last?.serverReceivedAt ?? last?.createdAt ?? existing?.lastActivity ?? new Date(this.now).toISOString()
     });
   }
-  // ---- persistence ---------------------------------------------------------------
   async load() {
     let raw = null;
+    let records = [];
     try {
       raw = await this.storage.get(this.storageKey);
-    } catch {
-      raw = null;
+      if (raw && keepsRecords(this.storage)) records = await this.storage.loadRecords(this.storageKey);
+    } catch (e) {
+      this.loaded = false;
+      this.warnNotSaved(e);
+      return;
     }
+    this.loaded = true;
     if (!raw) return;
-    let records = [];
-    if (keepsRecords(this.storage)) {
-      try {
-        records = await this.storage.loadRecords(this.storageKey);
-      } catch (e) {
-        this.warnNotSaved(e);
-      }
-    }
     let data;
     try {
       data = JSON.parse(raw);
@@ -1057,16 +1091,17 @@ var MessagingController = class {
       return;
     }
     if (data.v !== 1) return;
-    this.cursor = data.cursor;
-    data.messages.forEach((m) => this.upsert(m));
+    this.cursor = this.cursor ?? data.cursor;
+    const unknown = (m) => !this.messageIndex.has(m.id);
+    data.messages.filter(unknown).forEach((m) => this.upsert(m));
     for (const record of records) {
       const message = JSON.parse(record);
       this.savedRecords.set(message.id, record);
-      this.upsert(message);
+      if (unknown(message)) this.upsert(message);
     }
-    data.conversations.forEach((c) => this.conversations.set(c.id, c));
-    this.pendingDelivered = new Set(data.pendingDelivered);
-    this.pendingRead = new Set(data.pendingRead);
+    data.conversations.filter((c) => !this.conversations.has(c.id)).forEach((c) => this.conversations.set(c.id, c));
+    data.pendingDelivered.forEach((id) => this.pendingDelivered.add(id));
+    data.pendingRead.forEach((id) => this.pendingRead.add(id));
     this.messageIndex.forEach((m) => {
       if (m.isOwn && m.state === "sending") m.state = "queued";
     });
@@ -1086,19 +1121,20 @@ var MessagingController = class {
     this.emit();
   }
   persist() {
-    const storage = this.storage;
-    const saved = this.savedMessages();
-    const records = keepsRecords(storage) ? new Map(saved.map((m) => [m.id, JSON.stringify(m)])) : null;
-    const snapshot = {
-      v: 1,
-      cursor: this.cursor,
-      messages: records ? [] : saved,
-      conversations: Array.from(this.conversations.values()),
-      pendingDelivered: Array.from(this.pendingDelivered),
-      pendingRead: Array.from(this.pendingRead)
-    };
-    const json = JSON.stringify(snapshot);
     this.persistChain = this.persistChain.then(async () => {
+      if (!this.loaded) await this.load();
+      if (!this.loaded) return;
+      const storage = this.storage;
+      const saved = this.savedMessages();
+      const records = keepsRecords(storage) ? new Map(saved.map((m) => [m.id, JSON.stringify(m)])) : null;
+      const snapshot = {
+        v: 1,
+        cursor: this.cursor,
+        messages: records ? [] : saved,
+        conversations: Array.from(this.conversations.values()),
+        pendingDelivered: Array.from(this.pendingDelivered),
+        pendingRead: Array.from(this.pendingRead)
+      };
       if (records && keepsRecords(storage)) {
         const put = Array.from(records).filter(([id, value]) => this.savedRecords.get(id) !== value).map(([id, value]) => ({ id, value }));
         const remove = Array.from(this.savedRecords.keys()).filter((id) => !records.has(id));
@@ -1106,7 +1142,8 @@ var MessagingController = class {
         for (const record of put) this.savedRecords.set(record.id, record.value);
         for (const id of remove) this.savedRecords.delete(id);
       }
-      await storage.set(this.storageKey, json);
+      await storage.set(this.storageKey, JSON.stringify(snapshot));
+      if (keepsRecords(storage)) await storage.forgetEarlier?.(this.storageKey);
       if (this.storageWarning) {
         this.storageWarning = void 0;
         this.emit();
@@ -1606,6 +1643,7 @@ export {
   defaultStorage,
   deviceKeyFingerprint,
   disablePush,
+  earlierValues,
   enablePush,
   encryptContent,
   generateDeviceIdentity,

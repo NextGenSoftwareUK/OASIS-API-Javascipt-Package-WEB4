@@ -445,3 +445,53 @@ test('a hidden page with push closes its socket and reconnects when shown', asyn
   assert.equal(sockets.length, 2);
 });
 
+
+const oldHistory = JSON.stringify({ v: 1, cursor: null, conversations: [], pendingDelivered: [], pendingRead: [],
+  messages: [{ id: 'unsent', conversationId: 'direct:bob', fromAvatarId: ME, toAvatarId: 'bob', content: 'still waiting', createdAt: '2026-01-01T00:00:00Z', state: 'sent', isOwn: true }] });
+
+test('a full localStorage still gives up the device key', async () => {
+  const held = new Map([['k', 'the key']]);
+  (globalThis as any).localStorage = { getItem: (k: string) => held.get(k) ?? null, setItem: () => { throw new Error('full'); }, removeItem: (k: string) => held.delete(k) };
+  try {
+    assert.equal(await new IndexedDbStorage(new IDBFactory(), IDBKeyRange).get('k'), 'the key');
+  } finally { delete (globalThis as any).localStorage; }
+});
+
+test('a value found only in the old storage is copied across', async () => {
+  const factory = new IDBFactory();
+  const earlier = new MemoryStorage();
+  await earlier.set('device', 'the key');
+  await new IndexedDbStorage(factory, IDBKeyRange, earlier).get('device');
+  assert.equal(await new IndexedDbStorage(factory, IDBKeyRange, new MemoryStorage()).get('device'), 'the key');
+});
+
+test('a failed read at start does not hide the history', async () => {
+  const factory = new IDBFactory();
+  const earlier = new MemoryStorage();
+  await earlier.set(`oasis.messaging.${ME}.v1`, oldHistory);
+  let fail = true;
+  const flaky = { open: (name: string, version: number) => {
+    if (!fail) return factory.open(name, version);
+    fail = false;
+    const request: any = {};
+    setTimeout(() => { request.error = new Error('cannot open'); request.onerror(); });
+    return request;
+  } };
+  const controller = new MessagingController({ api: asApi(new FakeApi()), avatarId: ME, storage: new IndexedDbStorage(flaky, IDBKeyRange, earlier), realtime: false });
+  await controller.start();
+  await settle(30);
+  await (controller as any).persist();
+  assert.equal(controller.getState().messages['direct:bob'][0].content, 'still waiting');
+  assert.equal(await earlier.get(`oasis.messaging.${ME}.v1`), null);
+  const again = new MessagingController({ api: asApi(new FakeApi()), avatarId: ME, storage: new IndexedDbStorage(factory, IDBKeyRange, new MemoryStorage()), realtime: false });
+  await again.start();
+  assert.equal(again.getState().messages['direct:bob'][0].content, 'still waiting');
+});
+
+test('a connection the browser closed is opened again', async () => {
+  const storage = new IndexedDbStorage(new IDBFactory(), IDBKeyRange, new MemoryStorage());
+  await storage.set('a', '1');
+  (await (storage as any).database).close();
+  await storage.set('a', '2');
+  assert.equal(await storage.get('a'), '2');
+});

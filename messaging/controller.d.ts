@@ -174,6 +174,8 @@ export declare class MessagingController {
     private upsert;
     private advance;
     private refreshConversation;
+    /** False after a failed read: nothing is written until the history has been read, or it would be lost. */
+    private loaded;
     private load;
     /** The newest messages across all conversations, plus everything not yet sent, so browser storage never fills. */
     private savedMessages;

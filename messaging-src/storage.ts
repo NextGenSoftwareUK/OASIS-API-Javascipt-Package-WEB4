@@ -33,6 +33,8 @@ export class BrowserStorage implements MessagingStorage {
 
 /** Storage that also keeps records one at a time, so saving one message does not rewrite the history. */
 export interface RecordMessagingStorage extends MessagingStorage {
+  /** Drops the copy an earlier version of the storage still holds, once the value is safely kept here. */
+  forgetEarlier?(key: string): Promise<void>;
   loadRecords(scope: string): Promise<string[]>;
   writeRecords(scope: string, put: { id: string; value: string }[], remove: string[]): Promise<void>;
 }
@@ -47,6 +49,16 @@ const done = <T>(request: any) => new Promise<T>((resolve, reject) => {
 });
 
 /**
+ * What earlier versions left in localStorage. Read without testing that it can be written: a full localStorage must
+ * still give up what it holds, or a second device key would be made.
+ */
+export const earlierValues: MessagingStorage = {
+  async get(key: string) { const s = (globalThis as any).localStorage as Storage | undefined; return s ? s.getItem(key) : null; },
+  async set(key: string, value: string) { (globalThis as any).localStorage.setItem(key, value); },
+  async remove(key: string) { (globalThis as any).localStorage?.removeItem(key); }
+};
+
+/**
  * IndexedDB-backed storage. Values written by earlier versions to localStorage are still read, so history,
  * the outbox and this device's key carry over.
  */
@@ -55,7 +67,7 @@ export class IndexedDbStorage implements RecordMessagingStorage {
   constructor(
     private readonly factory: any = (globalThis as any).indexedDB,
     private readonly keyRange: any = (globalThis as any).IDBKeyRange,
-    private readonly earlier: MessagingStorage = new BrowserStorage(),
+    private readonly earlier: MessagingStorage = earlierValues,
     private readonly name = 'oasis-messaging') { }
 
   private open(): Promise<any> {
@@ -65,14 +77,29 @@ export class IndexedDbStorage implements RecordMessagingStorage {
         request.result.createObjectStore('values');
         request.result.createObjectStore('records');
       };
-      this.database = done<any>(request);
-      this.database.catch(() => { this.database = null; });
+      const opening = done<any>(request).then(database => {
+        // The browser may close the connection; the next use opens another.
+        database.onclose = () => { if (this.database === opening) this.database = null; };
+        return database;
+      });
+      this.database = opening;
+      opening.catch(() => { this.database = null; });
     }
-    return this.database;
+    return this.database!;
+  }
+
+  private async transaction(store: string, mode: 'readonly' | 'readwrite'): Promise<any> {
+    const database = await this.open();
+    try { return database.transaction(store, mode); }
+    catch (e) {
+      if ((e as Error)?.name !== 'InvalidStateError') throw e;
+      this.database = null;
+      return (await this.open()).transaction(store, mode);
+    }
   }
 
   private async write(store: string, work: (s: any) => void): Promise<void> {
-    const transaction = (await this.open()).transaction(store, 'readwrite');
+    const transaction = await this.transaction(store, 'readwrite');
     await new Promise<void>((resolve, reject) => {
       transaction.oncomplete = () => resolve();
       transaction.onerror = transaction.onabort = () => reject(transaction.error);
@@ -81,12 +108,21 @@ export class IndexedDbStorage implements RecordMessagingStorage {
   }
 
   private async read<T>(store: string, request: (s: any) => any): Promise<T> {
-    return done<T>(request((await this.open()).transaction(store, 'readonly').objectStore(store)));
+    return done<T>(request((await this.transaction(store, 'readonly')).objectStore(store)));
   }
 
   async get(key: string) {
     const value = await this.read<string | undefined>('values', s => s.get(key));
-    return value ?? this.earlier.get(key);
+    if (value !== undefined) return value;
+    const old = await this.earlier.get(key);
+    // Copied across so it no longer depends on the old storage. If the copy fails, the old value still answers.
+    if (old !== null) await this.set(key, old).catch(() => { });
+    return old;
+  }
+
+  async forgetEarlier(key: string) {
+    // Only once it is certainly held here.
+    if (await this.read<string | undefined>('values', s => s.get(key)) !== undefined) await this.earlier.remove(key);
   }
 
   async set(key: string, value: string) { await this.write('values', s => s.put(value, key)); }
