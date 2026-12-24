@@ -24,6 +24,11 @@ exports.SAVED_MESSAGES = 3000;
 exports.SAVED_RECORDS = 25000;
 /** How long a hidden page keeps its socket when push notifications can take over. */
 exports.HIDDEN_CLOSE_MS = 3 * 60 * 1000;
+/** Runs `work` while no other tab of this origin runs work of the same name (where the browser has Web Locks). */
+function exclusively(name, work) {
+    const locks = globalThis.navigator?.locks;
+    return locks ? locks.request(name, work) : work();
+}
 class MessagingController {
     constructor(options) {
         this.listeners = new Set();
@@ -448,10 +453,15 @@ class MessagingController {
             return this.identity;
         this.identity = (async () => {
             const storageKey = `oasis.messaging.${this.avatarId}.device`;
-            const stored = await this.storage.get(storageKey);
-            const identity = stored ? JSON.parse(stored) : await (0, crypto_1.generateDeviceIdentity)((0, ids_1.newId)());
-            if (!stored)
-                await this.storage.set(storageKey, JSON.stringify(identity));
+            // Tabs opened together share this storage: one creates the key while the others wait, then read it.
+            const identity = await exclusively(storageKey, async () => {
+                const stored = await this.storage.get(storageKey);
+                if (stored)
+                    return JSON.parse(stored);
+                const created = await (0, crypto_1.generateDeviceIdentity)((0, ids_1.newId)());
+                await this.storage.set(storageKey, JSON.stringify(created));
+                return created;
+            });
             // Publishing is idempotent for the same device and key.
             await this.withAuth(() => this.api.publishDeviceKey(identity.deviceId, identity.publicKey));
             return identity;

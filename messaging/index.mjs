@@ -393,6 +393,10 @@ var MAX_STORED_MESSAGES_PER_CONVERSATION = 500;
 var SAVED_MESSAGES = 3e3;
 var SAVED_RECORDS = 25e3;
 var HIDDEN_CLOSE_MS = 3 * 60 * 1e3;
+function exclusively(name, work) {
+  const locks = globalThis.navigator?.locks;
+  return locks ? locks.request(name, work) : work();
+}
 var MessagingController = class {
   constructor(options) {
     this.listeners = /* @__PURE__ */ new Set();
@@ -833,9 +837,13 @@ var MessagingController = class {
     if (this.identity) return this.identity;
     this.identity = (async () => {
       const storageKey = `oasis.messaging.${this.avatarId}.device`;
-      const stored = await this.storage.get(storageKey);
-      const identity = stored ? JSON.parse(stored) : await generateDeviceIdentity(newId());
-      if (!stored) await this.storage.set(storageKey, JSON.stringify(identity));
+      const identity = await exclusively(storageKey, async () => {
+        const stored = await this.storage.get(storageKey);
+        if (stored) return JSON.parse(stored);
+        const created = await generateDeviceIdentity(newId());
+        await this.storage.set(storageKey, JSON.stringify(created));
+        return created;
+      });
       await this.withAuth(() => this.api.publishDeviceKey(identity.deviceId, identity.publicKey));
       return identity;
     })();
