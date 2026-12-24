@@ -1,6 +1,6 @@
 import { MessagingApi } from './api';
 import { MessagingController, type SocketFactory } from './controller';
-import { BrowserStorage, type MessagingStorage } from './storage';
+import { defaultStorage, type MessagingStorage } from './storage';
 
 /** What every UI kit needs from the host app to talk to OASIS. */
 export interface MessagingConnection {
@@ -26,13 +26,14 @@ export function createMessagingController(connection: MessagingConnection): Mess
   const controller = new MessagingController({
     api: new MessagingApi({ baseUrl: connection.baseUrl, getToken: connection.getToken, fetch: connection.fetch }),
     avatarId: connection.avatarId,
-    storage: connection.storage ?? new BrowserStorage(),
+    storage: connection.storage ?? defaultStorage(),
     socketFactory: connection.socketFactory,
     realtime: connection.realtime,
     onAuthRequired: connection.onAuthRequired,
     encryption: connection.encryption
   }) as MessagingController & { dispose(): void };
   const unwatch = controller.watchNetwork();
-  controller.dispose = () => { unwatch(); controller.stop(); };
+  const unwatchHidden = controller.watchVisibility();
+  controller.dispose = () => { unwatch(); unwatchHidden(); controller.stop(); };
   return controller;
 }

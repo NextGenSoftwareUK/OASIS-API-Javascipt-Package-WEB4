@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.MessagingController = exports.SAVED_MESSAGES = void 0;
+exports.MessagingController = exports.HIDDEN_CLOSE_MS = exports.SAVED_RECORDS = exports.SAVED_MESSAGES = void 0;
 const crypto_1 = require("./crypto");
 const api_1 = require("./api");
 const ids_1 = require("./ids");
@@ -20,6 +20,10 @@ const MAX_STORED_MESSAGES_PER_CONVERSATION = 500;
  */
 /** About a million characters of history; older messages stay on the server. */
 exports.SAVED_MESSAGES = 3000;
+/** Storage that writes one message at a time can keep far more. */
+exports.SAVED_RECORDS = 25000;
+/** How long a hidden page keeps its socket when push notifications can take over. */
+exports.HIDDEN_CLOSE_MS = 3 * 60 * 1000;
 class MessagingController {
     constructor(options) {
         this.listeners = new Set();
@@ -41,6 +45,8 @@ class MessagingController {
         this.stopped = false;
         this.flushing = null;
         this.persistChain = Promise.resolve();
+        this.savedRecords = new Map();
+        this.paused = false;
         this.cached = null;
         this.identity = null;
         this.options = options;
@@ -77,7 +83,7 @@ class MessagingController {
         this.cached = {
             connection: this.connection,
             conversations: Array.from(this.conversations.values()).sort((a, b) => b.lastActivity.localeCompare(a.lastActivity)),
-            messages, typing, pendingCount: pending, lastError: this.lastError, authRequired: this.authRequired
+            messages, typing, pendingCount: pending, lastError: this.lastError, storageWarning: this.storageWarning, authRequired: this.authRequired
         };
         return this.cached;
     }
@@ -135,6 +141,52 @@ class MessagingController {
         target.addEventListener('online', online);
         target.addEventListener('offline', offline);
         return () => { target.removeEventListener('online', online); target.removeEventListener('offline', offline); };
+    }
+    /**
+     * Closes the socket once the page has been hidden for a while, if push notifications will announce new
+     * messages, and reconnects when the page is shown again. Returns a function that removes the listener.
+     */
+    watchVisibility(target = globalThis.document, pushEnabled = browserPushEnabled) {
+        if (!target)
+            return () => undefined;
+        let handle = null;
+        const changed = () => {
+            if (handle !== null) {
+                this.timers.clearTimeout(handle);
+                handle = null;
+            }
+            if (target.visibilityState === 'hidden') {
+                handle = this.timers.setTimeout(async () => {
+                    handle = null;
+                    if (await pushEnabled() && target.visibilityState === 'hidden')
+                        this.pause();
+                }, exports.HIDDEN_CLOSE_MS);
+            }
+            else if (this.paused) {
+                this.paused = false;
+                void this.onNetworkRestored();
+            }
+        };
+        target.addEventListener('visibilitychange', changed);
+        return () => { if (handle !== null)
+            this.timers.clearTimeout(handle); target.removeEventListener('visibilitychange', changed); };
+    }
+    pause() {
+        this.paused = true;
+        if (this.reconnectHandle !== null)
+            this.timers.clearTimeout(this.reconnectHandle);
+        this.reconnectHandle = null;
+        if (this.socket) {
+            const s = this.socket;
+            this.socket = null;
+            s.onclose = null;
+            try {
+                s.close();
+            }
+            catch { /* already closed */ }
+        }
+        this.syncedAt = -Infinity;
+        this.setConnection('offline');
     }
     // ---- sending ---------------------------------------------------------------
     /** Stores the message locally at once (visible immediately, even offline) and queues it for the server. */
@@ -509,7 +561,7 @@ class MessagingController {
     }
     // ---- realtime ----------------------------------------------------------------
     async connectRealtime() {
-        if (this.stopped || this.socket)
+        if (this.stopped || this.paused || this.socket)
             return;
         this.setConnection('connecting');
         let ticket;
@@ -551,7 +603,7 @@ class MessagingController {
         };
     }
     scheduleReconnect() {
-        if (this.stopped || this.reconnectHandle !== null)
+        if (this.stopped || this.paused || this.reconnectHandle !== null)
             return;
         const min = this.options.reconnectMinMs ?? 1000;
         const max = this.options.reconnectMaxMs ?? 30000;
@@ -669,6 +721,15 @@ class MessagingController {
         }
         if (!raw)
             return;
+        let records = [];
+        if ((0, storage_1.keepsRecords)(this.storage)) {
+            try {
+                records = await this.storage.loadRecords(this.storageKey);
+            }
+            catch (e) {
+                this.warnNotSaved(e);
+            }
+        }
         let data;
         try {
             data = JSON.parse(raw);
@@ -680,6 +741,11 @@ class MessagingController {
             return;
         this.cursor = data.cursor;
         data.messages.forEach(m => this.upsert(m));
+        for (const record of records) {
+            const message = JSON.parse(record);
+            this.savedRecords.set(message.id, record);
+            this.upsert(message);
+        }
         data.conversations.forEach(c => this.conversations.set(c.id, c));
         this.pendingDelivered = new Set(data.pendingDelivered);
         this.pendingRead = new Set(data.pendingRead);
@@ -690,28 +756,62 @@ class MessagingController {
     /** The newest messages across all conversations, plus everything not yet sent, so browser storage never fills. */
     savedMessages() {
         const all = Array.from(this.messageIndex.values());
-        if (all.length <= exports.SAVED_MESSAGES)
+        const limit = (0, storage_1.keepsRecords)(this.storage) ? exports.SAVED_RECORDS : exports.SAVED_MESSAGES;
+        if (all.length <= limit)
             return all;
         const unsent = (m) => m.isOwn && (m.state === 'queued' || m.state === 'sending' || m.state === 'failed');
-        const newest = new Set(all.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, exports.SAVED_MESSAGES));
+        const newest = new Set(all.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit));
         return all.filter(m => unsent(m) || newest.has(m));
     }
+    warnNotSaved(e) {
+        this.storageWarning = `Messages could not be saved on this device: ${e?.message ?? e}`;
+        this.lastError = this.storageWarning;
+        this.emit();
+    }
     persist() {
+        const storage = this.storage;
+        const saved = this.savedMessages();
+        const records = (0, storage_1.keepsRecords)(storage) ? new Map(saved.map(m => [m.id, JSON.stringify(m)])) : null;
         const snapshot = {
             v: 1, cursor: this.cursor,
-            messages: this.savedMessages(),
+            messages: records ? [] : saved,
             conversations: Array.from(this.conversations.values()),
             pendingDelivered: Array.from(this.pendingDelivered),
             pendingRead: Array.from(this.pendingRead)
         };
         const json = JSON.stringify(snapshot);
-        this.persistChain = this.persistChain.then(() => this.storage.set(this.storageKey, json)).catch(e => {
-            this.lastError = `Could not save messages locally: ${e.message}`;
-        });
+        this.persistChain = this.persistChain.then(async () => {
+            // Messages first: the sync position is saved only once what it covers is.
+            if (records && (0, storage_1.keepsRecords)(storage)) {
+                const put = Array.from(records).filter(([id, value]) => this.savedRecords.get(id) !== value).map(([id, value]) => ({ id, value }));
+                const remove = Array.from(this.savedRecords.keys()).filter(id => !records.has(id));
+                if (put.length || remove.length)
+                    await storage.writeRecords(this.storageKey, put, remove);
+                for (const record of put)
+                    this.savedRecords.set(record.id, record.value);
+                for (const id of remove)
+                    this.savedRecords.delete(id);
+            }
+            await storage.set(this.storageKey, json);
+            if (this.storageWarning) {
+                this.storageWarning = undefined;
+                this.emit();
+            }
+        }).catch(e => this.warnNotSaved(e));
         return this.persistChain;
     }
 }
 exports.MessagingController = MessagingController;
+/** True when this browser is subscribed to push notifications. */
+async function browserPushEnabled() {
+    try {
+        const registration = await globalThis.navigator?.serviceWorker?.getRegistration();
+        return !!(await registration?.pushManager?.getSubscription());
+    }
+    catch {
+        return false;
+    }
+}
 function decodeDeliveryState(value, isRead) {
     if (isRead)
         return 'read';

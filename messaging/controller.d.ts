@@ -52,6 +52,10 @@ export interface MessagingControllerOptions {
  */
 /** About a million characters of history; older messages stay on the server. */
 export declare const SAVED_MESSAGES = 3000;
+/** Storage that writes one message at a time can keep far more. */
+export declare const SAVED_RECORDS = 25000;
+/** How long a hidden page keeps its socket when push notifications can take over. */
+export declare const HIDDEN_CLOSE_MS: number;
 export declare class MessagingController {
     private readonly api;
     private readonly avatarId;
@@ -77,6 +81,9 @@ export declare class MessagingController {
     private stopped;
     private flushing;
     private persistChain;
+    private readonly savedRecords;
+    private storageWarning;
+    private paused;
     private cached;
     private identity;
     constructor(options: MessagingControllerOptions);
@@ -99,6 +106,12 @@ export declare class MessagingController {
         addEventListener: Function;
         removeEventListener: Function;
     } | undefined): () => void;
+    /**
+     * Closes the socket once the page has been hidden for a while, if push notifications will announce new
+     * messages, and reconnects when the page is shown again. Returns a function that removes the listener.
+     */
+    watchVisibility(target?: any, pushEnabled?: () => Promise<boolean>): () => void;
+    private pause;
     /** Stores the message locally at once (visible immediately, even offline) and queues it for the server. */
     sendDirect(toAvatarId: string, content: string): Promise<ChatMessage>;
     sendToGroup(conversationId: string, content: string): Promise<ChatMessage>;
@@ -164,6 +177,7 @@ export declare class MessagingController {
     private load;
     /** The newest messages across all conversations, plus everything not yet sent, so browser storage never fills. */
     private savedMessages;
+    private warnNotSaved;
     private persist;
 }
 export interface DeviceSafetyNumber {

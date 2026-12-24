@@ -1,3 +1,16 @@
+// messaging-src/ids.ts
+function newId() {
+  const c = globalThis.crypto;
+  if (c && typeof c.randomUUID === "function") return c.randomUUID();
+  const bytes = new Uint8Array(16);
+  if (c && typeof c.getRandomValues === "function") c.getRandomValues(bytes);
+  else for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+  bytes[6] = bytes[6] & 15 | 64;
+  bytes[8] = bytes[8] & 63 | 128;
+  const h = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 // messaging-src/api.ts
 var MessagingApiError = class extends Error {
   constructor(message, opts) {
@@ -35,7 +48,7 @@ var MessagingApi = class {
   get origin() {
     return this.base;
   }
-  async call(method, path, body) {
+  async call(method, path, body, operationId) {
     const token = await this.options.getToken();
     let response;
     try {
@@ -44,7 +57,8 @@ var MessagingApi = class {
         headers: {
           Accept: "application/json",
           ...body !== void 0 ? { "Content-Type": "application/json" } : {},
-          ...token ? { Authorization: `Bearer ${token}` } : {}
+          ...token ? { Authorization: `Bearer ${token}` } : {},
+          ...operationId ? { "Idempotency-Key": operationId, "X-COSMIC-Operation-Id": operationId } : {}
         },
         body: body !== void 0 ? JSON.stringify(body) : void 0
       });
@@ -87,8 +101,8 @@ var MessagingApi = class {
   realtimeTicket() {
     return this.call("POST", "realtime-ticket");
   }
-  createGroup(title, participantIds) {
-    return this.call("POST", "groups", { title, participantIds });
+  createGroup(title, participantIds, operationId = newId()) {
+    return this.call("POST", "groups", { title, participantIds }, operationId);
   }
   groups() {
     return this.call("GET", "groups");
@@ -176,18 +190,69 @@ var BrowserStorage = class {
     else await this.fallback.remove(key);
   }
 };
-
-// messaging-src/ids.ts
-function newId() {
-  const c = globalThis.crypto;
-  if (c && typeof c.randomUUID === "function") return c.randomUUID();
-  const bytes = new Uint8Array(16);
-  if (c && typeof c.getRandomValues === "function") c.getRandomValues(bytes);
-  else for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
-  bytes[6] = bytes[6] & 15 | 64;
-  bytes[8] = bytes[8] & 63 | 128;
-  const h = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+function keepsRecords(storage) {
+  return typeof storage.writeRecords === "function";
+}
+var done = (request) => new Promise((resolve, reject) => {
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(request.error);
+});
+var IndexedDbStorage = class {
+  constructor(factory = globalThis.indexedDB, keyRange = globalThis.IDBKeyRange, earlier = new BrowserStorage(), name = "oasis-messaging") {
+    this.factory = factory;
+    this.keyRange = keyRange;
+    this.earlier = earlier;
+    this.name = name;
+    this.database = null;
+  }
+  open() {
+    if (!this.database) {
+      const request = this.factory.open(this.name, 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore("values");
+        request.result.createObjectStore("records");
+      };
+      this.database = done(request);
+      this.database.catch(() => {
+        this.database = null;
+      });
+    }
+    return this.database;
+  }
+  async write(store, work) {
+    const transaction = (await this.open()).transaction(store, "readwrite");
+    await new Promise((resolve, reject) => {
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = transaction.onabort = () => reject(transaction.error);
+      work(transaction.objectStore(store));
+    });
+  }
+  async read(store, request) {
+    return done(request((await this.open()).transaction(store, "readonly").objectStore(store)));
+  }
+  async get(key) {
+    const value = await this.read("values", (s) => s.get(key));
+    return value ?? this.earlier.get(key);
+  }
+  async set(key, value) {
+    await this.write("values", (s) => s.put(value, key));
+  }
+  async remove(key) {
+    await this.write("values", (s) => s.delete(key));
+    await this.earlier.remove(key);
+  }
+  loadRecords(scope) {
+    return this.read("records", (s) => s.getAll(this.keyRange.bound([scope], [scope, []])));
+  }
+  async writeRecords(scope, put, remove) {
+    await this.write("records", (s) => {
+      for (const record of put) s.put(record.value, [scope, record.id]);
+      for (const id of remove) s.delete([scope, id]);
+    });
+  }
+};
+function defaultStorage() {
+  return globalThis.indexedDB ? new IndexedDbStorage() : new BrowserStorage();
 }
 
 // messaging-src/crypto.ts
@@ -291,6 +356,8 @@ var TYPING_TTL_MS = 4e3;
 var TYPING_SEND_INTERVAL_MS = 1500;
 var MAX_STORED_MESSAGES_PER_CONVERSATION = 500;
 var SAVED_MESSAGES = 3e3;
+var SAVED_RECORDS = 25e3;
+var HIDDEN_CLOSE_MS = 3 * 60 * 1e3;
 var MessagingController = class {
   constructor(options) {
     this.listeners = /* @__PURE__ */ new Set();
@@ -312,6 +379,8 @@ var MessagingController = class {
     this.stopped = false;
     this.flushing = null;
     this.persistChain = Promise.resolve();
+    this.savedRecords = /* @__PURE__ */ new Map();
+    this.paused = false;
     this.cached = null;
     this.identity = null;
     this.options = options;
@@ -359,6 +428,7 @@ var MessagingController = class {
       typing,
       pendingCount: pending,
       lastError: this.lastError,
+      storageWarning: this.storageWarning,
       authRequired: this.authRequired
     };
     return this.cached;
@@ -419,6 +489,50 @@ var MessagingController = class {
       target.removeEventListener("online", online);
       target.removeEventListener("offline", offline);
     };
+  }
+  /**
+   * Closes the socket once the page has been hidden for a while, if push notifications will announce new
+   * messages, and reconnects when the page is shown again. Returns a function that removes the listener.
+   */
+  watchVisibility(target = globalThis.document, pushEnabled = browserPushEnabled) {
+    if (!target) return () => void 0;
+    let handle = null;
+    const changed = () => {
+      if (handle !== null) {
+        this.timers.clearTimeout(handle);
+        handle = null;
+      }
+      if (target.visibilityState === "hidden") {
+        handle = this.timers.setTimeout(async () => {
+          handle = null;
+          if (await pushEnabled() && target.visibilityState === "hidden") this.pause();
+        }, HIDDEN_CLOSE_MS);
+      } else if (this.paused) {
+        this.paused = false;
+        void this.onNetworkRestored();
+      }
+    };
+    target.addEventListener("visibilitychange", changed);
+    return () => {
+      if (handle !== null) this.timers.clearTimeout(handle);
+      target.removeEventListener("visibilitychange", changed);
+    };
+  }
+  pause() {
+    this.paused = true;
+    if (this.reconnectHandle !== null) this.timers.clearTimeout(this.reconnectHandle);
+    this.reconnectHandle = null;
+    if (this.socket) {
+      const s = this.socket;
+      this.socket = null;
+      s.onclose = null;
+      try {
+        s.close();
+      } catch {
+      }
+    }
+    this.syncedAt = -Infinity;
+    this.setConnection("offline");
   }
   // ---- sending ---------------------------------------------------------------
   /** Stores the message locally at once (visible immediately, even offline) and queues it for the server. */
@@ -785,7 +899,7 @@ var MessagingController = class {
   }
   // ---- realtime ----------------------------------------------------------------
   async connectRealtime() {
-    if (this.stopped || this.socket) return;
+    if (this.stopped || this.paused || this.socket) return;
     this.setConnection("connecting");
     let ticket;
     try {
@@ -817,7 +931,7 @@ var MessagingController = class {
     };
   }
   scheduleReconnect() {
-    if (this.stopped || this.reconnectHandle !== null) return;
+    if (this.stopped || this.paused || this.reconnectHandle !== null) return;
     const min = this.options.reconnectMinMs ?? 1e3;
     const max = this.options.reconnectMaxMs ?? 3e4;
     const delay = Math.min(max, min * 2 ** this.reconnectAttempt++);
@@ -928,6 +1042,14 @@ var MessagingController = class {
       raw = null;
     }
     if (!raw) return;
+    let records = [];
+    if (keepsRecords(this.storage)) {
+      try {
+        records = await this.storage.loadRecords(this.storageKey);
+      } catch (e) {
+        this.warnNotSaved(e);
+      }
+    }
     let data;
     try {
       data = JSON.parse(raw);
@@ -937,6 +1059,11 @@ var MessagingController = class {
     if (data.v !== 1) return;
     this.cursor = data.cursor;
     data.messages.forEach((m) => this.upsert(m));
+    for (const record of records) {
+      const message = JSON.parse(record);
+      this.savedRecords.set(message.id, record);
+      this.upsert(message);
+    }
     data.conversations.forEach((c) => this.conversations.set(c.id, c));
     this.pendingDelivered = new Set(data.pendingDelivered);
     this.pendingRead = new Set(data.pendingRead);
@@ -947,27 +1074,55 @@ var MessagingController = class {
   /** The newest messages across all conversations, plus everything not yet sent, so browser storage never fills. */
   savedMessages() {
     const all = Array.from(this.messageIndex.values());
-    if (all.length <= SAVED_MESSAGES) return all;
+    const limit = keepsRecords(this.storage) ? SAVED_RECORDS : SAVED_MESSAGES;
+    if (all.length <= limit) return all;
     const unsent = (m) => m.isOwn && (m.state === "queued" || m.state === "sending" || m.state === "failed");
-    const newest = new Set(all.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, SAVED_MESSAGES));
+    const newest = new Set(all.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit));
     return all.filter((m) => unsent(m) || newest.has(m));
   }
+  warnNotSaved(e) {
+    this.storageWarning = `Messages could not be saved on this device: ${e?.message ?? e}`;
+    this.lastError = this.storageWarning;
+    this.emit();
+  }
   persist() {
+    const storage = this.storage;
+    const saved = this.savedMessages();
+    const records = keepsRecords(storage) ? new Map(saved.map((m) => [m.id, JSON.stringify(m)])) : null;
     const snapshot = {
       v: 1,
       cursor: this.cursor,
-      messages: this.savedMessages(),
+      messages: records ? [] : saved,
       conversations: Array.from(this.conversations.values()),
       pendingDelivered: Array.from(this.pendingDelivered),
       pendingRead: Array.from(this.pendingRead)
     };
     const json = JSON.stringify(snapshot);
-    this.persistChain = this.persistChain.then(() => this.storage.set(this.storageKey, json)).catch((e) => {
-      this.lastError = `Could not save messages locally: ${e.message}`;
-    });
+    this.persistChain = this.persistChain.then(async () => {
+      if (records && keepsRecords(storage)) {
+        const put = Array.from(records).filter(([id, value]) => this.savedRecords.get(id) !== value).map(([id, value]) => ({ id, value }));
+        const remove = Array.from(this.savedRecords.keys()).filter((id) => !records.has(id));
+        if (put.length || remove.length) await storage.writeRecords(this.storageKey, put, remove);
+        for (const record of put) this.savedRecords.set(record.id, record.value);
+        for (const id of remove) this.savedRecords.delete(id);
+      }
+      await storage.set(this.storageKey, json);
+      if (this.storageWarning) {
+        this.storageWarning = void 0;
+        this.emit();
+      }
+    }).catch((e) => this.warnNotSaved(e));
     return this.persistChain;
   }
 };
+async function browserPushEnabled() {
+  try {
+    const registration = await globalThis.navigator?.serviceWorker?.getRegistration();
+    return !!await registration?.pushManager?.getSubscription();
+  } catch {
+    return false;
+  }
+}
 function decodeDeliveryState(value, isRead) {
   if (isRead) return "read";
   if (value === 2 || value === "Read") return "read";
@@ -1137,6 +1292,27 @@ function createMessagingView(container, controller, options = {}) {
   main.append(header, safety, thread, typing, composer);
   root.append(side, main);
   container.appendChild(root);
+  const drawn = /* @__PURE__ */ new WeakMap();
+  function patch(parent, rows) {
+    const current = /* @__PURE__ */ new Map();
+    for (const child of Array.from(parent.children)) current.set(drawn.get(child).key, child);
+    let position = parent.firstElementChild;
+    for (const row of rows) {
+      let element = current.get(row.key);
+      if (!element || drawn.get(element).signature !== row.signature) {
+        element = row.build();
+        drawn.set(element, row);
+      }
+      current.delete(row.key);
+      if (element === position) position = position.nextElementSibling;
+      else parent.insertBefore(element, position);
+    }
+    while (position) {
+      const next = position.nextElementSibling;
+      position.remove();
+      position = next;
+    }
+  }
   function convoOf(id) {
     return state.conversations.find((c) => c.id === id);
   }
@@ -1262,26 +1438,31 @@ function createMessagingView(container, controller, options = {}) {
     if (other) void openSafety(other);
   });
   function render() {
-    banner.hidden = state.connection === "online" && state.pendingCount === 0 && !state.authRequired;
-    banner.textContent = state.authRequired ? `Your session expired \u2014 sign in again to send your ${state.pendingCount || ""} waiting message(s). Nothing is lost.` : state.connection === "online" ? `${state.pendingCount} message(s) sending\u2026` : state.connection === "connecting" ? "Connecting\u2026" : `Offline \u2014 messages are saved and will send when you reconnect${state.pendingCount ? ` (${state.pendingCount} waiting)` : ""}.`;
-    list.textContent = "";
-    if (!state.conversations.length && !selected) list.appendChild(el(doc, "li", "oasis-chat__empty", "No conversations yet."));
-    for (const c of state.conversations) {
-      const li = el(doc, "li", "oasis-chat__item");
-      li.setAttribute("role", "option");
-      li.setAttribute("aria-selected", String(c.id === selected));
-      li.tabIndex = 0;
-      const text2 = el(doc, "div");
-      text2.style.minWidth = "0";
-      text2.append(el(doc, "div", "oasis-chat__name", convoTitle(c.id)), el(doc, "div", "oasis-chat__preview", c.lastMessage?.content ?? ""));
-      li.appendChild(text2);
-      if (c.unreadCount > 0) li.appendChild(el(doc, "span", "oasis-chat__badge", String(c.unreadCount)));
-      li.addEventListener("click", () => select(c.id));
-      li.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") select(c.id);
-      });
-      list.appendChild(li);
-    }
+    banner.hidden = state.connection === "online" && state.pendingCount === 0 && !state.authRequired && !state.storageWarning;
+    banner.textContent = state.storageWarning ? state.storageWarning : state.authRequired ? `Your session expired \u2014 sign in again to send your ${state.pendingCount || ""} waiting message(s). Nothing is lost.` : state.connection === "online" ? `${state.pendingCount} message(s) sending\u2026` : state.connection === "connecting" ? "Connecting\u2026" : `Offline \u2014 messages are saved and will send when you reconnect${state.pendingCount ? ` (${state.pendingCount} waiting)` : ""}.`;
+    const rows = [];
+    if (!state.conversations.length && !selected) rows.push({ key: "", signature: "", build: () => el(doc, "li", "oasis-chat__empty", "No conversations yet.") });
+    for (const c of state.conversations) rows.push({
+      key: c.id,
+      signature: JSON.stringify([convoTitle(c.id), c.lastMessage?.content, c.unreadCount, c.id === selected]),
+      build: () => {
+        const li = el(doc, "li", "oasis-chat__item");
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", String(c.id === selected));
+        li.tabIndex = 0;
+        const text2 = el(doc, "div");
+        text2.style.minWidth = "0";
+        text2.append(el(doc, "div", "oasis-chat__name", convoTitle(c.id)), el(doc, "div", "oasis-chat__preview", c.lastMessage?.content ?? ""));
+        li.appendChild(text2);
+        if (c.unreadCount > 0) li.appendChild(el(doc, "span", "oasis-chat__badge", String(c.unreadCount)));
+        li.addEventListener("click", () => select(c.id));
+        li.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") select(c.id);
+        });
+        return li;
+      }
+    });
+    patch(list, rows);
     const has = !!selected;
     header.hidden = !has;
     thread.hidden = !has || safetyOpenFor !== null;
@@ -1295,27 +1476,32 @@ function createMessagingView(container, controller, options = {}) {
     title.textContent = convoTitle(selected);
     const msgs = state.messages[selected] ?? [];
     const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 60;
-    thread.textContent = "";
-    if (!msgs.length) thread.appendChild(el(doc, "div", "oasis-chat__empty", "Say hello \u{1F44B}"));
-    for (const m of msgs) {
-      const bubble = el(doc, "div", "oasis-chat__msg");
-      bubble.setAttribute("data-own", String(m.isOwn));
-      bubble.setAttribute("data-state", m.state);
-      if (!m.isOwn && convoOf(selected)?.isGroup) bubble.appendChild(el(doc, "div", "oasis-chat__preview", name(m.fromAvatarId)));
-      bubble.appendChild(el(doc, "div", void 0, m.content));
-      const meta = el(doc, "div", "oasis-chat__meta");
-      meta.appendChild(el(doc, "span", void 0, new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })));
-      const t = tick(m);
-      if (t) meta.appendChild(el(doc, "span", void 0, t));
-      if (m.state === "failed") {
-        const retry = el(doc, "button", "oasis-chat__link", "Retry");
-        retry.type = "button";
-        retry.addEventListener("click", () => void controller.retry(m.id));
-        meta.appendChild(retry);
+    const bubbles = [];
+    if (!msgs.length) bubbles.push({ key: "", signature: "", build: () => el(doc, "div", "oasis-chat__empty", "Say hello \u{1F44B}") });
+    for (const m of msgs) bubbles.push({
+      key: m.id,
+      signature: JSON.stringify([m.state, m.content, name(m.fromAvatarId), convoOf(selected)?.isGroup]),
+      build: () => {
+        const bubble = el(doc, "div", "oasis-chat__msg");
+        bubble.setAttribute("data-own", String(m.isOwn));
+        bubble.setAttribute("data-state", m.state);
+        if (!m.isOwn && convoOf(selected)?.isGroup) bubble.appendChild(el(doc, "div", "oasis-chat__preview", name(m.fromAvatarId)));
+        bubble.appendChild(el(doc, "div", void 0, m.content));
+        const meta = el(doc, "div", "oasis-chat__meta");
+        meta.appendChild(el(doc, "span", void 0, new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })));
+        const t = tick(m);
+        if (t) meta.appendChild(el(doc, "span", void 0, t));
+        if (m.state === "failed") {
+          const retry = el(doc, "button", "oasis-chat__link", "Retry");
+          retry.type = "button";
+          retry.addEventListener("click", () => void controller.retry(m.id));
+          meta.appendChild(retry);
+        }
+        bubble.appendChild(meta);
+        return bubble;
       }
-      bubble.appendChild(meta);
-      thread.appendChild(bubble);
-    }
+    });
+    patch(thread, bubbles);
     if (atBottom) thread.scrollTop = thread.scrollHeight;
     const who = (state.typing[selected] ?? []).map(name);
     typing.textContent = who.length ? `${who.join(", ")} ${who.length > 1 ? "are" : "is"} typing\u2026` : "";
@@ -1341,15 +1527,17 @@ function createMessagingController(connection) {
   const controller = new MessagingController({
     api: new MessagingApi({ baseUrl: connection.baseUrl, getToken: connection.getToken, fetch: connection.fetch }),
     avatarId: connection.avatarId,
-    storage: connection.storage ?? new BrowserStorage(),
+    storage: connection.storage ?? defaultStorage(),
     socketFactory: connection.socketFactory,
     realtime: connection.realtime,
     onAuthRequired: connection.onAuthRequired,
     encryption: connection.encryption
   });
   const unwatch = controller.watchNetwork();
+  const unwatchHidden = controller.watchVisibility();
   controller.dispose = () => {
     unwatch();
+    unwatchHidden();
     controller.stop();
   };
   return controller;
@@ -1404,20 +1592,25 @@ async function disablePush(api, registration) {
 export {
   BrowserStorage,
   E2E_PREFIX,
+  HIDDEN_CLOSE_MS,
+  IndexedDbStorage,
   MemoryStorage,
   MessagingApi,
   MessagingApiError,
   MessagingController,
   SAVED_MESSAGES,
+  SAVED_RECORDS,
   createMessagingController,
   createMessagingView,
   decryptContent,
+  defaultStorage,
   deviceKeyFingerprint,
   disablePush,
   enablePush,
   encryptContent,
   generateDeviceIdentity,
   isEncrypted,
+  keepsRecords,
   messagingFromClient,
   newId,
   pathSegment,

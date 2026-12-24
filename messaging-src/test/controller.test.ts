@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MessagingController, SAVED_MESSAGES } from '../controller';
-import { MemoryStorage } from '../storage';
+import { IndexedDbStorage, MemoryStorage } from '../storage';
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import type { ServerMessage } from '../types';
 import { FakeApi, FakeSocket, asApi, makeTimers, settle } from './fakes';
 
@@ -372,3 +373,75 @@ test('saved history is limited, keeping the newest and everything unsent', async
   assert.ok(kept.some(m => m.id === queued.id));
   assert.ok(!kept.some(m => m.id === 'm0'));
 });
+
+test('IndexedDB keeps 25,000 messages across a restart and rewrites only what changed', async () => {
+  const factory = new IDBFactory();
+  const earlier = new MemoryStorage();
+  const open = () => new IndexedDbStorage(factory, IDBKeyRange, earlier);
+  const storage = open();
+  const written: number[] = [];
+  const write = storage.writeRecords.bind(storage);
+  storage.writeRecords = async (scope, put, remove) => { written.push(put.length); await write(scope, put, remove); };
+  const api = new FakeApi();
+  api.pageSize = 30000;
+  api.serverMessages = Array.from({ length: 25000 }, (_, i) => ({ id: `m${i}`, fromAvatarId: `p${i % 50}`, toAvatarId: ME, content: 'x', receivedAt: new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString() }));
+  const first = new MessagingController({ api: asApi(api), avatarId: ME, storage, realtime: false });
+  await first.start();
+  await settle(20);
+  written.length = 0;
+  await first.sendDirect('p1', 'one more');
+  await settle(20);
+  assert.ok(written.every(count => count <= 2), `rewrote ${written}`);
+  const second = new MessagingController({ api: asApi(new FakeApi()), avatarId: ME, storage: open(), realtime: false });
+  await second.start();
+  const total = Object.values(second.getState().messages).reduce((n, list) => n + list.length, 0);
+  assert.equal(total, 25000);
+});
+
+test('history and the device key saved by the earlier version are read and kept', async () => {
+  const factory = new IDBFactory();
+  const earlier = new MemoryStorage();
+  await earlier.set(`oasis.messaging.${ME}.v1`, JSON.stringify({ v: 1, cursor: null, conversations: [], pendingDelivered: [], pendingRead: [],
+    messages: [{ id: 'old', conversationId: 'direct:bob', fromAvatarId: ME, toAvatarId: 'bob', content: 'sent before', createdAt: '2026-01-01T00:00:00Z', state: 'sent', isOwn: true }] }));
+  await earlier.set(`oasis.messaging.${ME}.device`, 'the key');
+  const storage = new IndexedDbStorage(factory, IDBKeyRange, earlier);
+  const make = (s: IndexedDbStorage) => new MessagingController({ api: asApi(new FakeApi()), avatarId: ME, storage: s, realtime: false });
+  await make(storage).start();
+  await settle(20);
+  const again = make(new IndexedDbStorage(factory, IDBKeyRange, new MemoryStorage()));
+  await again.start();
+  assert.equal(again.getState().messages['direct:bob'][0].content, 'sent before');
+  assert.equal(await storage.get(`oasis.messaging.${ME}.device`), 'the key');
+});
+
+test('a save that fails is shown to the person', async () => {
+  const storage = new MemoryStorage();
+  storage.set = async () => { throw new Error('quota'); };
+  const c = new MessagingController({ api: asApi(new FakeApi()), avatarId: ME, storage, realtime: false });
+  await c.start();
+  await settle();
+  assert.match(c.getState().storageWarning!, /quota/);
+});
+
+test('a hidden page with push closes its socket and reconnects when shown', async () => {
+  const api = new FakeApi();
+  const t = makeTimers();
+  const sockets: FakeSocket[] = [];
+  const c = new MessagingController({ api: asApi(api), avatarId: ME, timers: t.timers, socketFactory: url => { const s = new FakeSocket(url); sockets.push(s); return s; } });
+  let listener = () => {};
+  const page = { visibilityState: 'visible', addEventListener: (_: string, l: () => void) => { listener = l; }, removeEventListener: () => {} };
+  c.watchVisibility(page, async () => true);
+  await c.start();
+  await settle();
+  sockets[0].open();
+  page.visibilityState = 'hidden';
+  listener();
+  t.pending.filter(p => p.alive && p.ms === 180000).forEach(p => { p.alive = false; p.fn(); });
+  await settle();
+  assert.equal(sockets[0].readyState, 3);
+  page.visibilityState = 'visible';
+  listener();
+  await settle(20);
+  assert.equal(sockets.length, 2);
+});
+

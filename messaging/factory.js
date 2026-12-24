@@ -9,13 +9,14 @@ function createMessagingController(connection) {
     const controller = new controller_1.MessagingController({
         api: new api_1.MessagingApi({ baseUrl: connection.baseUrl, getToken: connection.getToken, fetch: connection.fetch }),
         avatarId: connection.avatarId,
-        storage: connection.storage ?? new storage_1.BrowserStorage(),
+        storage: connection.storage ?? (0, storage_1.defaultStorage)(),
         socketFactory: connection.socketFactory,
         realtime: connection.realtime,
         onAuthRequired: connection.onAuthRequired,
         encryption: connection.encryption
     });
     const unwatch = controller.watchNetwork();
-    controller.dispose = () => { unwatch(); controller.stop(); };
+    const unwatchHidden = controller.watchVisibility();
+    controller.dispose = () => { unwatch(); unwatchHidden(); controller.stop(); };
     return controller;
 }

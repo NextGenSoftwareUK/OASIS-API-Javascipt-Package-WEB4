@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.BrowserStorage = exports.MemoryStorage = void 0;
+exports.IndexedDbStorage = exports.BrowserStorage = exports.MemoryStorage = void 0;
+exports.keepsRecords = keepsRecords;
+exports.defaultStorage = defaultStorage;
 class MemoryStorage {
     constructor() {
         this.data = new Map();
@@ -39,3 +41,71 @@ class BrowserStorage {
         await this.fallback.remove(key); }
 }
 exports.BrowserStorage = BrowserStorage;
+function keepsRecords(storage) {
+    return typeof storage.writeRecords === 'function';
+}
+const done = (request) => new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+});
+/**
+ * IndexedDB-backed storage. Values written by earlier versions to localStorage are still read, so history,
+ * the outbox and this device's key carry over.
+ */
+class IndexedDbStorage {
+    constructor(factory = globalThis.indexedDB, keyRange = globalThis.IDBKeyRange, earlier = new BrowserStorage(), name = 'oasis-messaging') {
+        this.factory = factory;
+        this.keyRange = keyRange;
+        this.earlier = earlier;
+        this.name = name;
+        this.database = null;
+    }
+    open() {
+        if (!this.database) {
+            const request = this.factory.open(this.name, 1);
+            request.onupgradeneeded = () => {
+                request.result.createObjectStore('values');
+                request.result.createObjectStore('records');
+            };
+            this.database = done(request);
+            this.database.catch(() => { this.database = null; });
+        }
+        return this.database;
+    }
+    async write(store, work) {
+        const transaction = (await this.open()).transaction(store, 'readwrite');
+        await new Promise((resolve, reject) => {
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = transaction.onabort = () => reject(transaction.error);
+            work(transaction.objectStore(store));
+        });
+    }
+    async read(store, request) {
+        return done(request((await this.open()).transaction(store, 'readonly').objectStore(store)));
+    }
+    async get(key) {
+        const value = await this.read('values', s => s.get(key));
+        return value ?? this.earlier.get(key);
+    }
+    async set(key, value) { await this.write('values', s => s.put(value, key)); }
+    async remove(key) {
+        await this.write('values', s => s.delete(key));
+        await this.earlier.remove(key);
+    }
+    loadRecords(scope) {
+        return this.read('records', s => s.getAll(this.keyRange.bound([scope], [scope, []])));
+    }
+    async writeRecords(scope, put, remove) {
+        await this.write('records', s => {
+            for (const record of put)
+                s.put(record.value, [scope, record.id]);
+            for (const id of remove)
+                s.delete([scope, id]);
+        });
+    }
+}
+exports.IndexedDbStorage = IndexedDbStorage;
+/** The best storage this browser offers. */
+function defaultStorage() {
+    return globalThis.indexedDB ? new IndexedDbStorage() : new BrowserStorage();
+}

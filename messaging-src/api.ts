@@ -1,3 +1,4 @@
+import { newId } from './ids';
 import type { PushSubscriptionRecord, PushSubscriptionRequest, PushVapidKey, ServerConversation, ServerGroup, ServerMessage, SendRequest, SyncPage } from './types';
 
 export class MessagingApiError extends Error {
@@ -57,7 +58,7 @@ export class MessagingApi {
 
   get origin(): string { return this.base; }
 
-  private async call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> {
+  private async call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown, operationId?: string): Promise<T> {
     const token = await this.options.getToken();
     let response: Response;
     try {
@@ -66,7 +67,8 @@ export class MessagingApi {
         headers: {
           Accept: 'application/json',
           ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-          ...(token ? { Authorization: `Bearer ${token}` } : {})
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(operationId ? { 'Idempotency-Key': operationId, 'X-COSMIC-Operation-Id': operationId } : {})
         },
         body: body !== undefined ? JSON.stringify(body) : undefined
       });
@@ -100,7 +102,9 @@ export class MessagingApi {
   markDelivered(ids: string[]): Promise<boolean> { return this.call('POST', 'mark-messages-delivered', ids); }
   markRead(ids: string[]): Promise<boolean> { return this.call('POST', 'mark-messages-read', ids); }
   realtimeTicket(): Promise<string> { return this.call('POST', 'realtime-ticket'); }
-  createGroup(title: string, participantIds: string[]): Promise<ServerGroup> { return this.call('POST', 'groups', { title, participantIds }); }
+  createGroup(title: string, participantIds: string[], operationId = newId()): Promise<ServerGroup> {
+    return this.call('POST', 'groups', { title, participantIds }, operationId);
+  }
   groups(): Promise<ServerGroup[]> { return this.call('GET', 'groups'); }
   async addGroupMembers(conversationId: string, avatarIds: string[]): Promise<ServerGroup> { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/members`, avatarIds); }
   async leaveGroup(conversationId: string): Promise<boolean> { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/leave`); }
