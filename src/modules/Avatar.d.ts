@@ -106,6 +106,9 @@ export declare class AvatarModule {
   /** GET api/avatar/get-all-avatar-details/{providerType}/{setGlobally} */
   getAllAvatarDetailsByProviderTypeSetGlobally(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** POST api/avatar/names - usernames of up to 100 avatar ids. */
+  getAvatarNames(args: { ids: string[] }): Promise<OASISResponse>;
+
   /** GET api/avatar/get-all-avatar-names/{includeUsernames}/{includeIds} */
   getAllAvatarNames(args?: Record<string, any>): Promise<OASISResponse>;
 

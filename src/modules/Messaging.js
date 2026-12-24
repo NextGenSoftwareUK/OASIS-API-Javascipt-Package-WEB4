@@ -43,6 +43,8 @@ class MessagingModule {
     this.groups = makeOperation(http, "api/messaging", "GET", "groups");
     // POST api/messaging/groups/{conversationId}/leave
     this.leaveGroup = makeOperation(http, "api/messaging", "POST", "groups/{conversationId}/leave");
+    // POST api/messaging/device-keys/lookup
+    this.lookupDeviceKeys = makeOperation(http, "api/messaging", "POST", "device-keys/lookup");
     // POST api/messaging/mark-messages-read
     this.markMessagesAsRead = makeOperation(http, "api/messaging", "POST", "mark-messages-read");
     // POST api/messaging/mark-messages-delivered

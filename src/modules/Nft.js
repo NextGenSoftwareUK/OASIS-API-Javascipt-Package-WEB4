@@ -23,6 +23,10 @@ class NftModule {
     this.collectNFT = makeOperation(http, "api/nft", "POST", "collect-nft/{providerType}/{setGlobally}");
     // POST api/nft/collect-nft
     this.collectNFTAsync = makeOperation(http, "api/nft", "POST", "collect-nft");
+    // GET api/nft/count-geo-nfts-for-avatar/{avatarId}
+    this.countGeoNFTsForAvatarAsync = makeOperation(http, "api/nft", "GET", "count-geo-nfts-for-avatar/{avatarId}");
+    // GET api/nft/count-nfts-for-avatar/{avatarId}
+    this.countNFTsForAvatarAsync = makeOperation(http, "api/nft", "GET", "count-nfts-for-avatar/{avatarId}");
     // POST api/nft/create-web4-nft-collection
     this.createWeb4NFTCollectionAsync = makeOperation(http, "api/nft", "POST", "create-web4-nft-collection");
     // POST api/nft/export-web4-nft

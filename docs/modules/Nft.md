@@ -2,7 +2,7 @@
 
 Source controller: [`NftController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/NftController.cs)
 Route prefix: `api/nft`
-50 operation(s).
+52 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -20,6 +20,8 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `collectGeoNFTAsync` | POST | `api/nft/collect-geo-nft` | – |
 | `collectNFT` | POST | `api/nft/collect-nft/{providerType}/{setGlobally}` | `providerType`, `setGlobally` |
 | `collectNFTAsync` | POST | `api/nft/collect-nft` | – |
+| `countGeoNFTsForAvatarAsync` | GET | `api/nft/count-geo-nfts-for-avatar/{avatarId}` | `avatarId` |
+| `countNFTsForAvatarAsync` | GET | `api/nft/count-nfts-for-avatar/{avatarId}` | `avatarId` |
 | `createWeb4NFTCollectionAsync` | POST | `api/nft/create-web4-nft-collection` | – |
 | `exportWeb4NFTAsync` | POST | `api/nft/export-web4-nft` | – |
 | `exportWeb4NFTToFileAsync` | POST | `api/nft/export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo}` | `oasisNFTId`, `fullPathToExportTo` |

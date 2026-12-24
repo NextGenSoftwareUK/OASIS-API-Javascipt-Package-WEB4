@@ -2,7 +2,7 @@
 
 Source controller: [`MessagingController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/MessagingController.cs)
 Route prefix: `api/messaging`
-25 operation(s).
+26 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -33,6 +33,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `groupMessages` | GET | `api/messaging/groups/{conversationId}/messages` | `conversationId` |
 | `groups` | GET | `api/messaging/groups` | – |
 | `leaveGroup` | POST | `api/messaging/groups/{conversationId}/leave` | `conversationId` |
+| `lookupDeviceKeys` | POST | `api/messaging/device-keys/lookup` | – |
 | `markMessagesAsRead` | POST | `api/messaging/mark-messages-read` | – |
 | `markMessagesDelivered` | POST | `api/messaging/mark-messages-delivered` | – |
 | `markNotificationsAsRead` | POST | `api/messaging/mark-notifications-read` | – |

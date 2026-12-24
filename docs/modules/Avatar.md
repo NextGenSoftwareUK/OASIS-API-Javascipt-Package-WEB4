@@ -2,7 +2,7 @@
 
 Source controller: [`AvatarController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/AvatarController.cs)
 Route prefix: `api/avatar`
-134 operation(s).
+135 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -11,6 +11,9 @@ URL. GET sends remaining fields as query parameters; other methods send a JSON b
 For a declared body parameter, that named argument becomes the JSON body value and
 other fields become query parameters. See [body binding](../body-binding.md).
 
+## Explicit JSON body parameters
+
+- getAvatarNames: args.ids is the JSON body value; other non-route fields are query parameters.
 
 `getVersionPurge()` and `versionPurge()` return the avatar's retention preferences. Updated WEB4 nodes always include `enabled` and `days`. Explicit `null` means inherit the app or node value. Older nodes may omit either inherited field.
 
@@ -63,6 +66,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `getAvatarInventory` | GET | `api/avatar/inventory` | – |
 | `getAvatarInventoryCount` | GET | `api/avatar/inventory/count` | – |
 | `getAvatarInventoryItem` | GET | `api/avatar/inventory/{itemId}` | `itemId` |
+| `getAvatarNames` | POST | `api/avatar/names` | – |
 | `getAvatarPortraitByEmail` | GET | `api/avatar/get-avatar-portrait-by-email/{email}` | `email` |
 | `getAvatarPortraitByEmailByEmailProviderType` | GET | `api/avatar/get-avatar-portrait-by-email/{email}/{providerType}/{setGlobally}` | `email`, `providerType`, `setGlobally` |
 | `getAvatarPortraitById` | GET | `api/avatar/get-avatar-portrait/{id}` | `id` |

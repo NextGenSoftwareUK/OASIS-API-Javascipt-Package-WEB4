@@ -10,6 +10,9 @@ export declare class FilesModule {
   /** GET api/files/download-file/{fileId} */
   downloadFile(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** GET api/files/download-file-content/{fileId} */
+  downloadFileContent(args: { fileId: string }): Promise<OASISResponse>;
+
   /** GET api/files/get-all-files-stored-for-current-logged-in-avatar */
   getAllFilesStoredForCurrentLoggedInAvatar(args?: Record<string, any>): Promise<OASISResponse>;
 
@@ -24,4 +27,7 @@ export declare class FilesModule {
 
   /** POST api/files/upload-file */
   uploadFile(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/files/upload-file-content */
+  uploadFileContent(form: FormData): Promise<OASISResponse>;
 }

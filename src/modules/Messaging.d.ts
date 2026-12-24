@@ -46,6 +46,9 @@ export declare class MessagingModule {
   /** POST api/messaging/groups/{conversationId}/leave */
   leaveGroup(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** POST api/messaging/device-keys/lookup */
+  lookupDeviceKeys(args: { avatarIds: string[] }): Promise<OASISResponse>;
+
   /** POST api/messaging/mark-messages-read */
   markMessagesAsRead(args?: Record<string, any>): Promise<OASISResponse>;
 
