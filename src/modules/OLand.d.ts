@@ -22,6 +22,12 @@ export declare class OLandModule {
   /** POST api/oLand/orders/{orderId}/fulfil */
   fulfil(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** POST api/oLand/orders/{orderId}/mint-retry (Wizard): sends parcels never sent or proven not minted. */
+  retryMint(args: { orderId: string }): Promise<OASISResponse>;
+
+  /** POST api/oLand/orders/{orderId}/parcels/{parcelId}/mint-check (Wizard): records a check on chain; empty transactionId means not minted. */
+  recordMintCheck(args: { orderId: string; parcelId: string; transactionId?: string }): Promise<OASISResponse>;
+
   /** GET api/oLand/get-oland-price */
   getOlandPrice(args?: Record<string, any>): Promise<OASISResponse>;
 

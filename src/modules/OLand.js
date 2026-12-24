@@ -33,6 +33,10 @@ class OLandModule {
     this.loadAllOlands = makeOperation(http, "api/oLand", "GET", "load-all-olands");
     // GET api/oLand/load-oland/{olandId}
     this.loadOlandAsync = makeOperation(http, "api/oLand", "GET", "load-oland/{olandId}");
+    // POST api/oLand/orders/{orderId}/mint-retry
+    this.retryMint = makeOperation(http, "api/oLand", "POST", "orders/{orderId}/mint-retry");
+    // POST api/oLand/orders/{orderId}/parcels/{parcelId}/mint-check
+    this.recordMintCheck = makeOperation(http, "api/oLand", "POST", "orders/{orderId}/parcels/{parcelId}/mint-check");
     // GET api/oLand/nft-metadata/{orderId}
     this.nftMetadata = makeOperation(http, "api/oLand", "GET", "nft-metadata/{orderId}");
     // POST api/oLand/webhooks/stripe

@@ -9762,6 +9762,38 @@
         "responseType": null,
         "summary": "POST /api/OLand/orders/{orderId}/confirm-payment"
       },
+      "RetryMint": {
+        "verb": "POST",
+        "route": "orders/{orderId}/mint-retry",
+        "routeParams": [
+          {
+            "name": "orderId",
+            "type": "string"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": null,
+        "summary": "POST /api/OLand/orders/{orderId}/mint-retry"
+      },
+      "RecordMintCheck": {
+        "verb": "POST",
+        "route": "orders/{orderId}/parcels/{parcelId}/mint-check",
+        "routeParams": [
+          {
+            "name": "orderId",
+            "type": "string"
+          },
+          {
+            "name": "parcelId",
+            "type": "string"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": null,
+        "summary": "POST /api/OLand/orders/{orderId}/parcels/{parcelId}/mint-check"
+      },
       "Fulfil": {
         "verb": "POST",
         "route": "orders/{orderId}/fulfil",
