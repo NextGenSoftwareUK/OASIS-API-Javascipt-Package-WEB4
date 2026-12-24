@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MessagingApi = exports.MessagingApiError = void 0;
 exports.pathSegment = pathSegment;
+const ids_1 = require("./ids");
 class MessagingApiError extends Error {
     constructor(message, opts) {
         super(message);
@@ -45,7 +46,7 @@ class MessagingApi {
         this.fetchImpl = options.fetch ?? ((...a) => globalThis.fetch(...a));
     }
     get origin() { return this.base; }
-    async call(method, path, body) {
+    async call(method, path, body, operationId) {
         const token = await this.options.getToken();
         let response;
         try {
@@ -54,7 +55,8 @@ class MessagingApi {
                 headers: {
                     Accept: 'application/json',
                     ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-                    ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                    ...(operationId ? { 'Idempotency-Key': operationId, 'X-COSMIC-Operation-Id': operationId } : {})
                 },
                 body: body !== undefined ? JSON.stringify(body) : undefined
             });
@@ -89,7 +91,9 @@ class MessagingApi {
     markDelivered(ids) { return this.call('POST', 'mark-messages-delivered', ids); }
     markRead(ids) { return this.call('POST', 'mark-messages-read', ids); }
     realtimeTicket() { return this.call('POST', 'realtime-ticket'); }
-    createGroup(title, participantIds) { return this.call('POST', 'groups', { title, participantIds }); }
+    createGroup(title, participantIds, operationId = (0, ids_1.newId)()) {
+        return this.call('POST', 'groups', { title, participantIds }, operationId);
+    }
     groups() { return this.call('GET', 'groups'); }
     async addGroupMembers(conversationId, avatarIds) { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/members`, avatarIds); }
     async leaveGroup(conversationId) { return this.call('POST', `groups/${pathSegment('conversationId', conversationId)}/leave`); }

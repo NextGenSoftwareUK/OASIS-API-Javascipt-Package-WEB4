@@ -148,6 +148,27 @@ export function createMessagingView(container: HTMLElement, controller: Messagin
   root.append(side, main);
   container.appendChild(root);
 
+  type Row = { key: string; signature: string; build: () => HTMLElement };
+  const drawn = new WeakMap<Element, { key: string; signature: string }>();
+
+  /** Rebuilds only the rows that changed; the rest keep their elements, focus and scroll position. */
+  function patch(parent: HTMLElement, rows: Row[]) {
+    const current = new Map<string, Element>();
+    for (const child of Array.from(parent.children)) current.set(drawn.get(child)!.key, child);
+    let position = parent.firstElementChild;
+    for (const row of rows) {
+      let element = current.get(row.key);
+      if (!element || drawn.get(element)!.signature !== row.signature) {
+        element = row.build();
+        drawn.set(element, row);
+      }
+      current.delete(row.key);
+      if (element === position) position = position.nextElementSibling;
+      else parent.insertBefore(element, position);
+    }
+    while (position) { const next = position.nextElementSibling; position.remove(); position = next; }
+  }
+
   function convoOf(id: string): Conversation | undefined { return state.conversations.find(c => c.id === id); }
   function convoTitle(id: string): string {
     const c = convoOf(id);
@@ -271,17 +292,22 @@ export function createMessagingView(container: HTMLElement, controller: Messagin
   });
 
   function render() {
-    banner.hidden = state.connection === 'online' && state.pendingCount === 0 && !state.authRequired;
-    banner.textContent = state.authRequired
+    banner.hidden = state.connection === 'online' && state.pendingCount === 0 && !state.authRequired && !state.storageWarning;
+    banner.textContent = state.storageWarning
+      ? state.storageWarning
+      : state.authRequired
       ? `Your session expired — sign in again to send your ${state.pendingCount || ''} waiting message(s). Nothing is lost.`
       : state.connection === 'online'
       ? `${state.pendingCount} message(s) sending…`
       : state.connection === 'connecting' ? 'Connecting…'
       : `Offline — messages are saved and will send when you reconnect${state.pendingCount ? ` (${state.pendingCount} waiting)` : ''}.`;
 
-    list.textContent = '';
-    if (!state.conversations.length && !selected) list.appendChild(el(doc, 'li', 'oasis-chat__empty', 'No conversations yet.'));
-    for (const c of state.conversations) {
+    const rows: Row[] = [];
+    if (!state.conversations.length && !selected) rows.push({ key: '', signature: '', build: () => el(doc, 'li', 'oasis-chat__empty', 'No conversations yet.') });
+    for (const c of state.conversations) rows.push({
+      key: c.id,
+      signature: JSON.stringify([convoTitle(c.id), c.lastMessage?.content, c.unreadCount, c.id === selected]),
+      build: () => {
       const li = el(doc, 'li', 'oasis-chat__item');
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', String(c.id === selected));
@@ -293,8 +319,9 @@ export function createMessagingView(container: HTMLElement, controller: Messagin
       if (c.unreadCount > 0) li.appendChild(el(doc, 'span', 'oasis-chat__badge', String(c.unreadCount)));
       li.addEventListener('click', () => select(c.id));
       li.addEventListener('keydown', e => { if ((e as KeyboardEvent).key === 'Enter') select(c.id); });
-      list.appendChild(li);
-    }
+      return li;
+    } });
+    patch(list, rows);
 
     const has = !!selected;
     header.hidden = !has; thread.hidden = !has || safetyOpenFor !== null; composer.hidden = !has; typing.hidden = !has;
@@ -303,9 +330,12 @@ export function createMessagingView(container: HTMLElement, controller: Messagin
     title.textContent = convoTitle(selected as string);
     const msgs = state.messages[selected as string] ?? [];
     const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 60;
-    thread.textContent = '';
-    if (!msgs.length) thread.appendChild(el(doc, 'div', 'oasis-chat__empty', 'Say hello 👋'));
-    for (const m of msgs) {
+    const bubbles: Row[] = [];
+    if (!msgs.length) bubbles.push({ key: '', signature: '', build: () => el(doc, 'div', 'oasis-chat__empty', 'Say hello 👋') });
+    for (const m of msgs) bubbles.push({
+      key: m.id,
+      signature: JSON.stringify([m.state, m.content, name(m.fromAvatarId), convoOf(selected as string)?.isGroup]),
+      build: () => {
       const bubble = el(doc, 'div', 'oasis-chat__msg');
       bubble.setAttribute('data-own', String(m.isOwn));
       bubble.setAttribute('data-state', m.state);
@@ -322,8 +352,9 @@ export function createMessagingView(container: HTMLElement, controller: Messagin
         meta.appendChild(retry);
       }
       bubble.appendChild(meta);
-      thread.appendChild(bubble);
-    }
+      return bubble;
+    } });
+    patch(thread, bubbles);
     if (atBottom) thread.scrollTop = thread.scrollHeight;
     const who = (state.typing[selected as string] ?? []).map(name);
     typing.textContent = who.length ? `${who.join(', ')} ${who.length > 1 ? 'are' : 'is'} typing…` : '';

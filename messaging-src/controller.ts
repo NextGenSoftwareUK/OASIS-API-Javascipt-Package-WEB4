@@ -1,7 +1,7 @@
 import { decryptContent, deviceKeyFingerprint, encryptContent, generateDeviceIdentity, isEncrypted, safetyNumber, type DeviceIdentity, type DevicePublicKey } from './crypto';
 import { MessagingApi, MessagingApiError } from './api';
 import { newId } from './ids';
-import { MemoryStorage, type MessagingStorage } from './storage';
+import { MemoryStorage, keepsRecords, type MessagingStorage } from './storage';
 import type {
   ChatMessage, ConnectionStatus, Conversation, MessagingState, MessageState,
   RealtimeEvent, ServerConversation, ServerGroup, ServerMessage
@@ -67,6 +67,13 @@ interface Persisted {
  *    is always backed by that cursor, so nothing is lost across disconnects.
  *  - State is persisted via a pluggable storage and survives reloads.
  */
+/** About a million characters of history; older messages stay on the server. */
+export const SAVED_MESSAGES = 3000;
+/** Storage that writes one message at a time can keep far more. */
+export const SAVED_RECORDS = 25000;
+/** How long a hidden page keeps its socket when push notifications can take over. */
+export const HIDDEN_CLOSE_MS = 3 * 60 * 1000;
+
 export class MessagingController {
   private readonly api: MessagingApi;
   private readonly avatarId: string;
@@ -84,6 +91,7 @@ export class MessagingController {
   private connection: ConnectionStatus = 'offline';
   private lastError: string | undefined;
   private authRequired = false;
+  private syncedAt = -Infinity;
   private socket: SocketLike | null = null;
   private reconnectAttempt = 0;
   private reconnectHandle: any = null;
@@ -91,6 +99,9 @@ export class MessagingController {
   private stopped = false;
   private flushing: Promise<void> | null = null;
   private persistChain: Promise<void> = Promise.resolve();
+  private readonly savedRecords = new Map<string, string>();
+  private storageWarning: string | undefined;
+  private paused = false;
   private cached: MessagingState | null = null;
   private identity: Promise<DeviceIdentity> | null = null;
 
@@ -130,7 +141,7 @@ export class MessagingController {
     this.cached = {
       connection: this.connection,
       conversations: Array.from(this.conversations.values()).sort((a, b) => b.lastActivity.localeCompare(a.lastActivity)),
-      messages, typing, pendingCount: pending, lastError: this.lastError, authRequired: this.authRequired
+      messages, typing, pendingCount: pending, lastError: this.lastError, storageWarning: this.storageWarning, authRequired: this.authRequired
     };
     return this.cached;
   }
@@ -181,6 +192,40 @@ export class MessagingController {
     target.addEventListener('online', online);
     target.addEventListener('offline', offline);
     return () => { target.removeEventListener('online', online); target.removeEventListener('offline', offline); };
+  }
+
+  /**
+   * Closes the socket once the page has been hidden for a while, if push notifications will announce new
+   * messages, and reconnects when the page is shown again. Returns a function that removes the listener.
+   */
+  watchVisibility(
+    target: any = (globalThis as any).document,
+    pushEnabled: () => Promise<boolean> = browserPushEnabled): () => void {
+    if (!target) return () => undefined;
+    let handle: any = null;
+    const changed = () => {
+      if (handle !== null) { this.timers.clearTimeout(handle); handle = null; }
+      if (target.visibilityState === 'hidden') {
+        handle = this.timers.setTimeout(async () => {
+          handle = null;
+          if (await pushEnabled() && target.visibilityState === 'hidden') this.pause();
+        }, HIDDEN_CLOSE_MS);
+      } else if (this.paused) {
+        this.paused = false;
+        void this.onNetworkRestored();
+      }
+    };
+    target.addEventListener('visibilitychange', changed);
+    return () => { if (handle !== null) this.timers.clearTimeout(handle); target.removeEventListener('visibilitychange', changed); };
+  }
+
+  private pause() {
+    this.paused = true;
+    if (this.reconnectHandle !== null) this.timers.clearTimeout(this.reconnectHandle);
+    this.reconnectHandle = null;
+    if (this.socket) { const s = this.socket; this.socket = null; s.onclose = null; try { s.close(); } catch { /* already closed */ } }
+    this.syncedAt = -Infinity;
+    this.setConnection('offline');
   }
 
   // ---- sending ---------------------------------------------------------------
@@ -288,6 +333,7 @@ export class MessagingController {
       await this.persist();
       return;
     }
+    this.syncedAt = this.now;
     this.emit();
     await this.persist();
     await this.flushOutbox();
@@ -299,19 +345,36 @@ export class MessagingController {
    * Anything else (including a failed refresh) propagates to the caller.
    */
   private async withAuth<T>(call: () => Promise<T>): Promise<T> {
+    const signIn = this.signIn;
     try {
       const value = await call();
       this.authRequired = false;
       return value;
     } catch (e) {
       if (!(e instanceof MessagingApiError) || !e.auth) throw e;
-      let refreshed = false;
-      try { refreshed = (await this.options.onAuthRequired?.()) === true; } catch { refreshed = false; }
+      // Calls made together fail together: one refresh serves them all, including those that fail after it.
+      const refreshed = signIn !== this.signIn || await this.refreshSignIn();
       if (!refreshed) { this.authRequired = true; throw e; }
       const value = await call();
       this.authRequired = false;
       return value;
     }
+  }
+
+  private signIn = 0;
+  private refreshing: Promise<boolean> | null = null;
+
+  private refreshSignIn(): Promise<boolean> {
+    if (!this.refreshing) {
+      this.refreshing = (async () => {
+        try {
+          if ((await this.options.onAuthRequired?.()) !== true) return false;
+          this.signIn++;
+          return true;
+        } catch { return false; }
+      })().finally(() => { this.refreshing = null; });
+    }
+    return this.refreshing;
   }
 
   private async mergeServerConversations() {
@@ -436,8 +499,8 @@ export class MessagingController {
     const identity = await this.deviceIdentity();
     const recipients: DevicePublicKey[] = [];
     let missing = !others.length;
-    for (const avatar of others) {
-      const keys = await this.withAuth(() => this.api.deviceKeys(avatar));
+    // Together, not one after another: a group send waits for the slowest lookup, not the sum of them.
+    for (const keys of await Promise.all(others.map(avatar => this.withAuth(() => this.api.deviceKeys(avatar))))) {
       if (!keys.length) missing = true;
       recipients.push(...keys);
     }
@@ -538,13 +601,15 @@ export class MessagingController {
   // ---- realtime ----------------------------------------------------------------
 
   private async connectRealtime(): Promise<void> {
-    if (this.stopped || this.socket) return;
+    if (this.stopped || this.paused || this.socket) return;
     this.setConnection('connecting');
     let ticket: string;
     try {
       ticket = await this.withAuth(() => this.api.realtimeTicket());
     } catch (e) {
-      this.scheduleReconnect();
+      // A signed-out session stays signed out however often it asks; onNetworkRestored tries again.
+      if (!(e instanceof MessagingApiError && e.auth)) this.scheduleReconnect();
+      else this.setConnection('offline');
       return;
     }
     if (this.stopped) return;
@@ -555,13 +620,15 @@ export class MessagingController {
     socket.onopen = () => {
       this.reconnectAttempt = 0;
       this.setConnection('online');
-      // Anything missed while disconnected comes from the durable cursor.
-      void this.syncNow();
+      // Anything missed while disconnected comes from the durable cursor; a sync that has just finished covers it.
+      if (this.now - this.syncedAt > 5000) void this.syncNow();
     };
     socket.onmessage = ev => this.onRealtime(ev.data);
     socket.onerror = () => { /* onclose follows */ };
     socket.onclose = () => {
       if (this.socket === socket) this.socket = null;
+      // Whatever arrives while the socket is down was missed, however recent the last sync.
+      this.syncedAt = -Infinity;
       if (this.stopped) return;
       this.setConnection('offline');
       this.scheduleReconnect();
@@ -569,7 +636,7 @@ export class MessagingController {
   }
 
   private scheduleReconnect() {
-    if (this.stopped || this.reconnectHandle !== null) return;
+    if (this.stopped || this.paused || this.reconnectHandle !== null) return;
     const min = this.options.reconnectMinMs ?? 1000;
     const max = this.options.reconnectMaxMs ?? 30000;
     const delay = Math.min(max, min * 2 ** this.reconnectAttempt++);
@@ -666,35 +733,95 @@ export class MessagingController {
 
   // ---- persistence ---------------------------------------------------------------
 
+  /** False after a failed read: nothing is written until the history has been read, or it would be lost. */
+  private loaded = true;
+
   private async load() {
     let raw: string | null = null;
-    try { raw = await this.storage.get(this.storageKey); } catch { raw = null; }
+    let records: string[] = [];
+    try {
+      raw = await this.storage.get(this.storageKey);
+      if (raw && keepsRecords(this.storage)) records = await this.storage.loadRecords(this.storageKey);
+    } catch (e) {
+      this.loaded = false;
+      this.warnNotSaved(e);
+      return;
+    }
+    this.loaded = true;
     if (!raw) return;
     let data: Persisted;
     try { data = JSON.parse(raw) as Persisted; } catch { return; }
     if (data.v !== 1) return;
-    this.cursor = data.cursor;
-    data.messages.forEach(m => this.upsert(m));
-    data.conversations.forEach(c => this.conversations.set(c.id, c));
-    this.pendingDelivered = new Set(data.pendingDelivered);
-    this.pendingRead = new Set(data.pendingRead);
+    // A later read than the first one may find newer copies already here from the server; those stay.
+    this.cursor = this.cursor ?? data.cursor;
+    const unknown = (m: ChatMessage) => !this.messageIndex.has(m.id);
+    data.messages.filter(unknown).forEach(m => this.upsert(m));
+    for (const record of records) {
+      const message = JSON.parse(record) as ChatMessage;
+      this.savedRecords.set(message.id, record);
+      if (unknown(message)) this.upsert(message);
+    }
+    data.conversations.filter(c => !this.conversations.has(c.id)).forEach(c => this.conversations.set(c.id, c));
+    data.pendingDelivered.forEach(id => this.pendingDelivered.add(id));
+    data.pendingRead.forEach(id => this.pendingRead.add(id));
     // A message that was mid-send when the app closed is retried; the server dedupes by id.
     this.messageIndex.forEach(m => { if (m.isOwn && m.state === 'sending') m.state = 'queued'; });
   }
 
+  /** The newest messages across all conversations, plus everything not yet sent, so browser storage never fills. */
+  private savedMessages(): ChatMessage[] {
+    const all = Array.from(this.messageIndex.values());
+    const limit = keepsRecords(this.storage) ? SAVED_RECORDS : SAVED_MESSAGES;
+    if (all.length <= limit) return all;
+    const unsent = (m: ChatMessage) => m.isOwn && (m.state === 'queued' || m.state === 'sending' || m.state === 'failed');
+    const newest = new Set(all.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit));
+    return all.filter(m => unsent(m) || newest.has(m));
+  }
+
+  private warnNotSaved(e: unknown) {
+    this.storageWarning = `Messages could not be saved on this device: ${(e as Error)?.message ?? e}`;
+    this.lastError = this.storageWarning;
+    this.emit();
+  }
+
   private persist(): Promise<void> {
-    const snapshot: Persisted = {
-      v: 1, cursor: this.cursor,
-      messages: Array.from(this.messageIndex.values()),
-      conversations: Array.from(this.conversations.values()),
-      pendingDelivered: Array.from(this.pendingDelivered),
-      pendingRead: Array.from(this.pendingRead)
-    };
-    const json = JSON.stringify(snapshot);
-    this.persistChain = this.persistChain.then(() => this.storage.set(this.storageKey, json)).catch(e => {
-      this.lastError = `Could not save messages locally: ${(e as Error).message}`;
-    });
+    this.persistChain = this.persistChain.then(async () => {
+      if (!this.loaded) await this.load();
+      if (!this.loaded) return;
+      const storage = this.storage;
+      const saved = this.savedMessages();
+      const records = keepsRecords(storage) ? new Map(saved.map(m => [m.id, JSON.stringify(m)])) : null;
+      const snapshot: Persisted = {
+        v: 1, cursor: this.cursor,
+        messages: records ? [] : saved,
+        conversations: Array.from(this.conversations.values()),
+        pendingDelivered: Array.from(this.pendingDelivered),
+        pendingRead: Array.from(this.pendingRead)
+      };
+      // Messages first: the sync position is saved only once what it covers is.
+      if (records && keepsRecords(storage)) {
+        const put = Array.from(records).filter(([id, value]) => this.savedRecords.get(id) !== value).map(([id, value]) => ({ id, value }));
+        const remove = Array.from(this.savedRecords.keys()).filter(id => !records.has(id));
+        if (put.length || remove.length) await storage.writeRecords(this.storageKey, put, remove);
+        for (const record of put) this.savedRecords.set(record.id, record.value);
+        for (const id of remove) this.savedRecords.delete(id);
+      }
+      await storage.set(this.storageKey, JSON.stringify(snapshot));
+      // The old plain text copy of the history is no longer needed and would keep localStorage full.
+      if (keepsRecords(storage)) await storage.forgetEarlier?.(this.storageKey);
+      if (this.storageWarning) { this.storageWarning = undefined; this.emit(); }
+    }).catch(e => this.warnNotSaved(e));
     return this.persistChain;
+  }
+}
+
+/** True when this browser is subscribed to push notifications. */
+async function browserPushEnabled(): Promise<boolean> {
+  try {
+    const registration = await (globalThis as any).navigator?.serviceWorker?.getRegistration();
+    return !!(await registration?.pushManager?.getSubscription());
+  } catch {
+    return false;
   }
 }
 

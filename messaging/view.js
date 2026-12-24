@@ -117,6 +117,31 @@ function createMessagingView(container, controller, options = {}) {
     main.append(header, safety, thread, typing, composer);
     root.append(side, main);
     container.appendChild(root);
+    const drawn = new WeakMap();
+    /** Rebuilds only the rows that changed; the rest keep their elements, focus and scroll position. */
+    function patch(parent, rows) {
+        const current = new Map();
+        for (const child of Array.from(parent.children))
+            current.set(drawn.get(child).key, child);
+        let position = parent.firstElementChild;
+        for (const row of rows) {
+            let element = current.get(row.key);
+            if (!element || drawn.get(element).signature !== row.signature) {
+                element = row.build();
+                drawn.set(element, row);
+            }
+            current.delete(row.key);
+            if (element === position)
+                position = position.nextElementSibling;
+            else
+                parent.insertBefore(element, position);
+        }
+        while (position) {
+            const next = position.nextElementSibling;
+            position.remove();
+            position = next;
+        }
+    }
     function convoOf(id) { return state.conversations.find(c => c.id === id); }
     function convoTitle(id) {
         const c = convoOf(id);
@@ -246,32 +271,40 @@ function createMessagingView(container, controller, options = {}) {
             void openSafety(other);
     });
     function render() {
-        banner.hidden = state.connection === 'online' && state.pendingCount === 0 && !state.authRequired;
-        banner.textContent = state.authRequired
-            ? `Your session expired — sign in again to send your ${state.pendingCount || ''} waiting message(s). Nothing is lost.`
-            : state.connection === 'online'
-                ? `${state.pendingCount} message(s) sending…`
-                : state.connection === 'connecting' ? 'Connecting…'
-                    : `Offline — messages are saved and will send when you reconnect${state.pendingCount ? ` (${state.pendingCount} waiting)` : ''}.`;
-        list.textContent = '';
+        banner.hidden = state.connection === 'online' && state.pendingCount === 0 && !state.authRequired && !state.storageWarning;
+        banner.textContent = state.storageWarning
+            ? state.storageWarning
+            : state.authRequired
+                ? `Your session expired — sign in again to send your ${state.pendingCount || ''} waiting message(s). Nothing is lost.`
+                : state.connection === 'online'
+                    ? `${state.pendingCount} message(s) sending…`
+                    : state.connection === 'connecting' ? 'Connecting…'
+                        : `Offline — messages are saved and will send when you reconnect${state.pendingCount ? ` (${state.pendingCount} waiting)` : ''}.`;
+        const rows = [];
         if (!state.conversations.length && !selected)
-            list.appendChild(el(doc, 'li', 'oasis-chat__empty', 'No conversations yet.'));
-        for (const c of state.conversations) {
-            const li = el(doc, 'li', 'oasis-chat__item');
-            li.setAttribute('role', 'option');
-            li.setAttribute('aria-selected', String(c.id === selected));
-            li.tabIndex = 0;
-            const text = el(doc, 'div');
-            text.style.minWidth = '0';
-            text.append(el(doc, 'div', 'oasis-chat__name', convoTitle(c.id)), el(doc, 'div', 'oasis-chat__preview', c.lastMessage?.content ?? ''));
-            li.appendChild(text);
-            if (c.unreadCount > 0)
-                li.appendChild(el(doc, 'span', 'oasis-chat__badge', String(c.unreadCount)));
-            li.addEventListener('click', () => select(c.id));
-            li.addEventListener('keydown', e => { if (e.key === 'Enter')
-                select(c.id); });
-            list.appendChild(li);
-        }
+            rows.push({ key: '', signature: '', build: () => el(doc, 'li', 'oasis-chat__empty', 'No conversations yet.') });
+        for (const c of state.conversations)
+            rows.push({
+                key: c.id,
+                signature: JSON.stringify([convoTitle(c.id), c.lastMessage?.content, c.unreadCount, c.id === selected]),
+                build: () => {
+                    const li = el(doc, 'li', 'oasis-chat__item');
+                    li.setAttribute('role', 'option');
+                    li.setAttribute('aria-selected', String(c.id === selected));
+                    li.tabIndex = 0;
+                    const text = el(doc, 'div');
+                    text.style.minWidth = '0';
+                    text.append(el(doc, 'div', 'oasis-chat__name', convoTitle(c.id)), el(doc, 'div', 'oasis-chat__preview', c.lastMessage?.content ?? ''));
+                    li.appendChild(text);
+                    if (c.unreadCount > 0)
+                        li.appendChild(el(doc, 'span', 'oasis-chat__badge', String(c.unreadCount)));
+                    li.addEventListener('click', () => select(c.id));
+                    li.addEventListener('keydown', e => { if (e.key === 'Enter')
+                        select(c.id); });
+                    return li;
+                }
+            });
+        patch(list, rows);
         const has = !!selected;
         header.hidden = !has;
         thread.hidden = !has || safetyOpenFor !== null;
@@ -285,30 +318,36 @@ function createMessagingView(container, controller, options = {}) {
         title.textContent = convoTitle(selected);
         const msgs = state.messages[selected] ?? [];
         const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 60;
-        thread.textContent = '';
+        const bubbles = [];
         if (!msgs.length)
-            thread.appendChild(el(doc, 'div', 'oasis-chat__empty', 'Say hello 👋'));
-        for (const m of msgs) {
-            const bubble = el(doc, 'div', 'oasis-chat__msg');
-            bubble.setAttribute('data-own', String(m.isOwn));
-            bubble.setAttribute('data-state', m.state);
-            if (!m.isOwn && convoOf(selected)?.isGroup)
-                bubble.appendChild(el(doc, 'div', 'oasis-chat__preview', name(m.fromAvatarId)));
-            bubble.appendChild(el(doc, 'div', undefined, m.content));
-            const meta = el(doc, 'div', 'oasis-chat__meta');
-            meta.appendChild(el(doc, 'span', undefined, new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
-            const t = tick(m);
-            if (t)
-                meta.appendChild(el(doc, 'span', undefined, t));
-            if (m.state === 'failed') {
-                const retry = el(doc, 'button', 'oasis-chat__link', 'Retry');
-                retry.type = 'button';
-                retry.addEventListener('click', () => void controller.retry(m.id));
-                meta.appendChild(retry);
-            }
-            bubble.appendChild(meta);
-            thread.appendChild(bubble);
-        }
+            bubbles.push({ key: '', signature: '', build: () => el(doc, 'div', 'oasis-chat__empty', 'Say hello 👋') });
+        for (const m of msgs)
+            bubbles.push({
+                key: m.id,
+                signature: JSON.stringify([m.state, m.content, name(m.fromAvatarId), convoOf(selected)?.isGroup]),
+                build: () => {
+                    const bubble = el(doc, 'div', 'oasis-chat__msg');
+                    bubble.setAttribute('data-own', String(m.isOwn));
+                    bubble.setAttribute('data-state', m.state);
+                    if (!m.isOwn && convoOf(selected)?.isGroup)
+                        bubble.appendChild(el(doc, 'div', 'oasis-chat__preview', name(m.fromAvatarId)));
+                    bubble.appendChild(el(doc, 'div', undefined, m.content));
+                    const meta = el(doc, 'div', 'oasis-chat__meta');
+                    meta.appendChild(el(doc, 'span', undefined, new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
+                    const t = tick(m);
+                    if (t)
+                        meta.appendChild(el(doc, 'span', undefined, t));
+                    if (m.state === 'failed') {
+                        const retry = el(doc, 'button', 'oasis-chat__link', 'Retry');
+                        retry.type = 'button';
+                        retry.addEventListener('click', () => void controller.retry(m.id));
+                        meta.appendChild(retry);
+                    }
+                    bubble.appendChild(meta);
+                    return bubble;
+                }
+            });
+        patch(thread, bubbles);
         if (atBottom)
             thread.scrollTop = thread.scrollHeight;
         const who = (state.typing[selected] ?? []).map(name);

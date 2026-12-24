@@ -57,6 +57,8 @@ export interface OASISClientOptions {
 }
 
 export declare class HttpClient {
+  /** Renews the sign-in that `expired` belongs to, once however many callers ask. */
+  renew(expired: string): Promise<boolean>;
   constructor(options?: { baseUrl?: string; tokenStore?: unknown; fetchImpl?: typeof fetch });
   setBaseUrl(baseUrl: string): void;
   request(verb: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, options?: { query?: Record<string, any>; body?: Record<string, any> | FormData; auth?: boolean; token?: string; operationId?: string; idempotencyKey?: string }): Promise<OASISResponse>;

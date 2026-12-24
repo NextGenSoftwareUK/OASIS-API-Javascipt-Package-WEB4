@@ -39,7 +39,7 @@ export declare class MessagingApi {
     markDelivered(ids: string[]): Promise<boolean>;
     markRead(ids: string[]): Promise<boolean>;
     realtimeTicket(): Promise<string>;
-    createGroup(title: string, participantIds: string[]): Promise<ServerGroup>;
+    createGroup(title: string, participantIds: string[], operationId?: string): Promise<ServerGroup>;
     groups(): Promise<ServerGroup[]>;
     addGroupMembers(conversationId: string, avatarIds: string[]): Promise<ServerGroup>;
     leaveGroup(conversationId: string): Promise<boolean>;

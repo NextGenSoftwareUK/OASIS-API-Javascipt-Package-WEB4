@@ -88,16 +88,13 @@ class AuthModule {
    */
   async logout() {
     const refreshToken = this._tokenStore.getSession()?.refreshToken;
-    let res = { isError: false, message: null };
-    if (refreshToken) {
-      try {
-        res = await this._avatar.revokeToken({ Token: refreshToken });
-      } catch (err) {
-        res = { isError: true, message: err.message };
-      }
-    }
+    // The revoke is sent with the session, which is cleared without waiting: a sign-in made before the server
+    // answers must not be cleared by this sign-out.
+    const revoke = refreshToken
+      ? this._avatar.revokeToken({ Token: refreshToken }).catch((err) => ({ isError: true, message: err.message }))
+      : { isError: false, message: null };
     this._tokenStore.clear();
-    return res;
+    return revoke;
   }
 }
 

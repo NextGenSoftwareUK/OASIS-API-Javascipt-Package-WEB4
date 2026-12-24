@@ -39,6 +39,8 @@ export interface MessagingState {
     /** The session expired and could not be refreshed: the host must sign the avatar in again. Queued messages are kept. */
     authRequired: boolean;
     lastError?: string;
+    /** Set while the last save to this device failed. */
+    storageWarning?: string;
 }
 /** Wire shapes returned by the hosted `api/messaging` endpoints (camelCase). */
 export interface ServerMessage {
