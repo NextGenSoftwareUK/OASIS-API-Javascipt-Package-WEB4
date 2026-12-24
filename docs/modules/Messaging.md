@@ -2,7 +2,7 @@
 
 Source controller: [`MessagingController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/MessagingController.cs)
 Route prefix: `api/messaging`
-25 operation(s).
+28 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -19,9 +19,11 @@ other fields become query parameters. See [body binding](../body-binding.md).
 
 | Method | HTTP | Route | Route params |
 | --- | --- | --- | --- |
+| `acceptGroupInvitation` | POST | `api/messaging/groups/{conversationId}/accept` | `conversationId` |
 | `addGroupMembers` | POST | `api/messaging/groups/{conversationId}/members` | `conversationId` |
 | `conversations` | GET | `api/messaging/conversations` | – |
 | `createGroup` | POST | `api/messaging/groups` | – |
+| `declineGroupInvitation` | POST | `api/messaging/groups/{conversationId}/decline` | `conversationId` |
 | `deletePushSubscription` | DELETE | `api/messaging/push-subscriptions/{subscriptionId}` | `subscriptionId` |
 | `getConversation` | GET | `api/messaging/conversation/{otherAvatarId}` | `otherAvatarId` |
 | `getCurrentAvatarMessageSummary` | GET | `api/messaging/current-avatar/summary` | – |
@@ -30,6 +32,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `getNotifications` | GET | `api/messaging/notifications` | – |
 | `getPushSubscriptions` | GET | `api/messaging/push-subscriptions` | – |
 | `getPushVapidPublicKey` | GET | `api/messaging/push-subscriptions/vapid-public-key` | – |
+| `groupInvitations` | GET | `api/messaging/groups/invitations` | – |
 | `groupMessages` | GET | `api/messaging/groups/{conversationId}/messages` | `conversationId` |
 | `groups` | GET | `api/messaging/groups` | – |
 | `leaveGroup` | POST | `api/messaging/groups/{conversationId}/leave` | `conversationId` |
@@ -51,7 +54,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 const oasis = new OASISClient({ baseUrl: '...' });
 oasis.setToken(jwtToken); // or: await oasis.auth.login({ username, password })
 
-const { isError, message, result } = await oasis.messaging.addGroupMembers({
+const { isError, message, result } = await oasis.messaging.acceptGroupInvitation({
     conversationId: '<conversationId>',
     /* ...other fields per the request body */
   });
