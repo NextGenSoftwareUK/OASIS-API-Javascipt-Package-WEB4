@@ -12312,6 +12312,18 @@
         "query": [
           "months"
         ]
+      },
+      "GetMyMintAllowance": {
+        "verb": "GET",
+        "route": "mint-allowance",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "How many NFTs the signed-in avatar may still mint this month."
       }
     }
   },
