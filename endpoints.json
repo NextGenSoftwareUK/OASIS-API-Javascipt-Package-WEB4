@@ -4972,6 +4972,64 @@
           "inner": "Egg"
         },
         "summary": "Hatch an egg"
+      },
+      "Cleanup": {
+        "verb": "POST",
+        "route": "cleanup/{visitId:guid}",
+        "routeParams": [
+          {
+            "name": "visitId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "int"
+        },
+        "summary": null
+      },
+      "Incubate": {
+        "verb": "POST",
+        "route": "incubate/{eggId:guid}",
+        "routeParams": [
+          {
+            "name": "eggId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "Egg"
+        },
+        "summary": null
+      },
+      "Care": {
+        "verb": "POST",
+        "route": "~/api/pets/care",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "SanctuaryCommand",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "Pet"
+        },
+        "summary": null
+      },
+      "Arena": {
+        "verb": "POST",
+        "route": "~/api/pets/arena",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "ArenaCommand",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "ArenaView"
+        },
+        "summary": null
       }
     }
   },
@@ -14134,6 +14192,18 @@
         "requestType": null,
         "responseType": null,
         "summary": "GET /api/places/visits"
+      },
+      "CrossTime": {
+        "verb": "POST",
+        "route": "cross-time",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "CrossTimeCommand",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "CrossTimeView"
+        },
+        "summary": null
       }
     }
   },

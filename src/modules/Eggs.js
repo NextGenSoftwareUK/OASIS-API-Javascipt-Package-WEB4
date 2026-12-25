@@ -15,6 +15,12 @@ class EggsModule {
   constructor(http) {
     this._http = http;
 
+    // POST api/pets/arena
+    this.arena = makeOperation(http, "api/eggs", "POST", "~/api/pets/arena");
+    // POST api/pets/care
+    this.care = makeOperation(http, "api/eggs", "POST", "~/api/pets/care");
+    // POST api/eggs/cleanup/{visitId:guid}
+    this.cleanup = makeOperation(http, "api/eggs", "POST", "cleanup/{visitId:guid}");
     // POST api/eggs/discover
     this.discoverEgg = makeOperation(http, "api/eggs", "POST", "discover", "eggType");
     // GET api/eggs/get-all-eggs
@@ -27,6 +33,8 @@ class EggsModule {
     this.getMyEggs = makeOperation(http, "api/eggs", "GET", "my-eggs");
     // POST api/eggs/hatch/{eggId}
     this.hatchEgg = makeOperation(http, "api/eggs", "POST", "hatch/{eggId}");
+    // POST api/eggs/incubate/{eggId:guid}
+    this.incubate = makeOperation(http, "api/eggs", "POST", "incubate/{eggId:guid}");
   }
 }
 

@@ -37,7 +37,7 @@ for (const [filename, info] of Object.entries(endpoints)) {
     const op = info.ops[opName];
     const jsName = toCamel(opName);
     const routeLiteral = JSON.stringify(op.route || '');
-    return `    // ${op.verb} ${routePrefix}/${op.route}\n    this.${jsName} = makeOperation(http, ${JSON.stringify(
+    return `    // ${op.verb} ${/^~?\//.test(op.route) ? op.route.replace(/^~?\//, '') : `${routePrefix}/${op.route}`}\n    this.${jsName} = makeOperation(http, ${JSON.stringify(
       routePrefix
     )}, ${JSON.stringify(op.verb.toUpperCase())}, ${routeLiteral}${op.bodyParam ? `, ${JSON.stringify(op.bodyParam)}` : ''});`;
   });

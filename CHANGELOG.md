@@ -6,6 +6,8 @@ Needs a WEB4 API with these routes; production does not have them yet.
 
 - New: `avatar.changeEmail`, `avatar.confirmEmailChange`, `avatar.changePassword`, `messaging.groupInvitations`, `messaging.acceptGroupInvitation`, `messaging.declineGroupInvitation` and `oidc.authorizeClient`.
 - `keys.getPrivateWif`, `keys.decodePrivateWif` and `keys.base58CheckDecode` send the key in the request body (`{ source }` / `{ data }`), never in the URL.
+- Our World: `eggs.incubate`, `eggs.cleanup`, `eggs.care` (`api/pets/care`), `eggs.arena` (`api/pets/arena`) and `places.crossTime`. They need a WEB4 server that has these routes.
+- `eggs`, `places` and any other route declared as `~/api/...` on the server now go to that exact path instead of being joined to the module prefix.
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
 - `scripts/extract-endpoints.js` leaves out the routes the OASIS repo's `Scripts/api_surface_allowlist.json` excludes from the SDK (internal service routes such as `POST api/subscription/usage/allowance-delegated`), so the coverage check and that file agree.
 

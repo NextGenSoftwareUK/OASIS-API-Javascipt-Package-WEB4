@@ -21,7 +21,7 @@ after running `node scripts/generate-modules.js` against an updated
 | [`oasis.cqlSidecars`](modules/CqlSidecars.md) | `api/admin/cql/sidecars` | 1 |
 | [`oasis.data`](modules/Data.md) | `api/data` | 93 |
 | [`oasis.eOSIO`](modules/EOSIO.md) | `api/eosio` | 9 |
-| [`oasis.eggs`](modules/Eggs.md) | `api/eggs` | 6 |
+| [`oasis.eggs`](modules/Eggs.md) | `api/eggs` | 10 |
 | [`oasis.files`](modules/Files.md) | `api/files` | 7 |
 | [`oasis.gardens`](modules/Gardens.md) | `api/gardens` | 11 |
 | [`oasis.gifts`](modules/Gifts.md) | `api/gifts` | 7 |
@@ -43,7 +43,7 @@ after running `node scripts/generate-modules.js` against an updated
 | [`oasis.oNODE`](modules/ONODE.md) | `api/v1/onode` | 24 |
 | [`oasis.oidc`](modules/Oidc.md) | `null` | 6 |
 | [`oasis.olandUnit`](modules/OlandUnit.md) | `api/admin/olandunit` | 5 |
-| [`oasis.places`](modules/Places.md) | `api/places` | 4 |
+| [`oasis.places`](modules/Places.md) | `api/places` | 5 |
 | [`oasis.provider`](modules/Provider.md) | `api/provider` | 31 |
 | [`oasis.sandbox`](modules/Sandbox.md) | `api/sandbox` | 7 |
 | [`oasis.search`](modules/Search.md) | `api/search` | 3 |
