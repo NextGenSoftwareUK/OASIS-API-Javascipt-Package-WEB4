@@ -12,6 +12,13 @@ const cases = [
  ['Messaging','sendMessageToAvatar',{toAvatarId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38',content:'hello',messageType:'Direct'},'/api/messaging/send-message-to-avatar/6bf56398-6aa1-4f22-b01b-42cf941b8d38','hello',{messageType:'Direct'}],
  ['Video','joinVideoCall',{callId:'owned-call',connectionDetails:'owned-details'},'/api/video/join-call/owned-call','owned-details',{}],
  ['Wallet','transferBetweenWalletsAsync',{fromAvatarId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38',toAvatarId:'08006b54-282f-4bbc-8db5-7272ee521c54',amount:0,waitTillTokenSent:false},'/api/wallet/transfer',{fromAvatarId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38',toAvatarId:'08006b54-282f-4bbc-8db5-7272ee521c54',amount:0,waitTillTokenSent:false},{}],
+ // Private keys go in the body, never in the URL.
+ ['Keys','getPrivateWif',{source:'dGVzdA=='},'/api/keys/get-private-wifi',{source:'dGVzdA=='},{}],
+ ['Keys','decodePrivateWif',{data:'test-wif'},'/api/keys/decode-private-wif',{data:'test-wif'},{}],
+ ['Keys','base58CheckDecode',{data:'test-data'},'/api/keys/base58-check-decode',{data:'test-data'},{}],
+ ['Avatar','changeEmail',{currentPassword:'test-current',newEmail:'new@example.com'},'/api/avatar/change-email',{currentPassword:'test-current',newEmail:'new@example.com'},{}],
+ ['Avatar','confirmEmailChange',{code:'123456'},'/api/avatar/confirm-email-change',{code:'123456'},{}],
+ ['Avatar','changePassword',{currentPassword:'test-current',newPassword:'test-new-value'},'/api/avatar/change-password',{currentPassword:'test-current',newPassword:'test-new-value'},{}],
  ['Map','visitLocation',{locationId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38'},'/api/map/visit/6bf56398-6aa1-4f22-b01b-42cf941b8d38',undefined,{}]
 ];
 

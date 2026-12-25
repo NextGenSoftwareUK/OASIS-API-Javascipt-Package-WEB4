@@ -22,9 +22,6 @@ export declare class NftModule {
   /** POST api/nft/export-web4-nft */
   exportWeb4NFTAsync(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/nft/export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo} */
-  exportWeb4NFTToFileAsync(args?: Record<string, any>): Promise<OASISResponse>;
-
   /** POST api/nft/geo-nft-collection-status */
   geoNFTCollectionStatus(args?: Record<string, any>): Promise<OASISResponse>;
 
@@ -39,9 +36,6 @@ export declare class NftModule {
 
   /** POST api/nft/import-web4-nft/{importedByAvatarId} */
   importWeb4NFTAsync(args?: Record<string, any>): Promise<OASISResponse>;
-
-  /** POST api/nft/import-web4-nft-from-file/{importedByAvatarId}/{fullPathToOASISNFTJsonFile} */
-  importWeb4NFTFromFileAsync(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** GET api/nft/load-all-geo-nfts */
   loadAllGeoNFTsAsync(args?: Record<string, any>): Promise<OASISResponse>;

@@ -4,7 +4,7 @@ import type { OASISResponse } from '../core/types';
 export declare class KeysModule {
   constructor(http: unknown);
 
-  /** POST api/keys/base58-check-decode/{data} */
+  /** POST api/keys/base58-check-decode */
   base58CheckDecode(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/keys/clear-cache */
@@ -13,7 +13,7 @@ export declare class KeysModule {
   /** POST api/keys/create */
   createKey(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/keys/decode-private-wif/{data} */
+  /** POST api/keys/decode-private-wif */
   decodePrivateWif(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** DELETE api/keys/{keyId} */
@@ -100,7 +100,7 @@ export declare class KeysModule {
   /** GET api/keys/stats */
   getKeyStats(args?: Record<string, any>): Promise<OASISResponse>;
 
-  /** POST api/keys/get-private-wifi/{source} */
+  /** POST api/keys/get-private-wifi */
   getPrivateWif(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** GET api/keys/get-provider-private-key-for-avatar-by-id */

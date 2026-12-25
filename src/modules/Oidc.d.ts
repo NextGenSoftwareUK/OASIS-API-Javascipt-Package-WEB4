@@ -7,6 +7,9 @@ export declare class OidcModule {
   /** GET /oauth/authorize */
   authorize(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** GET /oauth/authorize/client */
+  authorizeClient(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** GET /.well-known/openid-configuration */
   getDiscoveryDocument(args?: Record<string, any>): Promise<OASISResponse>;
 

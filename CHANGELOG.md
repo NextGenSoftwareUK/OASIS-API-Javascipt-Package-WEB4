@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+Needs a WEB4 API with these routes; production does not have them yet.
+
+- New module `oChain` (`api/ochain`): `verify` checks a holon, everything below it and its versions against their OCHAIN stamps; `getProof` returns a proof of one saved version; `getAnchors`, `getAnchor` and `getAnchorProof` read the hourly anchors and prove a version up to a chain; `anchorNow` (Wizard only) anchors a holon at once. `retryAnchor` (Wizard only) tries one that is not final yet again. `verify` takes `knownCommitment` and `knownRoot`, values you saw earlier, to find a holon that was put back to an older version. Without one of them the best answer is `Consistent`, and `notProven` says what is open; `Verified` means nothing changed since the value you gave.
+- The CQL request bodies accept `includeProofs`, which adds each row's OCHAIN stamp check.
+- `keys.getPrivateWif`, `keys.decodePrivateWif` and `keys.base58CheckDecode` send the key in the request body (`{ source }` / `{ data }`), never in the URL. The old URL routes are gone from the API, so older SDK versions get a 404 for these three.
+- New: `avatar.changeEmail`, `avatar.confirmEmailChange`, `avatar.changePassword`, `messaging.groupInvitations`, `messaging.acceptGroupInvitation`, `messaging.declineGroupInvitation` and `oidc.authorizeClient`.
+- Removed: `nft.importWeb4NFTFromFileAsync` and `nft.exportWeb4NFTToFileAsync`. The API no longer reads or writes files on the server by path.
 - Our World: `eggs.incubate`, `eggs.cleanup`, `eggs.care` (`api/pets/care`), `eggs.arena` (`api/pets/arena`) and `places.crossTime`. They need a WEB4 server that has these routes.
 - `eggs`, `places` and any other route declared as `~/api/...` on the server now go to that exact path instead of being joined to the module prefix.
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.

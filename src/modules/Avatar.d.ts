@@ -55,8 +55,17 @@ export declare class AvatarModule {
   /** GET api/avatar/inventory/has-by-name */
   avatarHasItemByName(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** POST api/avatar/change-email */
+  changeEmail(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/avatar/change-password */
+  changePassword(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** POST api/avatar/mfa/confirm */
   confirm(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/avatar/confirm-email-change */
+  confirmEmailChange(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/avatar/{avatarId}/sessions */
   createAvatarSession(args?: Record<string, any>): Promise<OASISResponse>;

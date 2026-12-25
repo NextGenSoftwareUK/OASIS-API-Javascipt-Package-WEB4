@@ -2201,6 +2201,42 @@
         "requestType": null,
         "responseType": null,
         "summary": "GET /api/avatar/verify-email/{providerType}/{setGlobally}"
+      },
+      "ChangeEmail": {
+        "verb": "POST",
+        "route": "change-email",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "ChangeEmailRequest",
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "string"
+        },
+        "summary": "Starts an email change for the signed-in avatar. Needs the current password. The new address receives a one-time code (valid 1 hour); the email only changes once avatar/confirm-email-change is called with that code. The reply is the same whether or not the address is already in use."
+      },
+      "ConfirmEmailChange": {
+        "verb": "POST",
+        "route": "confirm-email-change",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "ConfirmEmailChangeRequest",
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "string"
+        },
+        "summary": "Confirms the pending email change of the signed-in avatar with the code mailed to the new address. The code works once and expires after 1 hour."
+      },
+      "ChangePassword": {
+        "verb": "POST",
+        "route": "change-password",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "ChangePasswordRequest",
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "string"
+        },
+        "summary": "Changes the signed-in avatar's password. Needs the current password and a sign-in no older than 10 minutes (the auth_time claim of the token); otherwise sign in again. Every other session's refresh token is revoked."
       }
     }
   },
@@ -7529,23 +7565,6 @@
         },
         "summary": "Generate's a new unique private/public keypair for a given provider type."
       },
-      "GetPrivateWif": {
-        "verb": "POST",
-        "route": "get-private-wifi/{source}",
-        "routeParams": [
-          {
-            "name": "source",
-            "type": "byte[]"
-          }
-        ],
-        "queryParams": [],
-        "requestType": null,
-        "responseType": {
-          "wrapper": "OASISResult",
-          "inner": "string"
-        },
-        "summary": "Get's the private WIF."
-      },
       "GetPublicWif": {
         "verb": "POST",
         "route": "get-public-wifi",
@@ -7557,40 +7576,6 @@
           "inner": "string"
         },
         "summary": "Get's the public WIF."
-      },
-      "DecodePrivateWif": {
-        "verb": "POST",
-        "route": "decode-private-wif/{data}",
-        "routeParams": [
-          {
-            "name": "data",
-            "type": "string"
-          }
-        ],
-        "queryParams": [],
-        "requestType": null,
-        "responseType": {
-          "wrapper": "OASISResult",
-          "inner": "byte[]"
-        },
-        "summary": "Decode's the private WIF."
-      },
-      "Base58CheckDecode": {
-        "verb": "POST",
-        "route": "base58-check-decode/{data}",
-        "routeParams": [
-          {
-            "name": "data",
-            "type": "string"
-          }
-        ],
-        "queryParams": [],
-        "requestType": null,
-        "responseType": {
-          "wrapper": "OASISResult",
-          "inner": "byte[]"
-        },
-        "summary": "Decodes."
       },
       "EncodeSignature": {
         "verb": "POST",
@@ -7767,6 +7752,42 @@
           "inner": "IKeyPairAndWallet"
         },
         "summary": "Generate's a new unique private/public keypair with wallet address for a given provider type."
+      },
+      "GetPrivateWif": {
+        "verb": "POST",
+        "route": "get-private-wifi",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "PrivateWifRequest",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "string"
+        },
+        "summary": null
+      },
+      "DecodePrivateWif": {
+        "verb": "POST",
+        "route": "decode-private-wif",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "DecodePrivateWifRequest",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "byte[]"
+        },
+        "summary": "Decodes a WIF private key. The key is sent in the request body, never in the URL."
+      },
+      "Base58CheckDecode": {
+        "verb": "POST",
+        "route": "base58-check-decode",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "Base58CheckDecodeRequest",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "byte[]"
+        },
+        "summary": "Decodes a Base58Check string, such as a WIF private key. The string is sent in the request body, never in the URL."
       }
     }
   },
@@ -8683,6 +8704,52 @@
           "inner": "bool"
         },
         "summary": "Removes one of the current avatar's push subscriptions (for example on sign-out)."
+      },
+      "GroupInvitations": {
+        "verb": "GET",
+        "route": "groups/invitations",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "List<GroupInvitation>"
+        },
+        "summary": "Groups the caller has been invited to and has not answered: title and inviter only."
+      },
+      "AcceptGroupInvitation": {
+        "verb": "POST",
+        "route": "groups/{conversationId}/accept",
+        "routeParams": [
+          {
+            "name": "conversationId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "ConversationInfo"
+        },
+        "summary": "Accepts an invitation: the caller becomes a member and the group is delivered to them from now on."
+      },
+      "DeclineGroupInvitation": {
+        "verb": "POST",
+        "route": "groups/{conversationId}/decline",
+        "routeParams": [
+          {
+            "name": "conversationId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "bool"
+        },
+        "summary": "Declines an invitation. The caller never becomes a member and sees nothing of the group."
       }
     }
   },
@@ -8967,33 +9034,6 @@
         },
         "summary": "Imports a Web3 NFT into the OASIS system."
       },
-      "ImportWeb4NFTFromFileAsync": {
-        "verb": "POST",
-        "route": "import-web4-nft-from-file/{importedByAvatarId}/{fullPathToOASISNFTJsonFile}",
-        "routeParams": [
-          {
-            "name": "importedByAvatarId",
-            "type": "Guid"
-          },
-          {
-            "name": "fullPathToOASISNFTJsonFile",
-            "type": "string"
-          }
-        ],
-        "queryParams": [
-          {
-            "name": "providerType",
-            "type": "ProviderType",
-            "optional": true
-          }
-        ],
-        "requestType": null,
-        "responseType": {
-          "wrapper": "OASISResult",
-          "inner": "IWeb4NFT"
-        },
-        "summary": "Imports a Web4 NFT from a JSON file."
-      },
       "ImportWeb4NFTAsync": {
         "verb": "POST",
         "route": "import-web4-nft/{importedByAvatarId}",
@@ -9016,33 +9056,6 @@
           "inner": "IWeb4NFT"
         },
         "summary": "Imports a Web4 NFT object."
-      },
-      "ExportWeb4NFTToFileAsync": {
-        "verb": "POST",
-        "route": "export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo}",
-        "routeParams": [
-          {
-            "name": "oasisNFTId",
-            "type": "Guid"
-          },
-          {
-            "name": "fullPathToExportTo",
-            "type": "string"
-          }
-        ],
-        "queryParams": [
-          {
-            "name": "providerType",
-            "type": "ProviderType",
-            "optional": true
-          }
-        ],
-        "requestType": null,
-        "responseType": {
-          "wrapper": "OASISResult",
-          "inner": "IWeb4NFT"
-        },
-        "summary": "Exports a Web4 NFT to a JSON file."
       },
       "ExportWeb4NFTAsync": {
         "verb": "POST",
@@ -13862,6 +13875,39 @@
         "requestType": null,
         "responseType": null,
         "summary": "GET /.well-known/openid-configuration"
+      },
+      "AuthorizeClient": {
+        "verb": "GET",
+        "route": "oauth/authorize/client",
+        "routeParams": [],
+        "queryParams": [
+          {
+            "name": "client_id",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "redirect_uri",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "scope",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "requestType": null,
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "What the OASIS sign-in hub shows the avatar before it approves a sign-in: the client's name, the origin of the redirect URI and the scopes the client would be granted. The checks are those of <see cref=\"Authorize\"/> (a registered client, a redirect URI registered for it exactly, a scope it may be granted, the avatar's own WEB4 session token), and no code is issued. Every error is JSON with the authorize error code: 400 unauthorized_client, invalid_request or invalid_scope, and 401 login_required. Only the hub origins get CORS headers here, as on /oauth/authorize.",
+        "query": [
+          "client_id",
+          "redirect_uri",
+          "scope"
+        ]
       }
     }
   },
@@ -14284,6 +14330,216 @@
           "inner": "object"
         },
         "summary": "Times the same save, load and delete on every host that runs the sandbox, 5 to 30 times, and says what the host is."
+      }
+    }
+  },
+  "OChainController.cs": {
+    "route_prefix": "api/ochain",
+    "ops": {
+      "Verify": {
+        "verb": "GET",
+        "route": "verify/{holonId}",
+        "routeParams": [
+          {
+            "name": "holonId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [
+          {
+            "name": "includeSubtree",
+            "type": "bool",
+            "optional": true
+          },
+          {
+            "name": "includeHistory",
+            "type": "bool",
+            "optional": true
+          },
+          {
+            "name": "includeReplicas",
+            "type": "bool",
+            "optional": true
+          },
+          {
+            "name": "includeAnchors",
+            "type": "bool",
+            "optional": true
+          },
+          {
+            "name": "knownCommitment",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "knownRoot",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "OChainVerification"
+        },
+        "summary": "Checks that a holon, everything below it and its saved versions still match their OCHAIN stamps, and names the first one that does not. Consistent means that everything stored agrees with itself; notProven then says what that cannot show. Verified is only answered when knownRoot, or knownCommitment for a holon checked alone, is still the current one. Others: Broken, Suspect (a stamp was lost), Conflict (providers differ), Partial, Unprotected or Unavailable. includeReplicas also compares the copies on the other providers; it reports a conflict and never repairs one. includeAnchors also looks for each version's stamp in the anchor of its hour and asks the chain for it. knownCommitment is a commitment you saw earlier (64 hexadecimal characters): the answer is Broken when the history does not lead back to it. knownRoot is a root you saw earlier; it sets rootChanged. Only callers who may read the holon can ask; holons below it that they cannot see are checked but not counted or named.",
+        "query": [
+          "includeSubtree",
+          "includeHistory",
+          "includeReplicas",
+          "includeAnchors",
+          "knownCommitment",
+          "knownRoot"
+        ]
+      },
+      "GetProof": {
+        "verb": "GET",
+        "route": "proof/{holonId}/{version}",
+        "routeParams": [
+          {
+            "name": "holonId",
+            "type": "Guid"
+          },
+          {
+            "name": "version",
+            "type": "int"
+          }
+        ],
+        "queryParams": [
+          {
+            "name": "rootHolonId",
+            "type": "Guid?",
+            "optional": true
+          },
+          {
+            "name": "includeContent",
+            "type": "bool",
+            "optional": true
+          }
+        ],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "OChainProof"
+        },
+        "summary": "Returns a proof that one saved version of a holon belongs to a subtree root. It can be checked without OASIS. Version 0 is the current version. rootHolonId is a holon above it (default: the holon itself). includeContent adds the hashed content, author and salt, and needs permission to read the whole holon.",
+        "query": [
+          "rootHolonId",
+          "includeContent"
+        ]
+      },
+      "GetAnchors": {
+        "verb": "GET",
+        "route": "anchors/{window}",
+        "routeParams": [
+          {
+            "name": "window",
+            "type": "string"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "IReadOnlyList<OChainAnchor>"
+        },
+        "summary": "Lists the anchors of one UTC hour (yyyyMMddHH): the batch root, how many holon versions it covers, and the transaction on each chain. An anchor names no holon and no avatar. The list is empty when the hour has no anchor."
+      },
+      "GetAnchor": {
+        "verb": "GET",
+        "route": "anchor/{anchorId}",
+        "routeParams": [
+          {
+            "name": "anchorId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [
+          {
+            "name": "checkChains",
+            "type": "bool",
+            "optional": true
+          }
+        ],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "OChainAnchor"
+        },
+        "summary": "Returns one anchor. checkChains also reads its transaction from the chain and compares the root.",
+        "query": [
+          "checkChains"
+        ]
+      },
+      "GetAnchorProof": {
+        "verb": "GET",
+        "route": "anchor-proof/{holonId}/{version}",
+        "routeParams": [
+          {
+            "name": "holonId",
+            "type": "Guid"
+          },
+          {
+            "name": "version",
+            "type": "int"
+          }
+        ],
+        "queryParams": [
+          {
+            "name": "anchorId",
+            "type": "Guid?",
+            "optional": true
+          },
+          {
+            "name": "rootHolonId",
+            "type": "Guid?",
+            "optional": true
+          }
+        ],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "OChainAnchorProof"
+        },
+        "summary": "Proves one saved version of a holon up to a root that is on a chain, and returns that anchor. Version 0 is the current version. Without anchorId the first hourly anchor that covers the version is used. With anchorId of an on-demand anchor, rootHolonId is the holon that was anchored (default: the holon itself).",
+        "query": [
+          "anchorId",
+          "rootHolonId"
+        ]
+      },
+      "AnchorNow": {
+        "verb": "POST",
+        "route": "anchor/{holonId}",
+        "routeParams": [
+          {
+            "name": "holonId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "OChainAnchor"
+        },
+        "summary": "Anchors a holon and everything below it on every configured chain now. Each chain charges a fee, so only a Wizard can ask. The answer waits until a block has it, which can take a minute. On EVM chains the status is Sent until that block is final; the retry route looks it up again."
+      },
+      "RetryAnchor": {
+        "verb": "POST",
+        "route": "anchor/{anchorId}/retry",
+        "routeParams": [
+          {
+            "name": "anchorId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISHttpResponseMessage",
+          "inner": "OChainAnchor"
+        },
+        "summary": "Tries an anchor that is not final yet again. A sent transaction is looked up first and is sent again, for another fee, only when the chain does not have it. Only a Wizard can ask, and the daily limit applies."
       }
     }
   }

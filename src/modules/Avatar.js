@@ -43,8 +43,14 @@ class AvatarModule {
     this.avatarHasItem = makeOperation(http, "api/avatar", "GET", "inventory/{itemId}/has");
     // GET api/avatar/inventory/has-by-name
     this.avatarHasItemByName = makeOperation(http, "api/avatar", "GET", "inventory/has-by-name");
+    // POST api/avatar/change-email
+    this.changeEmail = makeOperation(http, "api/avatar", "POST", "change-email");
+    // POST api/avatar/change-password
+    this.changePassword = makeOperation(http, "api/avatar", "POST", "change-password");
     // POST api/avatar/mfa/confirm
     this.confirm = makeOperation(http, "api/avatar", "POST", "mfa/confirm");
+    // POST api/avatar/confirm-email-change
+    this.confirmEmailChange = makeOperation(http, "api/avatar", "POST", "confirm-email-change");
     // POST api/avatar/{avatarId}/sessions
     this.createAvatarSession = makeOperation(http, "api/avatar", "POST", "{avatarId}/sessions");
     // DELETE api/avatar/{id:Guid}
