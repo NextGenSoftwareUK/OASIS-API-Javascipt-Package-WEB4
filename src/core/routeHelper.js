@@ -60,7 +60,8 @@ function resolveRoute(routeTemplate, args = {}) {
 function makeOperation(http, routePrefix, verb, route, bodyParam) {
   return async function operation(args = {}) {
     const { path, rest } = resolveRoute(route, args);
-    const fullPath = path ? `${routePrefix}/${path}` : routePrefix;
+    // ASP.NET's "~/api/..." (or a leading "/") replaces the controller prefix instead of adding to it.
+    const fullPath = /^~?\//.test(path) ? path.replace(/^~?\//, '') : path ? `${routePrefix}/${path}` : routePrefix;
     const hasBody = Object.keys(rest).length > 0;
 
     if (verb === 'GET') {

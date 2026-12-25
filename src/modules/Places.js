@@ -15,6 +15,8 @@ class PlacesModule {
   constructor(http) {
     this._http = http;
 
+    // POST api/places/cross-time
+    this.crossTime = makeOperation(http, "api/places", "POST", "cross-time");
     // GET api/places/nearby
     this.nearby = makeOperation(http, "api/places", "GET", "nearby");
     // POST api/places/observe

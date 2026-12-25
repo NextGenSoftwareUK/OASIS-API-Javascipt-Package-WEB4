@@ -4,6 +4,15 @@ import type { OASISResponse } from '../core/types';
 export declare class EggsModule {
   constructor(http: unknown);
 
+  /** POST api/pets/arena */
+  arena(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/pets/care */
+  care(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/eggs/cleanup/{visitId:guid} */
+  cleanup(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** GET api/eggs/get-all-eggs */
   getAllEggs(args?: Record<string, any>): Promise<OASISResponse>;
 
@@ -18,4 +27,7 @@ export declare class EggsModule {
 
   /** POST api/eggs/hatch/{eggId} */
   hatchEgg(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/eggs/incubate/{eggId:guid} */
+  incubate(args?: Record<string, any>): Promise<OASISResponse>;
 }

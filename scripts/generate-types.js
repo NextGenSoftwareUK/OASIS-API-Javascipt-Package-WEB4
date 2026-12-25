@@ -89,7 +89,7 @@ for (const file of files) {
       let resultType = moduleName === 'Subscription' && op.verb === 'GET' &&
         op.route === 'app-owner/{appId}/settings' ? '<AppOwnerSettings>' : '';
       if (moduleName === 'Avatar' && op.route === 'version-purge') resultType = '<AvatarVersionPurgeSetting>';
-      return `  /** ${op.verb} ${op.prefix}/${op.route} */\n  ${op.jsName}(args?: Record<string, any>): Promise<OASISResponse${resultType}>;`;
+      return `  /** ${op.verb} ${/^~?\//.test(op.route) ? op.route.replace(/^~?\//, '') : `${op.prefix}/${op.route}`} */\n  ${op.jsName}(args?: Record<string, any>): Promise<OASISResponse${resultType}>;`;
     })
     .join('\n\n');
 
