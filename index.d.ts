@@ -13,6 +13,7 @@ import type { DataModule } from './src/modules/Data';
 import type { EOSIOModule } from './src/modules/EOSIO';
 import type { EggsModule } from './src/modules/Eggs';
 import type { FilesModule } from './src/modules/Files';
+import type { FoundersModule } from './src/modules/Founders';
 import type { GardensModule } from './src/modules/Gardens';
 import type { GiftsModule } from './src/modules/Gifts';
 import type { HealthModule } from './src/modules/Health';
@@ -93,6 +94,7 @@ export declare class OASISClient {
   readonly eOSIO: EOSIOModule;
   readonly eggs: EggsModule;
   readonly files: FilesModule;
+  readonly founders: FoundersModule;
   readonly gardens: GardensModule;
   readonly gifts: GiftsModule;
   readonly health: HealthModule;
