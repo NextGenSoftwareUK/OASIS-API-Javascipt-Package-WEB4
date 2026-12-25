@@ -16,6 +16,9 @@ const cases = [
  ['Keys','getPrivateWif',{source:'dGVzdA=='},'/api/keys/get-private-wifi',{source:'dGVzdA=='},{}],
  ['Keys','decodePrivateWif',{data:'test-wif'},'/api/keys/decode-private-wif',{data:'test-wif'},{}],
  ['Keys','base58CheckDecode',{data:'test-data'},'/api/keys/base58-check-decode',{data:'test-data'},{}],
+ ['Avatar','changeEmail',{currentPassword:'test-current',newEmail:'new@example.com'},'/api/avatar/change-email',{currentPassword:'test-current',newEmail:'new@example.com'},{}],
+ ['Avatar','confirmEmailChange',{code:'123456'},'/api/avatar/confirm-email-change',{code:'123456'},{}],
+ ['Avatar','changePassword',{currentPassword:'test-current',newPassword:'test-new-value'},'/api/avatar/change-password',{currentPassword:'test-current',newPassword:'test-new-value'},{}],
  ['Map','visitLocation',{locationId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38'},'/api/map/visit/6bf56398-6aa1-4f22-b01b-42cf941b8d38',undefined,{}]
 ];
 
