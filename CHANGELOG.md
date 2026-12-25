@@ -3,9 +3,6 @@
 ## Unreleased
 
 - `subscription.getMyMintAllowance` and a `founders` module (wallet challenge, wallet proof, claim, shop sale). Needs OASIS#842.
-
-## Unreleased
-
 - Our World: `eggs.incubate`, `eggs.cleanup`, `eggs.care` (`api/pets/care`), `eggs.arena` (`api/pets/arena`) and `places.crossTime`. They need a WEB4 server that has these routes.
 - `eggs`, `places` and any other route declared as `~/api/...` on the server now go to that exact path instead of being joined to the module prefix.
 - New module `holoNETSandbox` (`api/sandbox/holonet`): the HoloNET sandbox operations on a sandbox node.
