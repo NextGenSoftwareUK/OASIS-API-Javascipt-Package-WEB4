@@ -12312,6 +12312,18 @@
         "query": [
           "months"
         ]
+      },
+      "GetMyMintAllowance": {
+        "verb": "GET",
+        "route": "mint-allowance",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "How many NFTs the signed-in avatar may still mint this month."
       }
     }
   },
@@ -14284,6 +14296,59 @@
           "inner": "object"
         },
         "summary": "Times the same save, load and delete on every host that runs the sandbox, 5 to 30 times, and says what the host is."
+      }
+    }
+  },
+  "FoundersController.cs": {
+    "route_prefix": "api/founders",
+    "ops": {
+      "RecordSale": {
+        "verb": "POST",
+        "route": "sales",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "FounderSaleRequest",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "bool"
+        },
+        "summary": "The Founders shop records an NFT it sold. Server to server only, with the shop's key."
+      },
+      "Challenge": {
+        "verb": "POST",
+        "route": "wallet-challenge",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "string"
+        },
+        "summary": "A message for the wallet to sign."
+      },
+      "ProveWallet": {
+        "verb": "POST",
+        "route": "wallet-proof",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "FounderWalletProofRequest",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "bool"
+        },
+        "summary": "The wallet's signature (base64) of the challenge."
+      },
+      "Claim": {
+        "verb": "POST",
+        "route": "claim",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "FounderClaimRequest",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "string"
+        },
+        "summary": "Claim a Founders NFT that a proven wallet owns."
       }
     }
   }

@@ -90,6 +90,9 @@ export declare class SubscriptionModule {
   /** GET api/subscription/hyperdrive-usage */
   getHyperDriveUsage(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** GET api/subscription/mint-allowance */
+  getMyMintAllowance(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** GET api/subscription/orders/me */
   getMyOrders(args?: Record<string, any>): Promise<OASISResponse>;
 

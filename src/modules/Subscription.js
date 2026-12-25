@@ -59,6 +59,8 @@ class SubscriptionModule {
     this.getCheckoutSessionStatus = makeOperation(http, "api/subscription", "GET", "checkout/session/{sessionId}");
     // GET api/subscription/hyperdrive-usage
     this.getHyperDriveUsage = makeOperation(http, "api/subscription", "GET", "hyperdrive-usage");
+    // GET api/subscription/mint-allowance
+    this.getMyMintAllowance = makeOperation(http, "api/subscription", "GET", "mint-allowance");
     // GET api/subscription/orders/me
     this.getMyOrders = makeOperation(http, "api/subscription", "GET", "orders/me");
     // GET api/subscription/subscriptions/me
