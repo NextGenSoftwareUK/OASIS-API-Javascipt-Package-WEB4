@@ -17,12 +17,20 @@ class PlacesModule {
 
     // POST api/places/cross-time
     this.crossTime = makeOperation(http, "api/places", "POST", "cross-time");
+    // POST api/places/journey
+    this.journey = makeOperation(http, "api/places", "POST", "journey");
+    // POST api/places/light-zones
+    this.lightZones = makeOperation(http, "api/places", "POST", "light-zones", "sites");
     // GET api/places/nearby
     this.nearby = makeOperation(http, "api/places", "GET", "nearby");
     // POST api/places/observe
     this.observe = makeOperation(http, "api/places", "POST", "observe");
     // GET api/places/presence
     this.presence = makeOperation(http, "api/places", "GET", "presence");
+    // GET api/places/planet-light
+    this.readPlanetLight = makeOperation(http, "api/places", "GET", "planet-light");
+    // POST api/places/light-mission
+    this.restoreLight = makeOperation(http, "api/places", "POST", "light-mission");
     // GET api/places/visits
     this.visits = makeOperation(http, "api/places", "GET", "visits");
   }

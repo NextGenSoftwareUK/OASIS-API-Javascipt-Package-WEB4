@@ -82,6 +82,9 @@ export declare class MessagingModule {
   /** POST api/messaging/send */
   send(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** POST api/messaging/send-message-to-avatar/{toAvatarId} */
+  sendMessageToAvatar(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** GET api/messaging/sync */
   sync(args?: Record<string, any>): Promise<OASISResponse>;
 }

@@ -14204,6 +14204,59 @@
           "inner": "CrossTimeView"
         },
         "summary": null
+      },
+      "RestoreLight": {
+        "verb": "POST",
+        "route": "light-mission",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "LightCommand",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "LightMission"
+        },
+        "summary": null,
+        "_paramCount": 1
+      },
+      "LightZones": {
+        "verb": "POST",
+        "route": "light-zones",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "string[]",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "string[]"
+        },
+        "summary": null,
+        "bodyParam": "sites",
+        "_paramCount": 1
+      },
+      "ReadPlanetLight": {
+        "verb": "GET",
+        "route": "planet-light",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "PlanetLight"
+        },
+        "summary": null,
+        "_paramCount": 0
+      },
+      "Journey": {
+        "verb": "POST",
+        "route": "journey",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "JourneyCommand",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "WorldJourney"
+        },
+        "summary": null,
+        "_paramCount": 1
       }
     }
   },
