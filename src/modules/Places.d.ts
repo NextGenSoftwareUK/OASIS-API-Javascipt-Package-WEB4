@@ -7,8 +7,17 @@ export declare class PlacesModule {
   /** POST api/places/cross-time */
   crossTime(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** POST api/places/forecast */
+  forecast(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** GET api/places/journal */
+  journal(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** POST api/places/journey */
   journey(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/places/journal */
+  learn(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/places/light-zones */
   lightZones(args?: Record<string, any>): Promise<OASISResponse>;
@@ -27,6 +36,9 @@ export declare class PlacesModule {
 
   /** POST api/places/light-mission */
   restoreLight(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/places/species */
+  species(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** GET api/places/visits */
   visits(args?: Record<string, any>): Promise<OASISResponse>;

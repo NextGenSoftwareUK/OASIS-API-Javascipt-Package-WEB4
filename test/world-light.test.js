@@ -11,6 +11,9 @@ test('Our World sends site arrays, journey operations and mission visits without
   const visit = {action: 'Read', visitId: '9fd57af3-a405-48ed-831d-df667ce17506'};
   for (const [name, route, args, body] of [
     ['lightZones', 'light-zones', {sites: ['park', 'forest']}, ['park', 'forest']],
+    ['forecast', 'forecast', {latitude:51.5,longitude:-0.1}, {latitude:51.5,longitude:-0.1}],
+    ['species', 'species', {latitude:51.5,longitude:-0.1}, {latitude:51.5,longitude:-0.1}],
+    ['learn', 'journal', {habitat:'Park',answer:'test'}, {habitat:'Park',answer:'test'}],
     ['journey', 'journey', command, command],
     ['restoreLight', 'light-mission', visit, visit]
   ]) {
@@ -20,6 +23,9 @@ test('Our World sends site arrays, journey operations and mission visits without
     assert.deepEqual(sent.body, body);
     assert.equal(sent.query, undefined);
   }
+  const journal = await client.journal();
+  assert.equal(journal.path, prefix + 'journal');
+  assert.equal(journal.method, 'GET');
   const planet = await client.readPlanetLight();
   assert.equal(planet.path, prefix + 'planet-light');
   assert.equal(planet.method, 'GET');

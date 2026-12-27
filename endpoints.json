@@ -14205,6 +14205,54 @@
         },
         "summary": null
       },
+      "Journal": {
+        "verb": "GET",
+        "route": "journal",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "JournalProgress"
+        },
+        "summary": null
+      },
+      "Learn": {
+        "verb": "POST",
+        "route": "journal",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "JournalCard",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "JournalProgress"
+        },
+        "summary": null
+      },
+      "Species": {
+        "verb": "POST",
+        "route": "species",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "ForecastArea",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "LocalSpecies[]"
+        },
+        "summary": null
+      },
+      "Forecast": {
+        "verb": "POST",
+        "route": "forecast",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "ForecastArea",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "string"
+        },
+        "summary": null
+      },
       "RestoreLight": {
         "verb": "POST",
         "route": "light-mission",
