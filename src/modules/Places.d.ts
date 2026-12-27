@@ -28,6 +28,9 @@ export declare class PlacesModule {
   /** POST api/places/observe */
   observe(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** POST api/places/ranked-seat */
+  pairRankedSeat(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** GET api/places/presence */
   presence(args?: Record<string, any>): Promise<OASISResponse>;
 

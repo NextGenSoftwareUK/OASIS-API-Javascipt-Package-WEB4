@@ -2,7 +2,7 @@
 
 Source controller: [`PlacesController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/PlacesController.cs)
 Route prefix: `api/places`
-13 operation(s).
+14 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -27,6 +27,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `lightZones` | POST | `api/places/light-zones` | – |
 | `nearby` | GET | `api/places/nearby` | – |
 | `observe` | POST | `api/places/observe` | – |
+| `pairRankedSeat` | POST | `api/places/ranked-seat` | – |
 | `presence` | GET | `api/places/presence` | – |
 | `readPlanetLight` | GET | `api/places/planet-light` | – |
 | `restoreLight` | POST | `api/places/light-mission` | – |

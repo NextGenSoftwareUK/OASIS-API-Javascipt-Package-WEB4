@@ -14217,6 +14217,18 @@
         },
         "summary": null
       },
+      "PairRankedSeat": {
+        "verb": "POST",
+        "route": "ranked-seat",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "SeatRequest",
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "bool"
+        },
+        "summary": null
+      },
       "Learn": {
         "verb": "POST",
         "route": "journal",

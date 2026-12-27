@@ -31,6 +31,8 @@ class PlacesModule {
     this.nearby = makeOperation(http, "api/places", "GET", "nearby");
     // POST api/places/observe
     this.observe = makeOperation(http, "api/places", "POST", "observe");
+    // POST api/places/ranked-seat
+    this.pairRankedSeat = makeOperation(http, "api/places", "POST", "ranked-seat");
     // GET api/places/presence
     this.presence = makeOperation(http, "api/places", "GET", "presence");
     // GET api/places/planet-light
