@@ -28,6 +28,7 @@ import type { MapModule } from './src/modules/Map';
 import type { MessagingModule } from './src/modules/Messaging';
 import type { NativeDataModule } from './src/modules/NativeData';
 import type { NftModule } from './src/modules/Nft';
+import type { OChainModule } from './src/modules/OChain';
 import type { OLandModule } from './src/modules/OLand';
 import type { ONETModule } from './src/modules/ONET';
 import type { ONODEModule } from './src/modules/ONODE';
@@ -108,6 +109,7 @@ export declare class OASISClient {
   readonly messaging: MessagingModule;
   readonly nativeData: NativeDataModule;
   readonly nft: NftModule;
+  readonly oChain: OChainModule;
   readonly oLand: OLandModule;
   readonly oNET: ONETModule;
   readonly oNODE: ONODEModule;
