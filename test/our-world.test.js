@@ -28,3 +28,23 @@ test('nest routes put the id in the path', async () => {
   assert.equal((await eggs.cleanup({ visitId: id })).url, 'api/eggs/cleanup/' + id);
   await assert.rejects(eggs.incubate({ eggId: '..' }));
 });
+
+test('avatar achievements bind the code in the path and keep evidence in the body', async () => {
+  const { AvatarModule } = require('../src/modules/Avatar');
+  const avatar = new AvatarModule({ ...http, get: url => http.request('GET', url, {}) });
+  const list = await avatar.achievements();
+  assert.equal(list.method, 'GET');
+  assert.equal(list.url, 'api/avatar/achievements');
+  const claim = await avatar.claimAchievement({ code: 'field.plant.5' });
+  assert.equal(claim.method, 'POST');
+  assert.equal(claim.url, 'api/avatar/achievements/field.plant.5');
+  assert.equal(claim.body?.code, undefined);
+  const tiers = [1,0,0,2,0,0,0,0,0];
+  for (const [method, path, body] of [
+    ['syncJournalBadges', 'journal/sync', { tiers }],
+    ['syncBadgeCollection', 'collection/sync', { tiers }],
+    ['confirmAttendance', 'attendance/confirm', { playerId: id, visitId: id, placeId: 'studio' }]
+  ]) {
+    assert.deepEqual(await avatar[method](body), { method: 'POST', url: 'api/avatar/achievements/' + path, body });
+  }
+});

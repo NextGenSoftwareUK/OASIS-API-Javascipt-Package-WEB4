@@ -1584,6 +1584,56 @@
         "responseType": null,
         "summary": "GET /api/avatar/mfa/status"
       },
+      "Achievements": {
+        "verb": "GET",
+        "route": "achievements",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": null,
+        "summary": "GET /api/avatar/achievements"
+      },
+      "ClaimAchievement": {
+        "verb": "POST",
+        "route": "achievements/{code}",
+        "routeParams": [
+          {
+            "name": "code",
+            "type": "string"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": null,
+        "summary": "POST /api/avatar/achievements/{code}"
+      },
+      "SyncJournalBadges": {
+        "verb": "POST",
+        "route": "achievements/journal/sync",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "JournalTiers",
+        "responseType": null,
+        "summary": "POST /api/avatar/achievements/journal/sync"
+      },
+      "SyncBadgeCollection": {
+        "verb": "POST",
+        "route": "achievements/collection/sync",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "JournalTiers",
+        "responseType": null,
+        "summary": "POST /api/avatar/achievements/collection/sync"
+      },
+      "ConfirmAttendance": {
+        "verb": "POST",
+        "route": "achievements/attendance/confirm",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": "VenueAttendance",
+        "responseType": null,
+        "summary": "POST /api/avatar/achievements/attendance/confirm"
+      },
       "GetProfile": {
         "verb": "GET",
         "route": "profile",

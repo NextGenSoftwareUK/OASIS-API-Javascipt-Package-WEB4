@@ -15,6 +15,8 @@ class AvatarModule {
   constructor(http) {
     this._http = http;
 
+    // GET api/avatar/achievements
+    this.achievements = makeOperation(http, "api/avatar", "GET", "achievements");
     // POST api/avatar/inventory
     this.addItemToAvatarInventory = makeOperation(http, "api/avatar", "POST", "inventory");
     // POST api/avatar/add-karma-to-avatar/{avatarId}
@@ -47,8 +49,12 @@ class AvatarModule {
     this.changeEmail = makeOperation(http, "api/avatar", "POST", "change-email");
     // POST api/avatar/change-password
     this.changePassword = makeOperation(http, "api/avatar", "POST", "change-password");
+    // POST api/avatar/achievements/{code}
+    this.claimAchievement = makeOperation(http, "api/avatar", "POST", "achievements/{code}");
     // POST api/avatar/mfa/confirm
     this.confirm = makeOperation(http, "api/avatar", "POST", "mfa/confirm");
+    // POST api/avatar/achievements/attendance/confirm
+    this.confirmAttendance = makeOperation(http, "api/avatar", "POST", "achievements/attendance/confirm");
     // POST api/avatar/confirm-email-change
     this.confirmEmailChange = makeOperation(http, "api/avatar", "POST", "confirm-email-change");
     // POST api/avatar/{avatarId}/sessions
@@ -239,6 +245,10 @@ class AvatarModule {
     this.setSharing = makeOperation(http, "api/avatar", "POST", "sharing/{target}");
     // GET api/avatar/mfa/status
     this.status = makeOperation(http, "api/avatar", "GET", "mfa/status");
+    // POST api/avatar/achievements/collection/sync
+    this.syncBadgeCollection = makeOperation(http, "api/avatar", "POST", "achievements/collection/sync");
+    // POST api/avatar/achievements/journal/sync
+    this.syncJournalBadges = makeOperation(http, "api/avatar", "POST", "achievements/journal/sync");
     // POST api/avatar/update-by-id/{id}
     this.update = makeOperation(http, "api/avatar", "POST", "update-by-id/{id}");
     // POST api/avatar/update-avatar-detail-by-id/{id}

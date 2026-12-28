@@ -13,6 +13,9 @@ export interface AvatarVersionPurgeSetting {
 export declare class AvatarModule {
   constructor(http: unknown);
 
+  /** GET api/avatar/achievements */
+  achievements(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** POST api/avatar/inventory */
   addItemToAvatarInventory(args?: Record<string, any>): Promise<OASISResponse>;
 
@@ -61,8 +64,14 @@ export declare class AvatarModule {
   /** POST api/avatar/change-password */
   changePassword(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** POST api/avatar/achievements/{code} */
+  claimAchievement(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** POST api/avatar/mfa/confirm */
   confirm(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/avatar/achievements/attendance/confirm */
+  confirmAttendance(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/avatar/confirm-email-change */
   confirmEmailChange(args?: Record<string, any>): Promise<OASISResponse>;
@@ -348,6 +357,12 @@ export declare class AvatarModule {
 
   /** GET api/avatar/mfa/status */
   status(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/avatar/achievements/collection/sync */
+  syncBadgeCollection(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/avatar/achievements/journal/sync */
+  syncJournalBadges(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/avatar/update-by-id/{id} */
   update(args?: Record<string, any>): Promise<OASISResponse>;
