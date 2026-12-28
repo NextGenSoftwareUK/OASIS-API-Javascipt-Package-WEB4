@@ -12,6 +12,8 @@ For a declared body parameter, that named argument becomes the JSON body value a
 other fields become query parameters. See [body binding](../body-binding.md).
 
 
+> Creating a bridge order (`createOrder`, `createPrivateOrder`) needs a Wizard account.
+
 ## Methods
 
 | Method | HTTP | Route | Route params |

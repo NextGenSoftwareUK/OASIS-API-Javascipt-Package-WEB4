@@ -9,6 +9,7 @@
  */
 
 const fs = require('fs');
+const { withNotes } = require('./module-notes');
 const path = require('path');
 
 const modulesDir = path.join(__dirname, '..', 'src', 'modules');
@@ -125,7 +126,7 @@ console.log(result);
 \`\`\`
 `;
 
-  fs.writeFileSync(path.join(docsModulesDir, `${moduleName}.md`), content);
+  fs.writeFileSync(path.join(docsModulesDir, `${moduleName}.md`), withNotes(moduleName, content));
 }
 
 const indexRows = moduleSummaries
