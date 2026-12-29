@@ -5164,17 +5164,23 @@
             "optional": false
           },
           {
-            "name": "metadata",
-            "type": "Dictionary<string, object>",
+            "name": "fileData",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "description",
+            "type": "string",
             "optional": true
           }
         ],
-        "requestType": "byte[]",
+        "requestType": null,
         "responseType": {
           "wrapper": "OASISResult",
           "inner": "StoredFile"
         },
-        "summary": "Upload a file for the current avatar."
+        "summary": "Send fileData as base64, with fileName, contentType and optional description.",
+        "bodyParam": "fileData"
       },
       "DownloadFile": {
         "verb": "GET",

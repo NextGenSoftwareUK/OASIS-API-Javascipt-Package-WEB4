@@ -5,6 +5,7 @@ const http = require('node:http');
 const { once } = require('node:events');
 const { HttpClient } = require('../src/core/httpClient');
 const cases = [
+ ['Files','uploadFile',{fileName:'leaf & sky.png',contentType:'image/png',description:'a+b',fileData:'AAGA/w=='},'/api/files/upload-file','AAGA/w==',{fileName:'leaf & sky.png',contentType:'image/png',description:'a+b'}],
  ['Chat','sendMessage',{sessionId:'owned-session',message:'hello'},'/api/chat/send-message/owned-session','hello',{}],
  ['Eggs','discoverEgg',{eggType:'Golden',name:'Owned egg',locationId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38',locationName:'Owned location',discoveryMethod:'Exploration'},'/api/eggs/discover','Golden',{name:'Owned egg',locationId:'6bf56398-6aa1-4f22-b01b-42cf941b8d38',locationName:'Owned location',discoveryMethod:'Exploration'}],
  ['HyperDrive','setHyperDriveMode',{mode:'Manual'},'/api/hyperDrive/mode','Manual',{}],
