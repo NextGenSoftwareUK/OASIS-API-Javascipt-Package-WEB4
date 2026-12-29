@@ -10,6 +10,9 @@ export declare class KarmaModule {
   /** POST api/karma/add-karma-to-avatar/{avatarId}/{providerType}/{setGlobally} */
   addKarmaToAvatarByAvatarIdProviderType(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** POST api/karma/outdoor-activity/{activity}/{operationId} */
+  creditOutdoorActivity(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** GET api/karma/activity */
   getActivityFeed(args?: Record<string, any>): Promise<OASISResponse>;
 

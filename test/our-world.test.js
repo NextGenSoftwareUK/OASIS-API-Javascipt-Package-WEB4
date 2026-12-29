@@ -62,3 +62,15 @@ test('shared avatar routes escape names, sync without stats and page the signed-
   assert.deepEqual(await clan.myRoster(), { url: 'api/clan/my-roster', query: undefined });
   assert.deepEqual(await clan.myRoster({ after: id }), { url: 'api/clan/my-roster', query: { after: id } });
 });
+
+test('outdoor credit reuses the operation ID and takes no avatar or amount', async () => {
+  const { KarmaModule } = require('../src/modules/Karma');
+  const karma = new KarmaModule(http);
+  for (const activity of ['Walking100Steps', 'SpendingTimeInNature']) {
+    const args = { activity, operationId: id };
+    const first = await karma.creditOutdoorActivity(args);
+    assert.equal(first.method, 'POST');
+    assert.equal(first.url, `api/karma/outdoor-activity/${activity}/${id}`);
+    assert.deepEqual(await karma.creditOutdoorActivity(args), first);
+  }
+});

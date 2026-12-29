@@ -2,7 +2,7 @@
 
 Source controller: [`KarmaController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/KarmaController.cs)
 Route prefix: `api/karma`
-27 operation(s).
+28 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -18,6 +18,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | --- | --- | --- | --- |
 | `addKarmaToAvatar` | POST | `api/karma/add-karma-to-avatar/{avatarId}` | `avatarId` |
 | `addKarmaToAvatarByAvatarIdProviderType` | POST | `api/karma/add-karma-to-avatar/{avatarId}/{providerType}/{setGlobally}` | `avatarId`, `providerType`, `setGlobally` |
+| `creditOutdoorActivity` | POST | `api/karma/outdoor-activity/{activity}/{operationId}` | `activity`, `operationId` |
 | `getActivityFeed` | GET | `api/karma/activity` | – |
 | `getKarmaAkashicRecordsForAvatar` | GET | `api/karma/get-karma-akashic-records-for-avatar/{avatarId}` | `avatarId` |
 | `getKarmaAkashicRecordsForAvatarByAvatarIdProviderType` | GET | `api/karma/get-karma-akashic-records-for-avatar/{avatarId}/{providerType}/{setGlobally}` | `avatarId`, `providerType`, `setGlobally` |
