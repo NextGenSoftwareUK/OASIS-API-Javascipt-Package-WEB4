@@ -19,6 +19,8 @@ class KarmaModule {
     this.addKarmaToAvatar = makeOperation(http, "api/karma", "POST", "add-karma-to-avatar/{avatarId}");
     // POST api/karma/add-karma-to-avatar/{avatarId}/{providerType}/{setGlobally}
     this.addKarmaToAvatarByAvatarIdProviderType = makeOperation(http, "api/karma", "POST", "add-karma-to-avatar/{avatarId}/{providerType}/{setGlobally}");
+    // POST api/karma/outdoor-activity/{activity}/{operationId}
+    this.creditOutdoorActivity = makeOperation(http, "api/karma", "POST", "outdoor-activity/{activity}/{operationId}");
     // GET api/karma/activity
     this.getActivityFeed = makeOperation(http, "api/karma", "GET", "activity");
     // GET api/karma/get-karma-akashic-records-for-avatar/{avatarId}

@@ -7172,6 +7172,27 @@
         "requestType": null,
         "responseType": null,
         "summary": "GET /api/karma/weightings"
+      },
+      "CreditOutdoorActivity": {
+        "verb": "POST",
+        "route": "outdoor-activity/{activity}/{operationId}",
+        "routeParams": [
+          {
+            "name": "activity",
+            "type": "string"
+          },
+          {
+            "name": "operationId",
+            "type": "Guid"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "KarmaAkashicRecord"
+        },
+        "summary": "Claim a walking batch or nature interval for the signed-in avatar. Reuse the operation ID on retries."
       }
     }
   },
