@@ -2,7 +2,7 @@
 
 Source controller: [`NftController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/NftController.cs)
 Route prefix: `api/nft`
-50 operation(s).
+48 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -22,13 +22,11 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `collectNFTAsync` | POST | `api/nft/collect-nft` | – |
 | `createWeb4NFTCollectionAsync` | POST | `api/nft/create-web4-nft-collection` | – |
 | `exportWeb4NFTAsync` | POST | `api/nft/export-web4-nft` | – |
-| `exportWeb4NFTToFileAsync` | POST | `api/nft/export-web4-nft-to-file/{oasisNFTId}/{fullPathToExportTo}` | `oasisNFTId`, `fullPathToExportTo` |
 | `geoNFTCollectionStatus` | POST | `api/nft/geo-nft-collection-status` | – |
 | `getLoadGeoNftByIdByIdProviderType` | GET | `api/nft/load-geo-nft-by-id/{id}/{providerType}/{setGlobally}` | `id`, `providerType`, `setGlobally` |
 | `getNFTProviderFromProviderType` | GET | `api/nft/get-nft-provider-from-provider-type/{providerType}` | `providerType` |
 | `importWeb3NFTAsync` | POST | `api/nft/import-web3-nft` | – |
 | `importWeb4NFTAsync` | POST | `api/nft/import-web4-nft/{importedByAvatarId}` | `importedByAvatarId` |
-| `importWeb4NFTFromFileAsync` | POST | `api/nft/import-web4-nft-from-file/{importedByAvatarId}/{fullPathToOASISNFTJsonFile}` | `importedByAvatarId`, `fullPathToOASISNFTJsonFile` |
 | `loadAllGeoNFTsAsync` | GET | `api/nft/load-all-geo-nfts` | – |
 | `loadAllGeoNFTsForMintAddress` | GET | `api/nft/load-all-geo-nfts-for-mint-wallet-address/{mintWalletAddress}/{providerType}/{setGlobally}` | `mintWalletAddress`, `providerType`, `setGlobally` |
 | `loadAllGeoNFTsForMintAddressAsync` | GET | `api/nft/load-all-geo-nfts-for-mint-wallet-address/{mintWalletAddress}` | `mintWalletAddress` |

@@ -17,12 +17,30 @@ class PlacesModule {
 
     // POST api/places/cross-time
     this.crossTime = makeOperation(http, "api/places", "POST", "cross-time");
+    // POST api/places/forecast
+    this.forecast = makeOperation(http, "api/places", "POST", "forecast");
+    // GET api/places/journal
+    this.journal = makeOperation(http, "api/places", "GET", "journal");
+    // POST api/places/journey
+    this.journey = makeOperation(http, "api/places", "POST", "journey");
+    // POST api/places/journal
+    this.learn = makeOperation(http, "api/places", "POST", "journal");
+    // POST api/places/light-zones
+    this.lightZones = makeOperation(http, "api/places", "POST", "light-zones", "sites");
     // GET api/places/nearby
     this.nearby = makeOperation(http, "api/places", "GET", "nearby");
     // POST api/places/observe
     this.observe = makeOperation(http, "api/places", "POST", "observe");
+    // POST api/places/ranked-seat
+    this.pairRankedSeat = makeOperation(http, "api/places", "POST", "ranked-seat");
     // GET api/places/presence
     this.presence = makeOperation(http, "api/places", "GET", "presence");
+    // GET api/places/planet-light
+    this.readPlanetLight = makeOperation(http, "api/places", "GET", "planet-light");
+    // POST api/places/light-mission
+    this.restoreLight = makeOperation(http, "api/places", "POST", "light-mission");
+    // POST api/places/species
+    this.species = makeOperation(http, "api/places", "POST", "species");
     // GET api/places/visits
     this.visits = makeOperation(http, "api/places", "GET", "visits");
   }

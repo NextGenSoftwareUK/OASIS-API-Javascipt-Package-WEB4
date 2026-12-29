@@ -2,7 +2,7 @@
 
 Source controller: [`ClanController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/ClanController.cs)
 Route prefix: `api/clan`
-10 operation(s).
+11 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -24,6 +24,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `list` | GET | `api/clan` | – |
 | `load` | GET | `api/clan/{clanId:guid}` | `clanId` |
 | `loadByName` | GET | `api/clan/by-name` | – |
+| `myRoster` | GET | `api/clan/my-roster` | – |
 | `removeAvatarFromClan` | DELETE | `api/clan/{clanId:guid}/members/{avatarId:guid}` | `clanId`, `avatarId` |
 | `update` | PUT | `api/clan/{clanId:guid}` | `clanId` |
 
