@@ -286,6 +286,9 @@ export declare class AvatarModule {
   /** POST api/avatar/{avatarId}/sessions/logout */
   logoutAvatarSessions(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** GET api/avatar/player-card/{username} */
+  playerCardByUsername(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** POST api/avatar/refresh-token */
   refreshToken(args?: Record<string, any>): Promise<OASISResponse>;
 
@@ -360,6 +363,9 @@ export declare class AvatarModule {
 
   /** POST api/avatar/achievements/collection/sync */
   syncBadgeCollection(args?: Record<string, any>): Promise<OASISResponse>;
+
+  /** POST api/avatar/progression/sync */
+  syncGameProgression(args?: Record<string, any>): Promise<OASISResponse>;
 
   /** POST api/avatar/achievements/journal/sync */
   syncJournalBadges(args?: Record<string, any>): Promise<OASISResponse>;

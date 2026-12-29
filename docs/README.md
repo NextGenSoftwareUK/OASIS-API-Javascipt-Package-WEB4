@@ -6,18 +6,18 @@ after running `node scripts/generate-modules.js` against an updated
 
 - [Getting Started](./getting-started.md)
 - [Auth & Sessions](./auth.md)
-- [Module Reference](#module-reference) (45 modules, 904 operations)
+- [Module Reference](#module-reference) (45 modules, 907 operations)
 
 ## Module Reference
 
 | Client property | Route prefix | Operations |
 | --- | --- | --- |
 | [`oasis.admin`](modules/Admin.md) | `api/admin` | 1 |
-| [`oasis.avatar`](modules/Avatar.md) | `api/avatar` | 142 |
+| [`oasis.avatar`](modules/Avatar.md) | `api/avatar` | 144 |
 | [`oasis.biometric`](modules/Biometric.md) | `api/biometric` | 5 |
 | [`oasis.bridge`](modules/Bridge.md) | `api/v1/bridge` | 7 |
 | [`oasis.chat`](modules/Chat.md) | `api/chat` | 5 |
-| [`oasis.clan`](modules/Clan.md) | `api/clan` | 10 |
+| [`oasis.clan`](modules/Clan.md) | `api/clan` | 11 |
 | [`oasis.cqlSidecars`](modules/CqlSidecars.md) | `api/admin/cql/sidecars` | 1 |
 | [`oasis.data`](modules/Data.md) | `api/data` | 93 |
 | [`oasis.eOSIO`](modules/EOSIO.md) | `api/eosio` | 9 |

@@ -197,6 +197,8 @@ class AvatarModule {
     this.logoutAllAvatarSessions = makeOperation(http, "api/avatar", "POST", "{avatarId}/sessions/logout-all");
     // POST api/avatar/{avatarId}/sessions/logout
     this.logoutAvatarSessions = makeOperation(http, "api/avatar", "POST", "{avatarId}/sessions/logout");
+    // GET api/avatar/player-card/{username}
+    this.playerCardByUsername = makeOperation(http, "api/avatar", "GET", "player-card/{username}");
     // POST api/avatar/refresh-token
     this.refreshToken = makeOperation(http, "api/avatar", "POST", "refresh-token");
     // POST api/avatar/refresh-token/{providerType}/{setGlobally}
@@ -247,6 +249,8 @@ class AvatarModule {
     this.status = makeOperation(http, "api/avatar", "GET", "mfa/status");
     // POST api/avatar/achievements/collection/sync
     this.syncBadgeCollection = makeOperation(http, "api/avatar", "POST", "achievements/collection/sync");
+    // POST api/avatar/progression/sync
+    this.syncGameProgression = makeOperation(http, "api/avatar", "POST", "progression/sync");
     // POST api/avatar/achievements/journal/sync
     this.syncJournalBadges = makeOperation(http, "api/avatar", "POST", "achievements/journal/sync");
     // POST api/avatar/update-by-id/{id}

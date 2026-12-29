@@ -48,3 +48,17 @@ test('avatar achievements bind the code in the path and keep evidence in the bod
     assert.deepEqual(await avatar[method](body), { method: 'POST', url: 'api/avatar/achievements/' + path, body });
   }
 });
+
+test('shared avatar routes escape names, sync without stats and page the signed-in roster', async () => {
+  const { AvatarModule } = require('../src/modules/Avatar');
+  const { ClanModule } = require('../src/modules/Clan');
+  const client = { ...http, get: (url, options) => ({ url: url.replace(/^\//, ''), query: options.query }) };
+  const avatar = new AvatarModule(client);
+  assert.deepEqual(await avatar.playerCardByUsername({ username: 'Sky #1' }),
+    { url: 'api/avatar/player-card/Sky%20%231', query: undefined });
+  assert.deepEqual(await avatar.syncGameProgression(),
+    { method: 'POST', url: 'api/avatar/progression/sync', body: undefined });
+  const clan = new ClanModule(client);
+  assert.deepEqual(await clan.myRoster(), { url: 'api/clan/my-roster', query: undefined });
+  assert.deepEqual(await clan.myRoster({ after: id }), { url: 'api/clan/my-roster', query: { after: id } });
+});

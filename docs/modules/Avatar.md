@@ -2,7 +2,7 @@
 
 Source controller: [`AvatarController.cs`](https://github.com/NextGenSoftwareUK/OASIS/blob/Development/ONODE/NextGenSoftware.OASIS.API.ONODE.WebAPI/Controllers/AvatarController.cs)
 Route prefix: `api/avatar`
-142 operation(s).
+144 operation(s).
 
 All methods are generated 1:1 from the controller's real `[Http*]` routes (see
 [Conventions](../README.md#calling-any-endpoint)). They take a single args
@@ -109,6 +109,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `linkPublicKeyByUsername` | POST | `api/avatar/link-public-key/by-username` | – |
 | `logoutAllAvatarSessions` | POST | `api/avatar/{avatarId}/sessions/logout-all` | `avatarId` |
 | `logoutAvatarSessions` | POST | `api/avatar/{avatarId}/sessions/logout` | `avatarId` |
+| `playerCardByUsername` | GET | `api/avatar/player-card/{username}` | `username` |
 | `refreshToken` | POST | `api/avatar/refresh-token` | – |
 | `refreshTokenByProviderTypeSetGlobally` | POST | `api/avatar/refresh-token/{providerType}/{setGlobally}` | `providerType`, `setGlobally` |
 | `regenerateRecoveryCodes` | POST | `api/avatar/mfa/recovery-codes` | – |
@@ -134,6 +135,7 @@ other fields become query parameters. See [body binding](../body-binding.md).
 | `setSharing` | POST | `api/avatar/sharing/{target}` | `target` |
 | `status` | GET | `api/avatar/mfa/status` | – |
 | `syncBadgeCollection` | POST | `api/avatar/achievements/collection/sync` | – |
+| `syncGameProgression` | POST | `api/avatar/progression/sync` | – |
 | `syncJournalBadges` | POST | `api/avatar/achievements/journal/sync` | – |
 | `update` | POST | `api/avatar/update-by-id/{id}` | `id` |
 | `updateAvatarDetail` | POST | `api/avatar/update-avatar-detail-by-id/{id}` | `id` |

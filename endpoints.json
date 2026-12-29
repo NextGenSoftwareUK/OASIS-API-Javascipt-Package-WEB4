@@ -2287,6 +2287,35 @@
           "inner": "string"
         },
         "summary": "Changes the signed-in avatar's password. Needs the current password and a sign-in no older than 10 minutes (the auth_time claim of the token); otherwise sign in again. Every other session's refresh token is revoked."
+      },
+      "SyncGameProgression": {
+        "verb": "POST",
+        "route": "progression/sync",
+        "routeParams": [],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "AvatarGameProgression"
+        },
+        "summary": null
+      },
+      "PlayerCardByUsername": {
+        "verb": "GET",
+        "route": "player-card/{username}",
+        "routeParams": [
+          {
+            "name": "username",
+            "type": "string"
+          }
+        ],
+        "queryParams": [],
+        "requestType": null,
+        "responseType": {
+          "wrapper": "OASISResult",
+          "inner": "PlayerCard"
+        },
+        "summary": null
       }
     }
   },
@@ -2776,6 +2805,27 @@
         "summary": "Get clan treasury (inventory).</summary>",
         "query": [
           "providerType"
+        ]
+      },
+      "MyRoster": {
+        "verb": "GET",
+        "route": "my-roster",
+        "routeParams": [],
+        "queryParams": [
+          {
+            "name": "after",
+            "type": "Guid?",
+            "optional": true
+          }
+        ],
+        "requestType": null,
+        "responseType": {
+          "wrapper": null,
+          "inner": "object"
+        },
+        "summary": "Contacts from the signed-in avatar's own clans. No full avatar records leave this endpoint.",
+        "query": [
+          "after"
         ]
       }
     }
@@ -14271,8 +14321,7 @@
           "wrapper": "OASISResult",
           "inner": "LightMission"
         },
-        "summary": null,
-        "_paramCount": 1
+        "summary": null
       },
       "LightZones": {
         "verb": "POST",
@@ -14285,8 +14334,7 @@
           "inner": "string[]"
         },
         "summary": null,
-        "bodyParam": "sites",
-        "_paramCount": 1
+        "bodyParam": "sites"
       },
       "ReadPlanetLight": {
         "verb": "GET",
@@ -14298,8 +14346,7 @@
           "wrapper": "OASISResult",
           "inner": "PlanetLight"
         },
-        "summary": null,
-        "_paramCount": 0
+        "summary": null
       },
       "Journey": {
         "verb": "POST",
@@ -14311,8 +14358,7 @@
           "wrapper": "OASISResult",
           "inner": "WorldJourney"
         },
-        "summary": null,
-        "_paramCount": 1
+        "summary": null
       }
     }
   },

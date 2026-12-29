@@ -28,6 +28,9 @@ export declare class ClanModule {
   /** GET api/clan/by-name */
   loadByName(args?: Record<string, any>): Promise<OASISResponse>;
 
+  /** GET api/clan/my-roster */
+  myRoster(args?: Record<string, any>): Promise<OASISResponse>;
+
   /** DELETE api/clan/{clanId:guid}/members/{avatarId:guid} */
   removeAvatarFromClan(args?: Record<string, any>): Promise<OASISResponse>;
 

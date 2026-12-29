@@ -31,6 +31,8 @@ class ClanModule {
     this.load = makeOperation(http, "api/clan", "GET", "{clanId:guid}");
     // GET api/clan/by-name
     this.loadByName = makeOperation(http, "api/clan", "GET", "by-name");
+    // GET api/clan/my-roster
+    this.myRoster = makeOperation(http, "api/clan", "GET", "my-roster");
     // DELETE api/clan/{clanId:guid}/members/{avatarId:guid}
     this.removeAvatarFromClan = makeOperation(http, "api/clan", "DELETE", "{clanId:guid}/members/{avatarId:guid}");
     // PUT api/clan/{clanId:guid}
